@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ./compat
+
 ## Full shaping orchestration: ShapePlan + shape() entry.
 ##
 ## Mirrors harfrust shape.rs / ot/layout.rs. Arabic joining, fallback
@@ -208,6 +211,7 @@ type
 proc prepareArabicMasks*(buf: var Buffer): ArabicMasks =
   ## Allocates arabic masks and runs joining on codepoints. Call before
   ## mapGlyphsFast (joining needs Unicode codepoints, not glyph IDs).
+  result = ArabicMasks()
   var nextBit = 8u32
   for i in 0 ..< 7:
     let (m, _) = allocMaskBit(nextBit, 1u32)
@@ -247,7 +251,7 @@ proc applyArabicGsub*(buf: var Buffer, gsub: GsubData, scriptTag,
   let msetMask = am.msetMask
   let langOpt = gsubLangSys(gsub, scriptTag, langTag)
   template lookupsFor(tagStr: string): seq[uint16] =
-    if langOpt.isNone: @[]
+    if langOpt.isNone: newSeq[uint16]()
     else: gsubLookupsForLang(gsub, langOpt.get,
       tagFromStr(tagStr).toU32())
   # Order mirrors harfrust arabic collect_features (pauses between each).
@@ -275,7 +279,7 @@ proc applyArabicGsub*(buf: var Buffer, gsub: GsubData, scriptTag,
         needsFallback = false
         break
     if needsFallback and rligMask != 0u32:
-      let nominal = proc(cp: uint32): Option[GlyphId] = sf.nominalGlyph(cp)
+      let nominal = proc(cp: uint32): Option[GlyphId] {.closure.} = sf.nominalGlyph(cp)
       let s0 = buildFallbackSingles(nominal, 0)
       let s1 = buildFallbackSingles(nominal, 1)
       let s2 = buildFallbackSingles(nominal, 2)
@@ -360,7 +364,7 @@ proc applyArabicGsub*(buf: var Buffer, gsub: GsubData, scriptTag,
     if m == 0u32:
       continue
     let lks =
-      if langOpt.isNone: @[]
+      if langOpt.isNone: newSeq[uint16]()
       else: gsubLookupsForLang(gsub, langOpt.get, f.tag.toU32())
     if lks.len == 0:
       continue
@@ -370,7 +374,7 @@ proc applyArabicGsub*(buf: var Buffer, gsub: GsubData, scriptTag,
 proc applyArabicFallback*(buf: var Buffer, sf: ShaperFont,
     am: ArabicMasks) =
   ## Fallback when the font has no GSUB: synthesize presentation forms.
-  let nominal = proc(cp: uint32): Option[GlyphId] = sf.nominalGlyph(cp)
+  let nominal = proc(cp: uint32): Option[GlyphId] {.closure.} = sf.nominalGlyph(cp)
   const arabTags = ["isol", "fina", "fin2", "fin3", "medi", "med2", "init"]
   let allSingles = [buildFallbackSingles(nominal, 0),
     buildFallbackSingles(nominal, 1), buildFallbackSingles(nominal, 2),
@@ -430,7 +434,7 @@ proc applyDefaultGpos*(buf: var Buffer, gpos: GposData, scriptTag,
     return
   let lang = langOpt.get
   var nextBit = 8u32
-  var autoMasks: array[6, tuple[mask, val: uint32]]
+  var autoMasks = default(array[6, tuple[mask, val: uint32]])
   for i in 0 ..< 6:
     autoMasks[i] = allocMaskBit(nextBit, 1u32)
   for i, t in autoTags:
@@ -554,6 +558,7 @@ func fallbackMarkX(mark: GlyphExtents, width: int64, placement: uint8,
 
 proc fallbackMarkY(mark: GlyphExtents, top, bottom: var int64, gap: int64,
     placement: uint8): int64 =
+  result = 0
   let markTop = int64(mark.yBearing)
   let markBottom = markTop + int64(mark.height)
   case placement
@@ -751,7 +756,7 @@ proc shapeWithPlan*(font: ShaperFont, buf: var Buffer, plan: ShapePlan) =
   buf.normalize(nmMode, hasGposMark, nctx)
   buf.deallocateUnicodeVars()
   # Arabic joining + mark reordering happen on Unicode codepoints.
-  var arabicMasks: ArabicMasks
+  var arabicMasks = ArabicMasks()
   var haveArabicMasks = false
   if useArabic:
     arabicMasks = buf.prepareArabicMasks()
@@ -759,7 +764,7 @@ proc shapeWithPlan*(font: ShaperFont, buf: var Buffer, plan: ShapePlan) =
     if buf.len > 1:
       buf.reorderMarksArabic(0, min(buf.len, buf.info.len))
   # Hangul jamo masks attach on codepoints, before glyph mapping.
-  var hangulMasks: HangulMasks
+  var hangulMasks = HangulMasks()
   var haveHangulMasks = false
   if shaper == skHangul:
     hangulMasks = buf.prepareHangulMasks()
@@ -784,7 +789,7 @@ proc shapeWithPlan*(font: ShaperFont, buf: var Buffer, plan: ShapePlan) =
   synthesizeGlyphClasses(buf)
   if useMorx and morxOpt.isSome:
     let featOpt = sf.cachedFeat()
-    let featList = if featOpt.isSome: featOpt.get else: @[]
+    let featList = if featOpt.isSome: featOpt.get else: newSeq[FeatEntry]()
     let amap = compileAatMap(morxOpt.get.chains, featList, plan.features)
     buf.applyMorx(morxOpt.get, amap, uint32(sf.font.numGlyphs))
     buf.removeDeletedGlyphs()

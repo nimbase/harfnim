@@ -1,3 +1,7 @@
+when defined(nimony):
+  {.feature: "lenientnils".}
+  import ../compat
+
 ## GPOS positioning tables, ported from harfrust `ot/lookup/gpos.rs`.
 ##
 ## Scope: static and variable fonts. ValueRecord device offsets that
@@ -16,6 +20,11 @@ import ../sfnt
 import ../varstore
 import ./coverage
 import ./gsub
+
+when defined(nimony):
+  {.pragma: fontRaises, raises: FontErrorRef.}
+else:
+  {.pragma: fontRaises.}
 
 export coverage
 export gsub
@@ -241,7 +250,7 @@ proc valueRecordLen*(format: uint16): int =
   n * 2
 
 proc parseValueRecord*(bytes: openArray[uint8], off: int,
-    format: uint16, parentBase: int): ValueRecord =
+    format: uint16, parentBase: int): ValueRecord {.fontRaises.} =
   ## Parses base values plus per-value device/VariationIndex offsets.
   ## Device offsets resolve against `parentBase` (the immediate parent
   ## table: SinglePos/PairPosFormat2 subtable, or PairSet); a
@@ -295,7 +304,7 @@ proc parseValueRecord*(bytes: openArray[uint8], off: int,
     let inner = uint32(readU16(bytes, t + 2))
     result.varIndex[k] = (outer shl 16) or inner
 
-proc parseAnchor*(bytes: openArray[uint8], off: int): Anchor =
+proc parseAnchor*(bytes: openArray[uint8], off: int): Anchor {.fontRaises.} =
   ## Parses one anchor, format 0 when absent.
   if off <= 0 or off + 6 > bytes.len:
     return Anchor(format: 0u16)
@@ -316,7 +325,7 @@ proc parseAnchor*(bytes: openArray[uint8], off: int): Anchor =
   else:
     Anchor(format: 0u16)
 
-proc parseSinglePos*(bytes: openArray[uint8], off: int): SinglePos =
+proc parseSinglePos*(bytes: openArray[uint8], off: int): SinglePos {.fontRaises.} =
   ## Parses single positioning formats 1 and 2 plus wide 3 and 4.
   if off + 6 > bytes.len:
     raise newException(FontError, "short SinglePos table")
@@ -377,7 +386,7 @@ proc parseSinglePos*(bytes: openArray[uint8], off: int): SinglePos =
     raise newException(FontError, "unsupported SinglePos format")
 
 proc parsePairSet(bytes: openArray[uint8], off: int, format1,
-    format2: uint16): PairSet =
+    format2: uint16): PairSet {.fontRaises.} =
   # Parses one pair set.
   if off + 2 > bytes.len:
     raise newException(FontError, "short PairSet table")
@@ -397,7 +406,7 @@ proc parsePairSet(bytes: openArray[uint8], off: int, format1,
   PairSet(seconds: seconds, values: values)
 
 proc parsePairSet24(bytes: openArray[uint8], off: int, format1,
-    format2: uint16): PairSet =
+    format2: uint16): PairSet {.fontRaises.} =
   # Parses one 24 bit pair set.
   if off + 3 > bytes.len:
     raise newException(FontError, "short PairSet table")
@@ -416,7 +425,7 @@ proc parsePairSet24(bytes: openArray[uint8], off: int, format1,
       parseValueRecord(bytes, base + 3 + len1, format2, off))
   PairSet(seconds: seconds, values: values)
 
-proc parsePairPos*(bytes: openArray[uint8], off: int): PairPos =
+proc parsePairPos*(bytes: openArray[uint8], off: int): PairPos {.fontRaises.} =
   ## Parses pair positioning formats 1 and 2 plus wide 3 and 4.
   if off + 10 > bytes.len:
     raise newException(FontError, "short PairPos table")
@@ -534,7 +543,7 @@ proc parsePairPos*(bytes: openArray[uint8], off: int): PairPos =
 
 proc parseMarkArray(bytes: openArray[uint8], off: int,
     markClasses, markAnchorOffs: var seq[uint16],
-    outCount: var int) =
+    outCount: var int) {.fontRaises.} =
   # Parses mark class and anchor offset arrays.
   if off + 2 > bytes.len:
     raise newException(FontError, "short MarkArray table")
@@ -550,7 +559,7 @@ proc parseMarkArray(bytes: openArray[uint8], off: int,
 
 proc parseMarkArray24(bytes: openArray[uint8], off: int,
     markClasses: var seq[uint16], markAnchorOffs: var seq[int],
-    outCount: var int) =
+    outCount: var int) {.fontRaises.} =
   # Parses 24 bit mark class and anchor offset arrays.
   if off + 3 > bytes.len:
     raise newException(FontError, "short MarkArray table")
@@ -564,7 +573,7 @@ proc parseMarkArray24(bytes: openArray[uint8], off: int,
     markAnchorOffs[i] = readOffset24(bytes, off + 5 + i * 5)
   outCount = count
 
-proc parseMarkBase*(bytes: openArray[uint8], off: int): MarkSub =
+proc parseMarkBase*(bytes: openArray[uint8], off: int): MarkSub {.fontRaises.} =
   ## Parses mark to base positioning.
   if off + 2 > bytes.len:
     raise newException(FontError, "short MarkBasePos table")
@@ -656,7 +665,7 @@ proc parseMarkBase*(bytes: openArray[uint8], off: int): MarkSub =
   else:
     raise newException(FontError, "unsupported MarkBasePos format")
 
-proc parseMarkMark*(bytes: openArray[uint8], off: int): MarkSub =
+proc parseMarkMark*(bytes: openArray[uint8], off: int): MarkSub {.fontRaises.} =
   ## Parses mark to mark positioning.
   if off + 2 > bytes.len:
     raise newException(FontError, "short MarkMarkPos table")
@@ -751,7 +760,7 @@ proc parseMarkMark*(bytes: openArray[uint8], off: int): MarkSub =
     raise newException(FontError, "unsupported MarkMarkPos format")
 
 
-proc parseMarkLig*(bytes: openArray[uint8], off: int): LigSub =
+proc parseMarkLig*(bytes: openArray[uint8], off: int): LigSub {.fontRaises.} =
   ## Parses mark to ligature positioning.
   if off + 2 > bytes.len:
     raise newException(FontError, "short MarkLigPos table")
@@ -875,7 +884,7 @@ proc parseMarkLig*(bytes: openArray[uint8], off: int): LigSub =
   else:
     raise newException(FontError, "unsupported MarkLigPos format")
 
-proc parseCursive*(bytes: openArray[uint8], off: int): CursiveSub =
+proc parseCursive*(bytes: openArray[uint8], off: int): CursiveSub {.fontRaises.} =
   ## Parses cursive attachment.
   if off + 6 > bytes.len:
     raise newException(FontError, "short CursivePos table")
@@ -919,7 +928,7 @@ proc parseCursive*(bytes: openArray[uint8], off: int): CursiveSub =
   else:
     raise newException(FontError, "unsupported CursivePos format")
 
-proc parsePosLookup(bytes: openArray[uint8], tableOff, off: int): PosLookup =
+proc parsePosLookup(bytes: openArray[uint8], tableOff, off: int): PosLookup {.fontRaises.} =
   # Parses one positioning lookup with extension flattening.
   let base = tableOff + off
   if base + 6 > bytes.len:
@@ -948,7 +957,7 @@ proc parsePosLookup(bytes: openArray[uint8], tableOff, off: int): PosLookup =
       try:
         singles.add(parseSinglePos(bytes, base + subOff))
         order.add((pkSingle, singles.len - 1))
-      except FontError:
+      except FontErrorRef:
         continue
   elif lookupType == GposPairPos:
     for i in 0 ..< subCount:
@@ -956,7 +965,7 @@ proc parsePosLookup(bytes: openArray[uint8], tableOff, off: int): PosLookup =
       try:
         pairs.add(parsePairPos(bytes, base + subOff))
         order.add((pkPair, pairs.len - 1))
-      except FontError:
+      except FontErrorRef:
         continue
   elif lookupType == GposCursivePos:
     for i in 0 ..< subCount:
@@ -964,7 +973,7 @@ proc parsePosLookup(bytes: openArray[uint8], tableOff, off: int): PosLookup =
       try:
         cursives.add(parseCursive(bytes, base + subOff))
         order.add((pkCursive, cursives.len - 1))
-      except FontError:
+      except FontErrorRef:
         continue
   elif lookupType == GposMarkBasePos:
     for i in 0 ..< subCount:
@@ -972,7 +981,7 @@ proc parsePosLookup(bytes: openArray[uint8], tableOff, off: int): PosLookup =
       try:
         markBases.add(parseMarkBase(bytes, base + subOff))
         order.add((pkMarkBase, markBases.len - 1))
-      except FontError:
+      except FontErrorRef:
         continue
   elif lookupType == GposMarkLigPos:
     for i in 0 ..< subCount:
@@ -980,7 +989,7 @@ proc parsePosLookup(bytes: openArray[uint8], tableOff, off: int): PosLookup =
       try:
         markLigs.add(parseMarkLig(bytes, base + subOff))
         order.add((pkMarkLig, markLigs.len - 1))
-      except FontError:
+      except FontErrorRef:
         continue
   elif lookupType == GposMarkMarkPos:
     for i in 0 ..< subCount:
@@ -988,7 +997,7 @@ proc parsePosLookup(bytes: openArray[uint8], tableOff, off: int): PosLookup =
       try:
         markMarks.add(parseMarkMark(bytes, base + subOff))
         order.add((pkMarkMark, markMarks.len - 1))
-      except FontError:
+      except FontErrorRef:
         continue
   elif lookupType == GposContextPos:
     for i in 0 ..< subCount:
@@ -996,7 +1005,7 @@ proc parsePosLookup(bytes: openArray[uint8], tableOff, off: int): PosLookup =
       try:
         ctxs.add(parseContextSubst(bytes, base + subOff))
         order.add((pkContext, ctxs.len - 1))
-      except FontError:
+      except FontErrorRef:
         # Skip unreadable or unsupported (wide) subtables.
         continue
   elif lookupType == GposChainedContextPos:
@@ -1005,7 +1014,7 @@ proc parsePosLookup(bytes: openArray[uint8], tableOff, off: int): PosLookup =
       try:
         chains.add(parseChainContextSubst(bytes, base + subOff))
         order.add((pkChain, chains.len - 1))
-      except FontError:
+      except FontErrorRef:
         continue
   elif lookupType == GposExtensionPos:
     for i in 0 ..< subCount:
@@ -1048,7 +1057,7 @@ proc parsePosLookup(bytes: openArray[uint8], tableOff, off: int): PosLookup =
           order.add((pkChain, chains.len - 1))
         else:
           continue
-      except FontError:
+      except FontErrorRef:
         continue
   else:
     discard
@@ -1078,7 +1087,7 @@ proc gposLookup*(gpos: GposData, idx: int): lent PosLookup =
   let lk =
     try:
       parsePosLookup(gpos.font.bytes, gpos.lookupBase, gpos.offsets[idx])
-    except FontError:
+    except FontErrorRef:
       emptyPosLookup()
   gpos.lookups[idx] = lk
   gpos.parsed[idx] = true
@@ -1088,7 +1097,7 @@ proc getGposLookup*(gpos: GposData, idx: int): PosLookup =
   ## Returns an owned copy of the parsed lookup.
   gposLookup(gpos, idx)
 
-proc parseGposTable*(bytes: openArray[uint8], off: int): GposData =
+proc parseGposTable*(bytes: openArray[uint8], off: int): GposData {.fontRaises.} =
   ## Parses the full GPOS table eagerly.
   if off + 10 > bytes.len:
     raise newException(FontError, "short GPOS header")
@@ -1106,7 +1115,7 @@ proc parseGposTable*(bytes: openArray[uint8], off: int): GposData =
     let loff = int(readU16(bytes, lookupBase + 2 + i * 2))
     try:
       lookups.add(parsePosLookup(bytes, lookupBase, loff))
-    except FontError:
+    except FontErrorRef:
       lookups.add(emptyPosLookup())
   GposData(scripts: scripts, features: features, lookups: lookups,
     font: nil, lookupBase: 0, offsets: @[], parsed: @[])
@@ -1120,13 +1129,13 @@ proc parseGpos*(f: SfntFont): Option[GposData] =
   try:
     let bytes = f.bytes
     if off + 10 > bytes.len:
-      raise newException(FontError, "short GPOS header")
+      return none(GposData)
     let scripts = parseScriptList(bytes, off + int(readU16(bytes, off + 4)))
     let features = parseFeatureList(bytes, off + int(readU16(bytes, off + 6)))
     let lookupBase = off + int(readU16(bytes, off + 8))
     let lookupCount = int(readU16(bytes, lookupBase))
     if lookupBase + 2 + lookupCount * 2 > bytes.len:
-      raise newException(FontError, "short LookupList")
+      return none(GposData)
     var offsets = newSeq[int](lookupCount)
     var lookups = newSeq[PosLookup](lookupCount)
     var parsed = newSeq[bool](lookupCount)
@@ -1136,5 +1145,5 @@ proc parseGpos*(f: SfntFont): Option[GposData] =
       parsed[i] = false
     some(GposData(scripts: scripts, features: features, lookups: lookups,
       font: f, lookupBase: lookupBase, offsets: offsets, parsed: parsed))
-  except FontError:
+  except FontErrorRef:
     none(GposData)

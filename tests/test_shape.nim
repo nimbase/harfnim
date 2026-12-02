@@ -1,7 +1,28 @@
 import std/options
-import unittest
-
 import harfnim
+
+when defined(nimony):
+  import std/[assertions, syncio]
+  {.pragma: fontRaises, raises: FontErrorRef.}
+
+  template test(name: string, body: untyped) =
+    try:
+      body
+      echo "[OK] ", name
+    except FontErrorRef as error:
+      quit name & ": " & error.msg
+
+  template check(cond: bool) =
+    assert cond
+
+  template require(cond: bool) =
+    assert cond
+
+else:
+  import std/unittest
+  {.pragma: fontRaises.}
+  template assert(cond: bool) =
+    doAssert cond
 
 proc putU16(s: var seq[uint8], v: uint16) =
   s.add(uint8(v shr 8))
@@ -23,7 +44,7 @@ proc pad4(s: var seq[uint8]) =
     s.add(0u8)
 
 proc putU16At(s: var seq[uint8], pos: int, v: uint16) =
-  doAssert pos >= 0 and pos + 2 <= s.len
+  assert pos >= 0 and pos + 2 <= s.len
   s[pos] = uint8(v shr 8)
   s[pos + 1] = uint8(v and 0xFFu16)
 
@@ -52,6 +73,7 @@ proc buildCmapSingle(): seq[uint8] =
   result.putU16(0u16)
 
 proc buildCmap12(mappings: openArray[tuple[codepoint, glyph: uint32]]): seq[uint8] =
+  result = @[]
   result.putU16(0u16)
   result.putU16(1u16)
   result.putU16(3u16)
@@ -67,8 +89,7 @@ proc buildCmap12(mappings: openArray[tuple[codepoint, glyph: uint32]]): seq[uint
     result.putU32(codepoint)
     result.putU32(glyph)
 
-proc buildFontRaw(tables: seq[tuple[name: string, data: seq[uint8]]]): seq[
-    uint8] =
+proc buildFontRaw(tables: seq[tuple[name: string, data: seq[uint8]]]): seq[uint8] =
   result = @[]
   result.putU32(0x00010000u32)
   result.putU16(uint16(tables.len))
@@ -85,11 +106,13 @@ proc buildFontRaw(tables: seq[tuple[name: string, data: seq[uint8]]]): seq[
     result.putU32(uint32(padded))
     off += padded
   for (_, data) in tables:
-    result.add(data)
+    for value in data:
+      result.add(value)
     result.pad4()
 
-proc baseTables(cmap: seq[uint8], advances: openArray[uint16] = [500'u16, 600'u16]):
-    seq[tuple[name: string, data: seq[uint8]]] =
+proc baseTables(
+    cmap: seq[uint8], advances: openArray[uint16] = [500'u16, 600'u16]
+): seq[tuple[name: string, data: seq[uint8]]] =
   var head = newSeq[uint8]()
   head.putU32(0x00010000u32)
   head.putU32(0u32)
@@ -123,8 +146,14 @@ proc baseTables(cmap: seq[uint8], advances: openArray[uint16] = [500'u16, 600'u1
     hmtx.putU16(advance)
     hmtx.putI16(if i == 0: 0i16 else: 10i16)
   var loca = @[0u8, 0u8, 0u8, 0u8]
-  @[("head", head), ("hhea", hhea), ("maxp", maxp), ("hmtx", hmtx),
-    ("cmap", cmap), ("loca", loca)]
+  @[
+    (name: "head", data: head),
+    (name: "hhea", data: hhea),
+    (name: "maxp", data: maxp),
+    (name: "hmtx", data: hmtx),
+    (name: "cmap", data: cmap),
+    (name: "loca", data: loca),
+  ]
 
 proc coverageBytes(glyphs: seq[uint16]): seq[uint8] =
   result = @[]
@@ -227,14 +256,16 @@ proc buildGposKern(first, second: uint16, kern: int16): seq[uint8] =
 proc fontWith(gsub, gpos: seq[uint8]): seq[uint8] =
   var tables = baseTables(buildCmapSingle())
   if gsub.len > 0:
-    tables.add(("GSUB", gsub))
+    tables.add((name: "GSUB", data: gsub))
   if gpos.len > 0:
-    tables.add(("GPOS", gpos))
+    tables.add((name: "GPOS", data: gpos))
   buildFontRaw(tables)
 
-proc shapeText(fontBytes: seq[uint8], text: string,
-    feats: seq[Feature]): tuple[gids: seq[uint32], pos: seq[
-    tuple[xAdv, xOff, yAdv, yOff: int32]]] =
+proc shapeText(
+    fontBytes: seq[uint8], text: string, feats: seq[Feature]
+): tuple[gids: seq[uint32], pos: seq[tuple[xAdv, xOff, yAdv, yOff: int32]]] {.
+    fontRaises
+.} =
   let f = parseFont(fontBytes)
   let sf = newShaperFont(f)
   var b = newBuffer()
@@ -244,47 +275,63 @@ proc shapeText(fontBytes: seq[uint8], text: string,
   var pos: seq[tuple[xAdv, xOff, yAdv, yOff: int32]] = @[]
   for i in 0 ..< b.len:
     gids.add(b.info[i].glyphId)
-    pos.add((b.pos[i].xAdvance, b.pos[i].xOffset, b.pos[i].yAdvance,
-      b.pos[i].yOffset))
+    pos.add(
+      (
+        xAdv: b.pos[i].xAdvance,
+        xOff: b.pos[i].xOffset,
+        yAdv: b.pos[i].yAdvance,
+        yOff: b.pos[i].yOffset,
+      )
+    )
   (gids, pos)
 
 test "shape applies gsub substitution end to end":
   let fontBytes = fontWith(buildGsubSingleMap(1u16, 10u16), @[])
-  let (gids, _) = shapeText(fontBytes, "AB",
-    @[globalFeature(tagFromStr("smcp"), 1)])
+  let (gids, _) = shapeText(fontBytes, "AB", @[globalFeature(tagFromStr("smcp"), 1)])
   check gids == @[10u32, 2u32]
 
 test "shape applies gpos kerning end to end":
   let fontBytes = fontWith(@[], buildGposKern(1u16, 2u16, -80i16))
-  let (gids, pos) = shapeText(fontBytes, "AB",
-    @[globalFeature(tagFromStr("kern"), 1)])
+  let (gids, pos) = shapeText(fontBytes, "AB", @[globalFeature(tagFromStr("kern"), 1)])
   check gids == @[1u32, 2u32]
   check pos[0].xAdv == 520i32
   check pos[1].xAdv == 600i32
 
 test "shape applies gsub then gpos in order":
-  let fontBytes = fontWith(buildGsubSingleMap(1u16, 10u16),
-    buildGposKern(10u16, 2u16, -80i16))
-  let (gids, pos) = shapeText(fontBytes, "AB",
-    @[globalFeature(tagFromStr("smcp"), 1),
-      globalFeature(tagFromStr("kern"), 1)])
+  let fontBytes =
+    fontWith(buildGsubSingleMap(1u16, 10u16), buildGposKern(10u16, 2u16, -80i16))
+  let (gids, pos) = shapeText(
+    fontBytes,
+    "AB",
+    @[globalFeature(tagFromStr("smcp"), 1), globalFeature(tagFromStr("kern"), 1)],
+  )
   check gids == @[10u32, 2u32]
   check pos[0].xAdv == 520i32
   check pos[1].xAdv == 600i32
-  let stale = fontWith(buildGsubSingleMap(1u16, 10u16),
-    buildGposKern(1u16, 2u16, -80i16))
-  let (gids2, pos2) = shapeText(stale, "AB",
-    @[globalFeature(tagFromStr("smcp"), 1),
-      globalFeature(tagFromStr("kern"), 1)])
+  let stale =
+    fontWith(buildGsubSingleMap(1u16, 10u16), buildGposKern(1u16, 2u16, -80i16))
+  let (gids2, pos2) = shapeText(
+    stale,
+    "AB",
+    @[globalFeature(tagFromStr("smcp"), 1), globalFeature(tagFromStr("kern"), 1)],
+  )
   check gids2 == @[10u32, 2u32]
   check pos2[0].xAdv == 600i32
   check pos2[1].xAdv == 600i32
 
 test "substitute spaces get their own widths and native spaces keep their metrics":
-  let cmap = buildCmap12(@[(32'u32, 1'u32), (44'u32, 4'u32), (49'u32, 3'u32),
-    (65'u32, 2'u32), (0x2009'u32, 5'u32)])
-  let fontBytes = buildFontRaw(baseTables(cmap,
-    [500'u16, 600'u16, 700'u16, 440'u16, 190'u16, 290'u16]))
+  let cmap = buildCmap12(
+    @[
+      (codepoint: 32'u32, glyph: 1'u32),
+      (codepoint: 44'u32, glyph: 4'u32),
+      (codepoint: 49'u32, glyph: 3'u32),
+      (codepoint: 65'u32, glyph: 2'u32),
+      (codepoint: 0x2009'u32, glyph: 5'u32),
+    ]
+  )
+  let fontBytes = buildFontRaw(
+    baseTables(cmap, [500'u16, 600'u16, 700'u16, 440'u16, 190'u16, 290'u16])
+  )
   let text = "A\u2003\u2002\u2006\u200A\u2007\u2008\u202F\u205F\u2009A"
   let (gids, positions) = shapeText(fontBytes, text, @[])
   check gids == @[2'u32, 1, 1, 1, 1, 1, 1, 1, 1, 5, 2]
@@ -304,26 +351,28 @@ test "substitute spaces get their own widths and native spaces keep their metric
   check vertical.pos[2].yAdvance == -200
 
 test "GDEF keeps missing marks at the notdef advance and zeroes actual mark glyphs":
-  let cmap = buildCmap12(@[(0x0628'u32, 1'u32), (0x064e'u32, 2'u32)])
+  let cmap = buildCmap12(
+    @[(codepoint: 0x0628'u32, glyph: 1'u32), (codepoint: 0x064e'u32, glyph: 2'u32)]
+  )
   var tables = baseTables(cmap, [500'u16, 600'u16, 200'u16])
-  tables.add(("GPOS", buildGposKern(1, 2, -80)))
+  tables.add((name: "GPOS", data: buildGposKern(1, 2, -80)))
   let missing = "\u0628\u0650"
   let real = "\u0628\u064e"
 
   let noGdef = buildFontRaw(tables)
   check shapeText(noGdef, missing, @[]).pos[0].xAdv == 0
 
-  var gdef: seq[uint8]
+  var gdef: seq[uint8] = @[]
   gdef.putU32(0x00010000u32)
   gdef.putU16(12) # GlyphClassDef offset.
   for _ in 0 ..< 3:
     gdef.putU16(0)
-  gdef.putU16(1)   # ClassDef format 1.
-  gdef.putU16(0)   # First glyph ID.
-  gdef.putU16(3)   # Three classes, starting with .notdef.
+  gdef.putU16(1) # ClassDef format 1.
+  gdef.putU16(0) # First glyph ID.
+  gdef.putU16(3) # Three classes, starting with .notdef.
   for cls in [1'u16, 1'u16, 3'u16]:
     gdef.putU16(cls)
-  tables.add(("GDEF", gdef))
+  tables.add((name: "GDEF", data: gdef))
   let withGdef = buildFontRaw(tables)
 
   let missingResult = shapeText(withGdef, missing, @[])
@@ -332,3 +381,36 @@ test "GDEF keeps missing marks at the notdef advance and zeroes actual mark glyp
   let realResult = shapeText(withGdef, real, @[])
   require realResult.gids == @[2'u32, 1'u32]
   check realResult.pos[0].xAdv == 0
+
+test "rejects truncated font bytes before creating a shaper":
+  let bytes = fontWith(@[], @[])
+  var truncated = newString(16)
+  for i in 0 ..< truncated.len:
+    truncated[i] = char(bytes[i])
+  var rejected = false
+  try:
+    discard parseFontString(truncated)
+  except FontErrorRef as error:
+    check error.msg == "font too small for table directory"
+    rejected = true
+  check rejected
+
+test "skips a malformed substitution table in a parsed font":
+  let badGsub = @[0u8, 1, 0, 0, 0xff, 0xff, 0, 0, 0, 0]
+  let (gids, pos) = shapeText(fontWith(badGsub, @[]), "AB", @[])
+  check gids == @[1u32, 2u32]
+  check pos[0].xAdv == 600
+  check pos[1].xAdv == 600
+
+test "serializes codepoints without truncating their upper digits":
+  var buf = newBuffer()
+  buf.push(0x41u32, 0)
+  buf.push(0x10ffffu32, 1)
+  buf.push(0x12345678u32, 5)
+  check buf.serialize(NoGlyphNames) == "<U+0041=0|U+10FFFF=1|U+12345678=5>"
+
+test "mixed Hebrew and Latin retain visual order and UTF-8 byte mapping":
+  let visual = visualRuns("abc אב", bdLtr)
+  check visual.text == "abc בא"
+  check visual.runs.len == 2
+  check visual.map == @[0, 1, 2, 3, 6, 7, 4, 5, 8]

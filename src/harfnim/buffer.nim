@@ -1,5 +1,9 @@
+when defined(nimony):
+  {.feature: "lenientnils".}
+  import std/assertions
+  import ./compat
+
 import std/options
-import std/strformat
 import std/strutils
 
 import ./direction
@@ -1960,6 +1964,15 @@ proc setClusterFlags*(infos: var seq[GlyphInfo], clusterLevel: uint32,
 # Serialization (without font: glyph names / extents unavailable)
 # --------------------------------------------------------------------------
 
+proc codepointHex(value: uint32): string =
+  let width =
+    if value <= 0xFFFFu32: 4
+    elif value <= 0xFFFFFu32: 5
+    elif value <= 0xFFFFFFu32: 6
+    elif value <= 0xFFFFFFFu32: 7
+    else: 8
+  toHex(int64(value), width)
+
 proc serialize*(b: Buffer, flags: SerializeFlags): string =
   ## Serializes the buffer in hb-shape style.
   result = ""
@@ -1967,9 +1980,9 @@ proc serialize*(b: Buffer, flags: SerializeFlags): string =
   if b.contentType == some(contentUnicode):
     for i, g in infos:
       result.add(if i == 0: "<" else: "|")
-      result.add(fmt"U+{g.glyphId:04X}")
+      result.add("U+" & codepointHex(g.glyphId))
       if not flags.contains(NoClusters):
-        result.add(fmt"={g.cluster}")
+        result.add("=" & $g.cluster)
     if result.len > 0:
       result.add(">")
     return result
@@ -1978,26 +1991,27 @@ proc serialize*(b: Buffer, flags: SerializeFlags): string =
   for i, g in infos:
     result.add(if i == 0: "[" else: "|")
     if not flags.contains(NoGlyphNames):
-      result.add(fmt"gid{g.glyphId}")
+      result.add("gid" & $g.glyphId)
     else:
       result.add($g.glyphId)
     if not flags.contains(NoClusters):
-      result.add(fmt"={g.cluster}")
+      result.add("=" & $g.cluster)
     if positions.len > 0 and noPositions:
       let p = if i < positions.len: positions[i]
               else: GlyphPosition()
       if p.xOffset != 0 or p.yOffset != 0:
-        result.add(fmt"@{p.xOffset},{p.yOffset}")
+        result.add("@" & $p.xOffset & "," & $p.yOffset)
       if not flags.contains(NoAdvances):
-        result.add(fmt"+{p.xAdvance}")
+        result.add("+" & $p.xAdvance)
         if p.yAdvance != 0:
-          result.add(fmt",{p.yAdvance}")
+          result.add("," & $p.yAdvance)
     if flags.contains(GlyphFlagsFlag):
       if (g.mask and DefinedGlyphFlagBits) != 0:
-        result.add(fmt"#{(g.mask and DefinedGlyphFlagBits):X}")
+        result.add("#" & toHex(int64(g.mask and DefinedGlyphFlagBits), 1))
   if result.len > 0:
     result.add("]")
 
 proc `$`*(b: Buffer): string =
   ## Summarizes the buffer for debugging.
-  fmt"Buffer(contentType={b.contentType}, direction={b.direction}, len={b.len})"
+  "Buffer(contentType=" & $b.contentType & ", direction=" & $b.direction &
+    ", len=" & $b.len & ")"

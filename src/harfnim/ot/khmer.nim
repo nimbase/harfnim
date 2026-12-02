@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ../compat
+
 ## Khmer shaper: Coeng/Ro pref reordering and split-matra handling.
 ##
 ## Ports harfrust `ot/shaper/khmer.rs` (HarfBuzz main, including the
@@ -59,6 +62,7 @@ proc lookupsForTagScript(gsub: GsubData, scriptTag, langTag: Tag,
 proc newKhmerShapePlan*(gsub: GsubData, scriptTag, langTag: Tag): KhmerShapePlan =
   ## Builds per-shape state: feature lookups resolved once plus mask
   ## bits for the five per-position basic features.
+  result = KhmerShapePlan()
   let langOpt = gsubLangSys(gsub, scriptTag, langTag)
   if langOpt.isNone:
     var nextBit0 = 8u32
@@ -95,7 +99,7 @@ proc khmerDecompose*(ab: uint32): Option[tuple[a, b: uint32]] =
   ## Split-matra decomposition for codepoints without Unicode data.
   case ab
   of 0x17BEu32, 0x17BFu32, 0x17C0u32, 0x17C4u32, 0x17C5u32:
-    some((0x17C1u32, ab))
+    some((a: 0x17C1u32, b: ab))
   else:
     decomposeImpl(ab)
 
@@ -206,14 +210,14 @@ proc reorderKhmer*(buf: var Buffer, sf: ShaperFont,
 
 proc applyKhmerFeature(buf: var Buffer, gsub: GsubData,
     lookups: seq[uint16], mask: uint32, isGlobal: bool,
-    plan: var KhmerShapePlan) =
+    nextBit: var uint32) =
   ## Applies one shaping feature constrained to syllables. Global
   ## features get a fresh buffer-wide mask; per-position features use
   ## the masks tagged during reordering.
   if lookups.len == 0:
     return
   if isGlobal:
-    let (m, v) = allocMaskBit(plan.nextBit, 1u32)
+    let (m, v) = allocMaskBit(nextBit, 1u32)
     if m == 0u32:
       return
     buf.setMasks(v, m, GlobalStart, GlobalEnd)
@@ -236,20 +240,20 @@ proc applyKhmerGsub*(buf: var Buffer, sf: ShaperFont, gsub: GsubData,
     return
   buf.applyKhmerFeature(gsub,
     lookupsForTagScript(gsub, scriptTag, langTag, "locl"), 0u32, true,
-    plan)
+    plan.nextBit)
   buf.applyKhmerFeature(gsub,
     lookupsForTagScript(gsub, scriptTag, langTag, "ccmp"), 0u32, true,
-    plan)
+    plan.nextBit)
   buf.applyKhmerFeature(gsub,
     lookupsForTagScript(gsub, scriptTag, langTag, "clig"), 0u32, true,
-    plan)
+    plan.nextBit)
   for i in 0 ..< 5:
     buf.applyKhmerFeature(gsub, plan.lookups[i], plan.maskArray[i],
-      KhmerGlobalFeature[i], plan)
+      KhmerGlobalFeature[i], plan.nextBit)
   buf.clearSyllables()
   for i in 5 ..< 9:
     buf.applyKhmerFeature(gsub, plan.lookups[i], plan.maskArray[i],
-      KhmerGlobalFeature[i], plan)
+      KhmerGlobalFeature[i], plan.nextBit)
   const khmerAutoTags = ["locl", "ccmp", "clig", "pref", "blwf", "abvf",
     "pstf", "cfar", "pres", "abvs", "blws", "psts", "liga"]
   var uBit = plan.nextBit

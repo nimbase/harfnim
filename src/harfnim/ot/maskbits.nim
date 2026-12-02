@@ -5,7 +5,10 @@
 ## Both the default path (shape.nim) and the Indic path used identical
 ## copies; this module keeps the single implementation.
 
-import std/bitops
+when defined(nimony):
+  import ../compat
+else:
+  import std/bitops
 
 proc allocMaskBit*(nextBit: var uint32, value: uint32): tuple[mask, val: uint32] =
   ## Allocates mask bits for a feature value above the glyph flag bits.

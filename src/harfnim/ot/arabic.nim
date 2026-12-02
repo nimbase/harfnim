@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ../compat
+
 ## Arabic shaper: joining, masks, fallback, mark reordering, stch stretch.
 ##
 ## Ported from harfrust `ot/shaper/arabic.rs` + `arabic_fallback.rs` at a
@@ -300,7 +303,7 @@ proc shapingFormFor*(cp: uint16, featIdx: int): uint16 =
       return 0u16
   0u16
 
-proc buildFallbackSingles*(nominal: proc(cp: uint32): Option[GlyphId],
+proc buildFallbackSingles*(nominal: proc(cp: uint32): Option[GlyphId] {.closure.},
     featIdx: int): seq[FallbackSingle] =
   result = @[]
   for e in ShapingTable:
@@ -325,7 +328,7 @@ proc buildFallbackSingles*(nominal: proc(cp: uint32): Option[GlyphId],
       dec j
     result[j] = cur
 
-proc buildFallbackLigs*(nominal: proc(cp: uint32): Option[GlyphId],
+proc buildFallbackLigs*(nominal: proc(cp: uint32): Option[GlyphId] {.closure.},
     threePass: bool, withMarks: bool): seq[FallbackLig] =
   ## threePass selects LIGATURE_3_TABLE vs LIGATURE_TABLE; withMarks selects
   ## LIGATURE_MARK_TABLE (operates on codepoints, no IGNORE_MARKS).
@@ -345,7 +348,7 @@ proc buildFallbackLigs*(nominal: proc(cp: uint32): Option[GlyphId],
       result.add((uint16(v0), @[uint16(v1)], uint16(vl)))
   elif threePass:
     for e in Ligature3Table:
-      var gids: array[3, uint32]
+      var gids = default(array[3, uint32])
       var ok = true
       for k in 0 ..< 3:
         let g = nominal(uint32(e.a[k]))
@@ -395,7 +398,7 @@ proc applyFallbackSingle*(buf: var Buffer, mappings: seq[FallbackSingle],
     lookupFlag: LookupIgnoreMarks, markFilteringSet: 0u16, isReverse: false,
     singleSubsts: @[sub], multipleSubsts: @[], alternateSubsts: @[],
     ligatureSubsts: @[], contextSubsts: @[], chainSubsts: @[],
-    reverseSubsts: @[], order: @[(lkSingle, 0)])
+    reverseSubsts: @[], order: @[(kind: lkSingle, index: 0)])
   # Each synthetic lookup scans the whole buffer like a shaping pass.
   buf.idx = 0
   discard applyLookup(buf, GsubData(scripts: @[], features: @[],
@@ -428,7 +431,7 @@ proc applyFallbackLig*(buf: var Buffer, ligs: seq[FallbackLig], mask: uint32,
     markFilteringSet: 0u16, isReverse: false, singleSubsts: @[],
     multipleSubsts: @[], alternateSubsts: @[], ligatureSubsts: @[sub],
     contextSubsts: @[], chainSubsts: @[], reverseSubsts: @[],
-    order: @[(lkLigature, 0)])
+    order: @[(kind: lkLigature, index: 0)])
   # Ligatures change the glyph count, so run through the output buffer
   # (mirroring applySubstLookups) and compact afterwards. Single
   # substitutions stay in place and need no output handling.
@@ -438,7 +441,7 @@ proc applyFallbackLig*(buf: var Buffer, ligs: seq[FallbackLig], mask: uint32,
     lookups: @[lookup]), lookup, mask)
   discard buf.sync()
 
-proc isWin1256Font*(nominal: proc(cp: uint32): Option[GlyphId]): bool =
+proc isWin1256Font*(nominal: proc(cp: uint32): Option[GlyphId] {.closure.}): bool =
   ## Detects legacy Windows-1256 Arabic fonts by their signature
   ## codepoint-to-glyph mappings. All five must hold exactly.
   for (cp, gid) in Win1256Signature:

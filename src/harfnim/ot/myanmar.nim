@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ../compat
+
 ## Myanmar shaper: Ra-As-H reph handling and pre-base matra reordering.
 ##
 ## Ports harfrust `ot/shaper/myanmar.rs` (HarfBuzz main). Syllables

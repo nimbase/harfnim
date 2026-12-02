@@ -1,3 +1,11 @@
+when defined(nimony):
+  {.pragma: valueRaises, raises.}
+  type FeatureParseError = ErrorCode
+else:
+  {.pragma: valueRaises.}
+  type FeatureParseError = ValueError
+
+import ./compat
 import std/strutils
 import ./tag
 
@@ -41,7 +49,7 @@ proc withDefaultFeatures*(features: openArray[Feature]): seq[Feature] =
     mentioned.add feature.tag
   for name in defaults:
     let tag = tagFromStr(name)
-    if tag notin mentioned:
+    if tag notin mentioned.toOpenArray(0, mentioned.len - 1):
       result.add globalFeature(tag)
 
 proc isGlobal*(f: Feature): bool =
@@ -111,7 +119,7 @@ proc consumeI32(p: var Parser): tuple[ok: bool, v: int32] =
     return (false, 0i32)
   try:
     (true, int32(parseInt(p.s[start ..< p.pos])))
-  except ValueError:
+  except FeatureParseError:
     (false, 0i32)
 
 proc consumeBool(p: var Parser): tuple[ok: bool, v: bool] =
@@ -129,11 +137,11 @@ proc consumeBool(p: var Parser): tuple[ok: bool, v: bool] =
     p.pos = start
     (false, false)
 
-proc parseFeature*(s: string): Feature =
+proc parseFeature*(s: string): Feature {.valueRaises.} =
   ## Parses hb-feature syntax; raises ValueError on invalid input.
   var p = Parser(s: s, pos: 0)
   if s.len == 0:
-    raise newException(ValueError, "invalid feature")
+    raiseValueError("invalid feature")
   var value = 1u32
   if not p.atEnd():
     if p.curr() == '-':
@@ -146,11 +154,11 @@ proc parseFeature*(s: string): Feature =
   let q = p.consumeQuote()
   let (tok, t) = p.consumeTag()
   if not tok:
-    raise newException(ValueError, "invalid feature")
+    raiseValueError("invalid feature")
   var tag = t
   if q != '\0':
     if not p.consumeByte(q):
-      raise newException(ValueError, "invalid feature")
+      raiseValueError("invalid feature")
   p.skipSpaces()
   var start = GlobalStart
   var stop = GlobalEnd
@@ -167,17 +175,17 @@ proc parseFeature*(s: string): Feature =
       else:
         stop = GlobalEnd
     if not p.consumeByte(']'):
-      raise newException(ValueError, "invalid feature")
+      raiseValueError("invalid feature")
   let hadEqual = p.consumeByte('=')
   let (iok, iv) = p.consumeI32()
   let (bok, bv) = if not iok: p.consumeBool() else: (false, false)
   if hadEqual and not iok and not bok:
-    raise newException(ValueError, "invalid feature")
+    raiseValueError("invalid feature")
   if iok:
     value = cast[uint32](iv)
   elif bok:
     value = if bv: 1u32 else: 0u32
   p.skipSpaces()
   if not p.atEnd():
-    raise newException(ValueError, "invalid feature")
+    raiseValueError("invalid feature")
   Feature(tag: tag, value: value, start: start, stop: stop)

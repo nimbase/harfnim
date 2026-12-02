@@ -1,3 +1,9 @@
+when defined(nimony):
+  {.pragma: valueRaises, raises.}
+else:
+  {.pragma: valueRaises.}
+
+import ./compat
 import ./tag
 
 type
@@ -393,9 +399,9 @@ proc fromIso15924Tag*(t: Tag): tuple[ok: bool, script: Script] =
   of "Syre", "Syrj", "Syrn": (true, Syriac)
   else: (true, Script(t))
 
-proc parseScript*(s: string): Script =
+proc parseScript*(s: string): Script {.valueRaises.} =
   ## Parses an ISO 15924 code; raises ValueError when empty.
   let (ok, sc) = fromIso15924Tag(tagFromStr(s))
   if not ok:
-    raise newException(ValueError, "invalid script")
+    raiseValueError("invalid script")
   sc

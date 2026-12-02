@@ -85,6 +85,7 @@ const MaxDepth = 125
 
 proc decodeBidiText(text: string): seq[BidiChar] =
   # Decodes UTF-8, using U+FFFD for malformed sequences.
+  result = @[]
   var i = 0
   while i < text.len:
     let b0 = uint8(text[i])
@@ -241,6 +242,7 @@ proc applyExplicit(chars: var seq[BidiChar], paraLevel: int,
 
 proc removeX9(chars: seq[BidiChar]): seq[BidiChar] =
   # Drops RLE/LRE/RLO/LRO/PDF/BN; their levels are already consumed.
+  result = @[]
   for c in chars:
     if bidiClassFor(c.cp) notin {BidiRLE, BidiLRE, BidiRLO, BidiLRO,
         BidiPDF, BidiBN}:
@@ -249,6 +251,7 @@ proc removeX9(chars: seq[BidiChar]): seq[BidiChar] =
 proc isolatingSequences(chars: seq[BidiChar], paraLevel: int,
     matches: seq[int]): seq[RunSeq] =
   # X10/BD13: level runs chained into isolating run sequences.
+  result = @[]
   if chars.len == 0:
     return @[]
   var runOf = newSeq[int](chars.len)
@@ -392,6 +395,7 @@ proc closeMatches(closeCp, openCp: uint32): bool =
 proc bracketPairs(s: RunSeq,
     chars: seq[BidiChar]): seq[tuple[openPos, closePos: int]] =
   # BD16 bracket pairs over one isolating run sequence.
+  result = @[]
   var stack: seq[tuple[openCp: uint32, pos: int]] = @[]
   for k in 0 ..< s.idx.len:
     let pos = s.idx[k]
@@ -554,7 +558,8 @@ proc reorderVisual(chars: seq[BidiChar]): seq[BidiChar] =
 proc encodeBidiCp(cp: uint32): string =
   # Encodes one code point as UTF-8.
   if cp < 0x80u32:
-    result = $char(cp)
+    result = newString(1)
+    result[0] = char(cp)
   elif cp < 0x800u32:
     result = newString(2)
     result[0] = char(0xC0u32 or (cp shr 6))
@@ -580,6 +585,7 @@ proc buildVisual(chars: seq[BidiChar], srcLen: int): VisualText =
   # L4 mirroring plus text, map, and mark-merged runs. Runs group
   # maximal levels; a run of only attachables merges into the previous
   # run, while attachables followed by their base stay with it.
+  result = VisualText()
   var cs = chars
   for c in cs.mitems:
     if c.level mod 2 == 1:
@@ -649,8 +655,7 @@ proc bidiLevels*(codepoints: openArray[uint32], base = bdAuto): BidiLevels =
   for index, cp in codepoints:
     chars.add BidiChar(cp: cp, cls: bidiClassFor(cp), srcOff: index)
   let (paraLevel, kept) = resolveParagraph(chars, base)
-  result.baseLevel = uint8(paraLevel)
-  result.levels = newSeq[uint8](codepoints.len)
+  result = BidiLevels(baseLevel: uint8(paraLevel), levels: newSeq[uint8](codepoints.len))
   var
     index = 0
     level = result.baseLevel

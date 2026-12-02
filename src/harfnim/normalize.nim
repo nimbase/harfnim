@@ -1,3 +1,7 @@
+when defined(nimony):
+  {.feature: "lenientnils".}
+  import ./compat
+
 import std/options
 
 import ./buffer
@@ -126,7 +130,7 @@ proc decomposeRec(ctx: NormalizeContext, buf: var Buffer, shortest: bool,
   let a = d.get.a
   let b = d.get.b
   let aGlyph = ctx.nominalGlyph(a)
-  var bGlyph: Option[GlyphId]
+  var bGlyph = none(GlyphId)
   if b != 0u32:
     let bg = ctx.nominalGlyph(b)
     if bg.isNone:
@@ -348,7 +352,7 @@ proc normalize*(buf: var Buffer, mode: NormalizationMode, hasGposMark: bool,
             (prev != nil and
               prev[].modifiedCombiningClass() < cur[].modifiedCombiningClass())):
         let starterInfo = buf.outAt(starter)
-        var composed: Option[uint32]
+        var composed = none(uint32)
         if starterInfo != nil:
           composed = ctx.composeFn(starterInfo[].asCodepoint(), cur[].asCodepoint())
         if composed.isSome:

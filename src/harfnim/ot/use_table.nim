@@ -340,9 +340,8 @@ const
     40, 40, 40, 40, 40, 40, 40, 16,
   ]
 
-static:
-  assert UseU8.len == 3529
-  assert UseU16.len == 872
+when UseU8.len != 3529 or UseU16.len != 872:
+  {.error: "Unexpected USE table size".}
 
 proc useGetCategory*(u: int): uint8 =
   ## Returns the USE shaping category for a codepoint; codepoints past

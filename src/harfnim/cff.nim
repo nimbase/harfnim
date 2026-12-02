@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ./compat
+
 ## CFF table and Type 2 charstring outline decoder.
 ##
 ## Parses the CFF table (header, INDEX structures, Top DICT, Private
@@ -15,7 +18,7 @@
 
 import std/math
 import std/options
-import std/strutils
+import std/parseutils
 import std/tables
 
 import ./draw
@@ -149,7 +152,7 @@ proc readU16At(bytes: seq[uint8], off, limit: int,
 proc readIndex*(bytes: seq[uint8], off, limit: int): Index =
   ## Reads an INDEX structure at absolute `off`. An empty INDEX (count 0)
   ## is valid with no object data.
-  result.ok = false
+  result = Index()
   if off < 0 or off + 2 > limit or off + 2 > bytes.len:
     return
   let count = int((uint16(bytes[off]) shl 8) or uint16(bytes[off + 1]))
@@ -180,7 +183,7 @@ proc readIndex*(bytes: seq[uint8], off, limit: int): Index =
   let dataOff = arrOff + arrLen
   if dataOff + last - 1 > limit or dataOff + last - 1 > bytes.len:
     return
-  Index(ok: true, count: count, dataOff: dataOff, offBase: arrOff,
+  result = Index(ok: true, count: count, dataOff: dataOff, offBase: arrOff,
     offSize: offSize)
 
 proc indexBounds*(bytes: seq[uint8], idx: Index, i: int,
@@ -200,7 +203,7 @@ proc indexBounds*(bytes: seq[uint8], idx: Index, i: int,
 
 proc readIndex2*(bytes: seq[uint8], off, limit: int): Index =
   ## Reads a CFF2 INDEX structure (uint32 count) at absolute `off`.
-  result.ok = false
+  result = Index()
   if off < 0 or off + 4 > limit or off + 4 > bytes.len:
     return
   let count = int((uint32(bytes[off]) shl 24) or
@@ -233,7 +236,7 @@ proc readIndex2*(bytes: seq[uint8], off, limit: int): Index =
   let dataOff = arrOff + arrLen
   if dataOff + last - 1 > limit or dataOff + last - 1 > bytes.len:
     return
-  Index(ok: true, count: count, dataOff: dataOff, offBase: arrOff,
+  result = Index(ok: true, count: count, dataOff: dataOff, offBase: arrOff,
     offSize: offSize)
 
 proc decodeReal(bytes: seq[uint8], pos: var int, limit: int,
@@ -263,11 +266,7 @@ proc decodeReal(bytes: seq[uint8], pos: var int, limit: int,
         return false
   if not done:
     return false
-  try:
-    v = parseFloat(s)
-    true
-  except ValueError:
-    false
+  s.len > 0 and parseFloat(s.toOpenArray(0, s.len - 1), v) == s.len
 
 proc decodeDict*(bytes: seq[uint8], start, finish: int): Option[
     seq[DictEntry]] =
@@ -433,7 +432,7 @@ proc parseCff*(bytes: seq[uint8], cffOff, cffLen: int,
     return none(CffFont)
   pos = idx.dataOff
   if idx.count > 0:
-    var s, e: int
+    var s, e = 0
     if not indexBounds(bytes, idx, idx.count - 1, s, e):
       return none(CffFont)
     pos = e
@@ -441,14 +440,14 @@ proc parseCff*(bytes: seq[uint8], cffOff, cffLen: int,
   idx = readIndex(bytes, pos, limit)
   if not idx.ok or idx.count < 1:
     return none(CffFont)
-  var ts, te: int
+  var ts, te = 0
   if not indexBounds(bytes, idx, 0, ts, te):
     return none(CffFont)
   let topOpt = decodeDict(bytes, ts, te)
   if topOpt.isNone:
     return none(CffFont)
   pos = idx.dataOff
-  var s2, e2: int
+  var s2, e2 = 0
   if not indexBounds(bytes, idx, idx.count - 1, s2, e2):
     return none(CffFont)
   pos = e2
@@ -457,7 +456,7 @@ proc parseCff*(bytes: seq[uint8], cffOff, cffLen: int,
   if not idx.ok:
     return none(CffFont)
   if idx.count > 0:
-    var s3, e3: int
+    var s3, e3 = 0
     if not indexBounds(bytes, idx, idx.count - 1, s3, e3):
       return none(CffFont)
     pos = e3
@@ -685,11 +684,11 @@ proc combineM(top, sub: array[6, float64]): array[6, float64] =
 
 proc resolveGlyph(f: CffFont, gid: uint32): ResolvedGlyph =
   # Resolves a glyph to its charstring and subroutines.
-  result.ok = false
+  result = ResolvedGlyph()
   let g = int(gid)
   if g < 0 or g >= f.nGlyphs:
     return
-  var s, e: int
+  var s, e = 0
   if not indexBounds(f.bytes, f.charstrings, g, s, e):
     return
   if s < f.base or e > f.limit or s > e:
@@ -701,7 +700,7 @@ proc resolveGlyph(f: CffFont, gid: uint32): ResolvedGlyph =
     let (okFd, fd) = fdFor(f, g)
     if not okFd:
       return
-    var fs, fe: int
+    var fs, fe = 0
     if not indexBounds(f.bytes, f.fdArray, fd, fs, fe):
       return
     let fdDict = decodeDict(f.bytes, fs, fe)
@@ -754,12 +753,12 @@ proc resolveGlyph2(f: CffFont, gid: uint32): ResolvedGlyph =
   ## means FontDICT 0) picks the FontDICT, whose Private gives local
   ## subrs and the default vsindex. The top FontMatrix applies
   ## directly (CFF2 FontDICTs carry no matrix).
-  result.ok = false
+  result = ResolvedGlyph()
   result.vsindex = 0
   let g = int(gid)
   if g < 0 or g >= f.nGlyphs:
     return
-  var s, e: int
+  var s, e = 0
   if not indexBounds(f.bytes, f.charstrings, g, s, e):
     return
   if s < f.base or e > f.limit or s > e:
@@ -769,7 +768,7 @@ proc resolveGlyph2(f: CffFont, gid: uint32): ResolvedGlyph =
   let (okFd, fd) = fdForCff2(f, g)
   if not okFd:
     return
-  var fs, fe: int
+  var fs, fe = 0
   if not indexBounds(f.bytes, f.fdArray, fd, fs, fe):
     return
   let fdDict = decodeDict(f.bytes, fs, fe)
@@ -936,7 +935,7 @@ proc seacGid(f: CffFont, code: int): tuple[ok: bool, gid: int] =
     return (false, 0)
   let sid = StandardEncodingSids[code]
   if sid in f.sidToGid:
-    let gid = f.sidToGid[sid]
+    let gid = f.sidToGid.getOrDefault(sid)
     if gid >= 0 and gid < f.nGlyphs:
       return (true, gid)
     return (false, 0)
@@ -1317,7 +1316,7 @@ proc execRange(e: var Exec, start, finish: int,
             e.failed = true
           else:
             let sub = n + subrBias(subIx.count)
-            var ss, se: int
+            var ss, se = 0
             if not indexBounds(e.bytes, subIx, sub, ss, se):
               e.failed = true
             else:

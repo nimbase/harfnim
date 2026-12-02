@@ -14,7 +14,7 @@ proc tagFromBytes*(b: array[4, uint8]): Tag =
 
 proc tagFromStr*(s: string): Tag =
   ## Builds a tag from a string, padding short strings with spaces.
-  var b: array[4, uint8]
+  var b = default(array[4, uint8])
   for i in 0 ..< 4:
     b[i] = if i < s.len: uint8(s[i]) else: uint8(' ')
   tagFromBytes(b)
@@ -38,7 +38,7 @@ proc fromU32*(v: uint32): Tag =
   ## Wraps a raw uint32 as a tag.
   Tag(v)
 
-proc `==`*(a, b: Tag): bool =
+func `==`*(a, b: Tag): bool =
   ## True when both tags hold the same bytes.
   uint32(a) == uint32(b)
 proc `$`*(t: Tag): string =
@@ -52,7 +52,7 @@ proc isNull*(t: Tag): bool =
 proc toUpper*(t: Tag): Tag =
   ## Uppercases ASCII letters in the tag.
   let b = t.toBytes()
-  var o: array[4, uint8]
+  var o = default(array[4, uint8])
   for i in 0 ..< 4:
     let c = b[i]
     o[i] = if c >= uint8('a') and c <= uint8('z'): c - 32u8 else: c
@@ -61,7 +61,7 @@ proc toUpper*(t: Tag): Tag =
 proc toLower*(t: Tag): Tag =
   ## Lowercases ASCII letters in the tag.
   let b = t.toBytes()
-  var o: array[4, uint8]
+  var o = default(array[4, uint8])
   for i in 0 ..< 4:
     let c = b[i]
     o[i] = if c >= uint8('A') and c <= uint8('Z'): c + 32u8 else: c

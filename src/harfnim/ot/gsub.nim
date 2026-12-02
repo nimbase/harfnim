@@ -1,7 +1,16 @@
+when defined(nimony):
+  {.feature: "lenientnils".}
+  import ../compat
+
 import std/options
 
 import ../sfnt
 import ./coverage
+
+when defined(nimony):
+  {.pragma: fontRaises, raises: FontErrorRef.}
+else:
+  {.pragma: fontRaises.}
 
 export coverage
 
@@ -237,7 +246,7 @@ type
 
 const TagGsub = 0x47535542u32
 
-proc parseLangSys*(bytes: openArray[uint8], off: int): LangSys =
+proc parseLangSys*(bytes: openArray[uint8], off: int): LangSys {.fontRaises.} =
   ## Parses one language system record.
   if off + 6 > bytes.len:
     raise newException(FontError, "short LangSys table")
@@ -249,7 +258,7 @@ proc parseLangSys*(bytes: openArray[uint8], off: int): LangSys =
     indices[i] = readU16(bytes, off + 6 + i * 2)
   LangSys(requiredFeature: readU16(bytes, off + 2), featureIndices: indices)
 
-proc parseScriptTable*(bytes: openArray[uint8], off: int): ScriptTable =
+proc parseScriptTable*(bytes: openArray[uint8], off: int): ScriptTable {.fontRaises.} =
   ## Parses one script table.
   if off + 4 > bytes.len:
     raise newException(FontError, "short Script table")
@@ -269,7 +278,7 @@ proc parseScriptTable*(bytes: openArray[uint8], off: int): ScriptTable =
   ScriptTable(defaultLang: defaultLang, langSys: langs)
 
 proc parseScriptList*(bytes: openArray[uint8],
-    off: int): seq[tuple[tag: uint32, script: ScriptTable]] =
+    off: int): seq[tuple[tag: uint32, script: ScriptTable]] {.fontRaises.} =
   ## Parses the script list.
   if off + 2 > bytes.len:
     raise newException(FontError, "short ScriptList")
@@ -283,7 +292,7 @@ proc parseScriptList*(bytes: openArray[uint8],
       parseScriptTable(bytes, off + int(readU16(bytes, base + 4)))))
 
 proc parseFeatureList*(bytes: openArray[uint8],
-    off: int): seq[tuple[tag: uint32, lookups: seq[uint16]]] =
+    off: int): seq[tuple[tag: uint32, lookups: seq[uint16]]] {.fontRaises.} =
   ## Parses the feature list.
   if off + 2 > bytes.len:
     raise newException(FontError, "short FeatureList")
@@ -304,7 +313,7 @@ proc parseFeatureList*(bytes: openArray[uint8],
       lookups[j] = readU16(bytes, fbase + 4 + j * 2)
     result.add((readU32(bytes, base), lookups))
 
-proc parseSingleSubst*(bytes: openArray[uint8], off: int): SingleSubst =
+proc parseSingleSubst*(bytes: openArray[uint8], off: int): SingleSubst {.fontRaises.} =
   ## Parses formats 1 and 2 plus wide 3 and 4.
   if off + 4 > bytes.len:
     raise newException(FontError, "short SingleSubst table")
@@ -356,7 +365,7 @@ proc parseSingleSubst*(bytes: openArray[uint8], off: int): SingleSubst =
   else:
     raise newException(FontError, "unsupported SingleSubst format")
 
-proc parseMultipleSubst(bytes: openArray[uint8], off: int): MultipleSubst =
+proc parseMultipleSubst(bytes: openArray[uint8], off: int): MultipleSubst {.fontRaises.} =
   # Parses a multiple substitution subtable.
   if off + 4 > bytes.len:
     raise newException(FontError, "short MultipleSubst table")
@@ -406,7 +415,7 @@ proc parseMultipleSubst(bytes: openArray[uint8], off: int): MultipleSubst =
   else:
     raise newException(FontError, "unsupported MultipleSubst format")
 
-proc parseLigatureSubst(bytes: openArray[uint8], off: int): LigatureSubst =
+proc parseLigatureSubst(bytes: openArray[uint8], off: int): LigatureSubst {.fontRaises.} =
   # Parses a ligature substitution subtable.
   if off + 4 > bytes.len:
     raise newException(FontError, "short LigatureSubst table")
@@ -476,7 +485,7 @@ proc parseLigatureSubst(bytes: openArray[uint8], off: int): LigatureSubst =
   else:
     raise newException(FontError, "unsupported LigatureSubst format")
 
-proc parseAlternateSubst(bytes: openArray[uint8], off: int): AlternateSubst =
+proc parseAlternateSubst(bytes: openArray[uint8], off: int): AlternateSubst {.fontRaises.} =
   # Parses an alternate substitution subtable.
   if off + 4 > bytes.len:
     raise newException(FontError, "short AlternateSubst table")
@@ -527,7 +536,7 @@ proc parseAlternateSubst(bytes: openArray[uint8], off: int): AlternateSubst =
     raise newException(FontError, "unsupported AlternateSubst format")
 
 proc parseLookupRecords(bytes: openArray[uint8], off: int,
-    count: int): seq[LookupRecord] =
+    count: int): seq[LookupRecord] {.fontRaises.} =
   # Parses nested lookup records.
   if off < 0 or off + count * 4 > bytes.len:
     raise newException(FontError, "short SubstLookupRecord table")
@@ -536,7 +545,7 @@ proc parseLookupRecords(bytes: openArray[uint8], off: int,
     result[i] = (readU16(bytes, off + i * 4), readU16(bytes, off + i * 4 + 2))
 
 proc parseSeqValues(bytes: openArray[uint8], off: int,
-    count: int): seq[uint32] =
+    count: int): seq[uint32] {.fontRaises.} =
   # Parses a glyph id sequence.
   if off < 0 or off + count * 2 > bytes.len:
     raise newException(FontError, "short sequence rule table")
@@ -545,7 +554,7 @@ proc parseSeqValues(bytes: openArray[uint8], off: int,
     result[i] = uint32(readU16(bytes, off + i * 2))
 
 proc parseSeqValues24(bytes: openArray[uint8], off: int,
-    count: int): seq[uint32] =
+    count: int): seq[uint32] {.fontRaises.} =
   # Parses a 24 bit glyph id sequence.
   if off < 0 or off + count * 3 > bytes.len:
     raise newException(FontError, "short sequence rule table")
@@ -553,7 +562,7 @@ proc parseSeqValues24(bytes: openArray[uint8], off: int,
   for i in 0 ..< count:
     result[i] = readU24(bytes, off + i * 3)
 
-proc parseContextRule(bytes: openArray[uint8], off: int): ContextRule =
+proc parseContextRule(bytes: openArray[uint8], off: int): ContextRule {.fontRaises.} =
   # Parses one sequence rule.
   if off + 4 > bytes.len:
     raise newException(FontError, "short SequenceRule table")
@@ -566,7 +575,7 @@ proc parseContextRule(bytes: openArray[uint8], off: int): ContextRule =
   ContextRule(input: parseSeqValues(bytes, off + 4, inputCount),
     records: parseLookupRecords(bytes, inputEnd, substCount))
 
-proc parseContextRuleWide(bytes: openArray[uint8], off: int): ContextRule =
+proc parseContextRuleWide(bytes: openArray[uint8], off: int): ContextRule {.fontRaises.} =
   # Parses one wide sequence rule.
   if off + 4 > bytes.len:
     raise newException(FontError, "short SequenceRule table")
@@ -579,7 +588,7 @@ proc parseContextRuleWide(bytes: openArray[uint8], off: int): ContextRule =
   ContextRule(input: parseSeqValues24(bytes, off + 4, inputCount),
     records: parseLookupRecords(bytes, inputEnd, substCount))
 
-proc parseChainRule(bytes: openArray[uint8], off: int): ChainRule =
+proc parseChainRule(bytes: openArray[uint8], off: int): ChainRule {.fontRaises.} =
   # Parses one chained rule.
   if off + 2 > bytes.len:
     raise newException(FontError, "short ChainedSequenceRule table")
@@ -604,7 +613,7 @@ proc parseChainRule(bytes: openArray[uint8], off: int): ChainRule =
     lookahead: parseSeqValues(bytes, inputEnd + 2, lookCount),
     records: parseLookupRecords(bytes, lookEnd + 2, substCount))
 
-proc parseChainRuleWide(bytes: openArray[uint8], off: int): ChainRule =
+proc parseChainRuleWide(bytes: openArray[uint8], off: int): ChainRule {.fontRaises.} =
   # Parses one wide chained rule.
   if off + 2 > bytes.len:
     raise newException(FontError, "short ChainedSequenceRule table")
@@ -630,7 +639,7 @@ proc parseChainRuleWide(bytes: openArray[uint8], off: int): ChainRule =
     records: parseLookupRecords(bytes, lookEnd + 2, substCount))
 
 proc parseContextRuleSet(bytes: openArray[uint8],
-    setOff: int): seq[ContextRule] =
+    setOff: int): seq[ContextRule] {.fontRaises.} =
   # Parses one sequence rule set.
   if setOff + 2 > bytes.len:
     raise newException(FontError, "short SequenceRuleSet table")
@@ -645,7 +654,7 @@ proc parseContextRuleSet(bytes: openArray[uint8],
     result.add(parseContextRule(bytes, setOff + roff))
 
 proc parseContextRuleSetClassWide(bytes: openArray[uint8],
-    setOff: int): seq[ContextRule] =
+    setOff: int): seq[ContextRule] {.fontRaises.} =
   # Parses one wide class rule set.
   ## 24-bit rule offsets with 16-bit class values (Sequence/Chained
   ## Format5 inner for class rules).
@@ -662,7 +671,7 @@ proc parseContextRuleSetClassWide(bytes: openArray[uint8],
     result.add(parseContextRule(bytes, setOff + roff))
 
 proc parseContextRuleSetNarrowWide(bytes: openArray[uint8],
-    setOff: int): seq[ContextRule] =
+    setOff: int): seq[ContextRule] {.fontRaises.} =
   # Parses one narrow wide rule set.
   ## Outer 24-bit offsets but inner 16-bit rule offsets with 24-bit
   ## values (Sequence Format4).
@@ -678,7 +687,7 @@ proc parseContextRuleSetNarrowWide(bytes: openArray[uint8],
       continue
     result.add(parseContextRuleWide(bytes, setOff + roff))
 
-proc parseChainRuleSet(bytes: openArray[uint8], setOff: int): seq[ChainRule] =
+proc parseChainRuleSet(bytes: openArray[uint8], setOff: int): seq[ChainRule] {.fontRaises.} =
   # Parses one chained rule set.
   if setOff + 2 > bytes.len:
     raise newException(FontError, "short ChainedSequenceRuleSet table")
@@ -693,7 +702,7 @@ proc parseChainRuleSet(bytes: openArray[uint8], setOff: int): seq[ChainRule] =
     result.add(parseChainRule(bytes, setOff + roff))
 
 proc parseChainRuleSetWide(bytes: openArray[uint8],
-    setOff: int): seq[ChainRule] =
+    setOff: int): seq[ChainRule] {.fontRaises.} =
   # Parses one wide chained rule set.
   ## 24-bit rule offsets with 24-bit values (Chained Format4/5).
   if setOff + 2 > bytes.len:
@@ -709,7 +718,7 @@ proc parseChainRuleSetWide(bytes: openArray[uint8],
     result.add(parseChainRuleWide(bytes, setOff + roff))
 
 proc parseChainRuleSetClassWide(bytes: openArray[uint8],
-    setOff: int): seq[ChainRule] =
+    setOff: int): seq[ChainRule] {.fontRaises.} =
   # Parses one wide class chained rule set.
   ## 24-bit rule offsets with 16-bit class values (Chained Format5
   ## inner for class rules).
@@ -726,7 +735,7 @@ proc parseChainRuleSetClassWide(bytes: openArray[uint8],
     result.add(parseChainRule(bytes, setOff + roff))
 
 proc parseCoverageList(bytes: openArray[uint8], base: int, off: int,
-    count: int): seq[Coverage] =
+    count: int): seq[Coverage] {.fontRaises.} =
   # Parses a coverage list.
   if off < 0 or off + count * 2 > bytes.len:
     raise newException(FontError, "short coverage list")
@@ -739,7 +748,7 @@ proc parseCoverageList(bytes: openArray[uint8], base: int, off: int,
       result[i] = parseCoverage(bytes, base + coff)
 
 proc parseCoverageList24(bytes: openArray[uint8], base: int, off: int,
-    count: int): seq[Coverage] =
+    count: int): seq[Coverage] {.fontRaises.} =
   # Parses a 24 bit coverage list.
   if off < 0 or off + count * 3 > bytes.len:
     raise newException(FontError, "short coverage list")
@@ -751,7 +760,7 @@ proc parseCoverageList24(bytes: openArray[uint8], base: int, off: int,
     else:
       result[i] = parseCoverage(bytes, base + coff)
 
-proc parseContextSubst*(bytes: openArray[uint8], off: int): ContextSubst =
+proc parseContextSubst*(bytes: openArray[uint8], off: int): ContextSubst {.fontRaises.} =
   ## Parses sequence context formats 1 to 6.
   if off + 6 > bytes.len:
     raise newException(FontError, "short SequenceContext table")
@@ -863,7 +872,7 @@ proc parseContextSubst*(bytes: openArray[uint8], off: int): ContextSubst =
     raise newException(FontError, "unsupported SequenceContext format")
 
 proc parseChainContextSubst*(bytes: openArray[uint8],
-    off: int): ChainContextSubst =
+    off: int): ChainContextSubst {.fontRaises.} =
   ## Parses chained context formats 1 to 6.
   if off + 6 > bytes.len:
     raise newException(FontError, "short ChainedSequenceContext table")
@@ -1019,7 +1028,7 @@ proc parseChainContextSubst*(bytes: openArray[uint8],
     raise newException(FontError, "unsupported ChainedSequenceContext format")
 
 proc parseReverseChainSubst(bytes: openArray[uint8],
-    off: int): ReverseChainSubst =
+    off: int): ReverseChainSubst {.fontRaises.} =
   # Parses a reverse chaining substitution.
   if off + 6 > bytes.len:
     raise newException(FontError, "short ReverseChainSingleSubst table")
@@ -1087,7 +1096,7 @@ proc parseReverseChainSubst(bytes: openArray[uint8],
   else:
     raise newException(FontError, "unsupported ReverseChainSingleSubst format")
 
-proc parseLookup(bytes: openArray[uint8], tableOff, off: int): Lookup =
+proc parseLookup(bytes: openArray[uint8], tableOff, off: int): Lookup {.fontRaises.} =
   # Parses one lookup with extension flattening.
   let base = tableOff + off
   if base + 6 > bytes.len:
@@ -1136,7 +1145,7 @@ proc parseLookup(bytes: openArray[uint8], tableOff, off: int): Lookup =
       try:
         ctxs.add(parseContextSubst(bytes, base + subOff))
         order.add((lkContext, ctxs.len - 1))
-      except FontError:
+      except FontErrorRef:
         # Skip unreadable or unsupported (wide) subtables.
         continue
   elif lookupType == GsubChainedContextSubst:
@@ -1145,7 +1154,7 @@ proc parseLookup(bytes: openArray[uint8], tableOff, off: int): Lookup =
       try:
         chains.add(parseChainContextSubst(bytes, base + subOff))
         order.add((lkChain, chains.len - 1))
-      except FontError:
+      except FontErrorRef:
         continue
   elif lookupType == GsubReverseChainSubst:
     for i in 0 ..< subCount:
@@ -1153,7 +1162,7 @@ proc parseLookup(bytes: openArray[uint8], tableOff, off: int): Lookup =
       try:
         revs.add(parseReverseChainSubst(bytes, base + subOff))
         order.add((lkReverse, revs.len - 1))
-      except FontError:
+      except FontErrorRef:
         continue
   elif lookupType == GsubExtensionSubst:
     # Extension lookups flatten their inner subtables into the
@@ -1201,7 +1210,7 @@ proc parseLookup(bytes: openArray[uint8], tableOff, off: int): Lookup =
           order.add((lkReverse, revs.len - 1))
         else:
           continue
-      except FontError:
+      except FontErrorRef:
         continue
   Lookup(lookupType: lookupType, lookupFlag: flag, markFilteringSet: markSet,
     isReverse: isReverse, singleSubsts: subs, multipleSubsts: multis,
@@ -1230,7 +1239,7 @@ proc gsubLookup*(gsub: GsubData, idx: int): lent Lookup =
   let lk =
     try:
       parseLookup(gsub.font.bytes, gsub.lookupBase, gsub.offsets[idx])
-    except FontError:
+    except FontErrorRef:
       emptyLookup()
   gsub.lookups[idx] = lk
   gsub.parsed[idx] = true
@@ -1240,7 +1249,7 @@ proc getGsubLookup*(gsub: GsubData, idx: int): Lookup =
   ## Returns an owned copy of the parsed lookup.
   gsubLookup(gsub, idx)
 
-proc parseGsubTable*(bytes: openArray[uint8], off: int): GsubData =
+proc parseGsubTable*(bytes: openArray[uint8], off: int): GsubData {.fontRaises.} =
   ## Parses the full GSUB table eagerly.
   if off + 10 > bytes.len:
     raise newException(FontError, "short GSUB header")
@@ -1258,7 +1267,7 @@ proc parseGsubTable*(bytes: openArray[uint8], off: int): GsubData =
     let loff = int(readU16(bytes, lookupBase + 2 + i * 2))
     try:
       lookups.add(parseLookup(bytes, lookupBase, loff))
-    except FontError:
+    except FontErrorRef:
       # Skip unreadable lookups but keep the slot so feature
       # references stay aligned (mirrors harfrust lazy lookup caching).
       lookups.add(emptyLookup())
@@ -1275,13 +1284,13 @@ proc parseGsub*(f: SfntFont): Option[GsubData] =
   try:
     let bytes = f.bytes
     if off + 10 > bytes.len:
-      raise newException(FontError, "short GSUB header")
+      return none(GsubData)
     let scripts = parseScriptList(bytes, off + int(readU16(bytes, off + 4)))
     let features = parseFeatureList(bytes, off + int(readU16(bytes, off + 6)))
     let lookupBase = off + int(readU16(bytes, off + 8))
     let lookupCount = int(readU16(bytes, lookupBase))
     if lookupBase + 2 + lookupCount * 2 > bytes.len:
-      raise newException(FontError, "short LookupList")
+      return none(GsubData)
     var offsets = newSeq[int](lookupCount)
     var lookups = newSeq[Lookup](lookupCount)
     var parsed = newSeq[bool](lookupCount)
@@ -1291,7 +1300,7 @@ proc parseGsub*(f: SfntFont): Option[GsubData] =
       parsed[i] = false
     some(GsubData(scripts: scripts, features: features, lookups: lookups,
       font: f, lookupBase: lookupBase, offsets: offsets, parsed: parsed))
-  except FontError:
+  except FontErrorRef:
     none(GsubData)
 
 proc singleSubstitute*(sub: SingleSubst, gid: uint32,

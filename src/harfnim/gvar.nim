@@ -121,7 +121,7 @@ proc f2dot14(c: var Cursor): float64 =
 proc parseGvar*(bytes: seq[uint8], off, len: int): GvarTable =
   ## Parses the `gvar` header, shared tuples, and per-glyph offsets.
   ## Malformed headers yield `ok == false` (contained).
-  result.ok = false
+  result = GvarTable()
   if off < 0 or len < 20 or off + len > bytes.len:
     return
   var c = Cursor(bytes: bytes, pos: off, limit: off + len)

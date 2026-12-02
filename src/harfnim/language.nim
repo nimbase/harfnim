@@ -1,3 +1,9 @@
+when defined(nimony):
+  {.pragma: valueRaises, raises.}
+else:
+  {.pragma: valueRaises.}
+
+import ./compat
 import std/strutils
 
 type
@@ -15,11 +21,11 @@ proc newLanguage*(s: string): tuple[ok: bool, lang: Language] =
     n[i] = if c == '_': '-' else: c.toLowerAscii()
   (true, Language(tag: n))
 
-proc parseLanguage*(s: string): Language =
+proc parseLanguage*(s: string): Language {.valueRaises.} =
   ## Parses a language string; raises ValueError on empty input.
   let (ok, lang) = newLanguage(s)
   if not ok:
-    raise newException(ValueError, "invalid language")
+    raiseValueError("invalid language")
   lang
 
 proc asStr*(l: Language): string =

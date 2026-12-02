@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ./compat
+
 import std/options
 import std/tables
 
@@ -87,14 +90,14 @@ proc newOutlineCache*(maxItems = 256): OutlineCache =
 proc cacheLookup*(c: OutlineCache,
     gid: uint32): tuple[hit: bool, v: Option[GlyphOutline]] =
   ## Looks up a cached outline, reporting misses including nil caches.
-  if c.isNil or not c.items.hasKey(gid):
-    (false, none(GlyphOutline))
+  if c == nil or not c.items.hasKey(gid):
+    (hit: false, v: none(GlyphOutline))
   else:
-    (true, c.items[gid])
+    (hit: true, v: c.items.getOrDefault(gid))
 
 proc cacheStore*(c: OutlineCache, gid: uint32, v: Option[GlyphOutline]) =
   ## Stores an outline, evicting the oldest entry when full.
-  if c.isNil:
+  if c == nil:
     return
   if c.items.hasKey(gid):
     c.items[gid] = v
@@ -165,7 +168,7 @@ proc collectInto*(b: var OutlineBuilder,
   ## Feeds an emitter into this builder, returning the emitter's status;
   ## ops stage through a sequence because closures cannot capture the builder.
   var ops: seq[DrawOp] = @[]
-  let ok = emit(proc(op: DrawOp) = ops.add(op))
+  let ok = emit(proc(op: DrawOp) {.closure.} = ops.add(op))
   for op in ops:
     b.feed(op)
   ok
@@ -224,4 +227,4 @@ proc outlineBounds*(o: GlyphOutline): Option[tuple[xMin, yMin, xMax,
   if first:
     none(tuple[xMin, yMin, xMax, yMax: int32])
   else:
-    some((xMin, yMin, xMax, yMax))
+    some((xMin: xMin, yMin: yMin, xMax: xMax, yMax: yMax))

@@ -1,4 +1,8 @@
-import std/bitops
+when defined(nimony):
+  import ../compat
+
+when not defined(nimony):
+  import std/bitops
 import std/options
 
 import ../buffer
@@ -238,7 +242,7 @@ proc matchComponents(buf: var Buffer, components: seq[uint32],
     total += int(g.ligNumComps())
     inc j
     inc k
-  some((positions, j, total))
+  some((positions: positions, matchEnd: j, totalComps: total))
 
 proc ligateInput(buf: var Buffer, positions: seq[int], matchEnd: int,
     totalComps: int, ligGlyph: uint32) =
@@ -507,6 +511,7 @@ proc applyLookupBackward*(buf: var Buffer, gsub: GsubData, lookup: Lookup,
     mask: uint32, perSyllable: bool = false): bool =
   ## In-place backward walk for reverse-chain lookups. Length never
   ## changes, so indices stay valid while scanning from the end.
+  result = false
   if lookup.order.len == 0:
     return false
   if buf.haveOutput:
@@ -694,6 +699,7 @@ proc applyNestedAt(buf: var Buffer, gsub: GsubData, lookupIndex: int,
 proc applyLookup*(buf: var Buffer, gsub: GsubData, lookup: Lookup,
   mask: uint32, nestingLeft: int = MaxNestingLevel,
   perSyllable: bool = false): bool =
+  result = false
   if lookup.order.len == 0:
     return false
   let props = lookup.lookupProps()
@@ -1654,6 +1660,7 @@ proc applyPosLookup*(buf: var Buffer, gpos: GposData, lookup: PosLookup,
     mask: uint32, scale: Scale,
     nestingLeft: int = MaxNestingLevel, store: VarStore = VarStore(),
     coords: seq[float32] = @[]): bool =
+  result = false
   if lookup.order.len == 0:
     return false
   if buf.haveOutput:

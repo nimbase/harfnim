@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ../compat
+
 ## Thai/Lao shaper: SARA AM split and PUA fallback shaping.
 ##
 ## Ported from harfrust `ot/shaper/thai.rs`, implementing the rules
@@ -234,7 +237,8 @@ proc gsubHasThai*(gsub: GsubData): bool =
   ## Whether GSUB carries an exact Thai script record. Only then is
   ## PUA fallback shaping skipped (mirroring harfrust's
   ## `found_script`, which is false under DFLT fallback).
-  for s in gsub.scripts:
+  for i in 0 ..< gsub.scripts.len:
+    let s {.cursor.} = gsub.scripts[i]
     if s.tag == tagFromStr("thai").toU32():
       return true
   false

@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ../compat
+
 ## Universal Shaping Engine: reph/pref recording and post-base reordering.
 ##
 ## Ports harfrust `ot/shaper/use_.rs` (HarfBuzz main, including the
@@ -47,6 +50,7 @@ type
 
 proc newUseShapePlan*(): UseShapePlan =
   ## Allocates the rphf plus four topographical mask bits.
+  result = UseShapePlan()
   var nextBit = 8u32
   let (rphf, _) = allocMaskBit(nextBit, 1u32)
   result.rphfMask = rphf

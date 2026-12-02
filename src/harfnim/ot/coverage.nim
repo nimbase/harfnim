@@ -1,6 +1,14 @@
+when defined(nimony):
+  import ../compat
+
 import std/options
 
 import ../sfnt
+
+when defined(nimony):
+  {.pragma: fontRaises, raises: FontErrorRef.}
+else:
+  {.pragma: fontRaises.}
 
 type
   CoverageRange* = tuple[first, last, index: uint32]
@@ -37,7 +45,7 @@ proc noClassDef*(): ClassDef =
   ## Returns the empty class definition sentinel.
   ClassDef(start: 0u32, classes: @[], ranges: @[], isNone: true)
 
-proc parseClassDef*(bytes: openArray[uint8], off: int): ClassDef =
+proc parseClassDef*(bytes: openArray[uint8], off: int): ClassDef {.fontRaises.} =
   ## Parses formats 1 to 4, yielding empty on malformed input.
   if off <= 0 or off + 2 > bytes.len:
     return noClassDef()
@@ -117,7 +125,7 @@ proc classOf*(c: ClassDef, gid: uint32): uint32 =
       return r.classId
   0u32
 
-proc parseCoverage*(bytes: openArray[uint8], off: int): Coverage =
+proc parseCoverage*(bytes: openArray[uint8], off: int): Coverage {.fontRaises.} =
   ## Parses formats 1 to 4, yielding empty on malformed input.
   if off < 0 or off + 4 > bytes.len:
     return noCoverage()

@@ -1,4 +1,8 @@
-import std/options
+when defined(nimony):
+  {.feature: "lenientnils".}
+  import ./compat
+
+import std/[atomics, options]
 
 import ./aat/morx
 import ./buffer
@@ -71,13 +75,23 @@ type
     # TODO: FontFuncs overrides (custom nominal/metrics callbacks)
     # TODO: cmap cache
 
-var shaperTagCounter = 1
+when defined(nimony):
+  var shaperTagCounter = 0
 
-proc nextShaperTag(): int =
-  result = shaperTagCounter
-  inc shaperTagCounter
+  proc nextShaperTag(): int =
+    atomicFetchAdd(shaperTagCounter, 1, moRelaxed) + 1
+else:
+  var shaperTagCounter: Atomic[int]
 
-proc readGlyphClasses(font: SfntFont): Option[ClassDef] =
+  proc nextShaperTag(): int =
+    shaperTagCounter.fetchAdd(1, moRelaxed) + 1
+
+when defined(nimony):
+  {.pragma: fontRaises, raises: FontErrorRef.}
+else:
+  {.pragma: fontRaises.}
+
+proc readGlyphClasses(font: SfntFont): Option[ClassDef] {.fontRaises.} =
   let gdef = font.tableData(tagFromStr("GDEF").toU32())
   if not gdef.ok or gdef.len < 12 or gdef.offset < 0 or
       gdef.offset > font.bytes.len - gdef.len or readU16(font.bytes, gdef.offset) != 1:
@@ -88,6 +102,7 @@ proc readGlyphClasses(font: SfntFont): Option[ClassDef] =
       font.bytes.toOpenArray(gdef.offset, gdef.offset + gdef.len - 1), classOffset)
     if not classes.isNone:
       return some(classes)
+  none(ClassDef)
 
 proc newShaperFont*(font: SfntFont): ShaperFont =
   ## Creates a shaper handle over a parsed font.
@@ -97,7 +112,7 @@ proc newShaperFont*(font: SfntFont): ShaperFont =
     scale: identityScale(int32(font.unitsPerEm)),
     outlineCache: newOutlineCache(),
     layout: LayoutTables(),
-    glyphClasses: readGlyphClasses(font),
+    glyphClasses: fontValueOr(readGlyphClasses(font), none(ClassDef)),
     varCoords: newSeq[float32](font.fvarAxes.len),
     ttTag: nextShaperTag(),
   )
@@ -197,7 +212,7 @@ proc normalizedCoords*(f: ShaperFont): seq[float32] =
 
 proc nominalGlyph*(f: ShaperFont, cp: uint32): Option[GlyphId] =
   ## Maps a codepoint to its nominal glyph.
-  f.font.mapUnicode(cp)
+  fontValueOr(f.font.mapUnicode(cp), none(GlyphId))
 
 proc nominalGlyphs*(f: ShaperFont, infos: var seq[GlyphInfo], first,
     last: int): int =
@@ -214,17 +229,17 @@ proc nominalGlyphs*(f: ShaperFont, infos: var seq[GlyphInfo], first,
 
 proc variationGlyph*(f: ShaperFont, base, selector: uint32): Option[GlyphId] =
   ## Maps a base plus variation selector pair.
-  f.font.mapUnicodeVariant(base, selector)
+  fontValueOr(f.font.mapUnicodeVariant(base, selector), none(GlyphId))
 
 proc hAdvance*(f: ShaperFont, gid: GlyphId): int32 =
   ## Scaled horizontal advance with variation deltas.
-  let base = f.font.hAdvance(gid.value) +
+  let base = fontValueOr(f.font.hAdvance(gid.value), 0i32) +
     f.font.hAdvanceDelta(gid.value, f.varCoords)
   f.scale.clampXAdvance(f.scale.scaleX(base))
 
 proc vAdvance*(f: ShaperFont, gid: GlyphId): int32 =
   ## Scaled vertical advance with variation deltas.
-  let base = f.font.vAdvance(gid.value) +
+  let base = fontValueOr(f.font.vAdvance(gid.value), int32(f.unitsPerEm)) +
     f.font.vAdvanceDelta(gid.value, f.varCoords)
   let v = f.scale.clampYAdvance(f.scale.scaleY(base))
   if v == low(int32): high(int32) else: -v
@@ -233,11 +248,11 @@ proc hMetrics*(f: ShaperFont): tuple[ascender, descender, lineGap: int32] =
   ## Scaled horizontal metrics with MVAR deltas at the variation
   ## location.
   let c = f.varCoords
-  let asc = f.font.hheaAscender() +
+  let asc = fontValueOr(f.font.hheaAscender(), 0i32) +
     f.font.mvarDelta(tagFromStr("hasc").toU32(), c)
-  let desc = f.font.hheaDescender() +
+  let desc = fontValueOr(f.font.hheaDescender(), 0i32) +
     f.font.mvarDelta(tagFromStr("hdsc").toU32(), c)
-  let gap = f.font.hheaLineGap() +
+  let gap = fontValueOr(f.font.hheaLineGap(), 0i32) +
     f.font.mvarDelta(tagFromStr("hlgp").toU32(), c)
   (f.scale.scaleY(asc), f.scale.scaleY(desc), f.scale.scaleY(gap))
 
@@ -246,11 +261,11 @@ proc vMetrics*(f: ShaperFont): tuple[ascender, descender, lineGap: int32] =
   if not f.font.hasVMetrics:
     return (0i32, 0i32, 0i32)
   let c = f.varCoords
-  let asc = f.font.vheaAscender() +
+  let asc = fontValueOr(f.font.vheaAscender(), 0i32) +
     f.font.mvarDelta(tagFromStr("vasc").toU32(), c)
-  let desc = f.font.vheaDescender() +
+  let desc = fontValueOr(f.font.vheaDescender(), 0i32) +
     f.font.mvarDelta(tagFromStr("vdsc").toU32(), c)
-  let gap = f.font.vheaLineGap() +
+  let gap = fontValueOr(f.font.vheaLineGap(), 0i32) +
     f.font.mvarDelta(tagFromStr("vlgp").toU32(), c)
   (f.scale.scaleY(asc), f.scale.scaleY(desc), f.scale.scaleY(gap))
 
@@ -267,8 +282,8 @@ proc drawGlyph*(f: ShaperFont, gid: GlyphId,
     return true
   var b = OutlineBuilder()
   let ok = b.collectInto(proc(
-      c: proc(op: DrawOp) {.closure.}): bool =
-    f.font.drawGlyph(gid.value, c, f.varCoords))
+      c: proc(op: DrawOp) {.closure.}): bool {.closure.} =
+    fontValueOr(f.font.drawGlyph(gid.value, c, f.varCoords), false))
   let o = b.finish()
   cacheStore(f.outlineCache, gid.value,
     if ok: some(o) else: none(GlyphOutline))
@@ -284,8 +299,8 @@ proc glyphOutline*(f: ShaperFont, gid: GlyphId): Option[GlyphOutline] =
     return v
   var b = OutlineBuilder()
   let ok = b.collectInto(proc(
-      c: proc(op: DrawOp) {.closure.}): bool =
-    f.font.drawGlyph(gid.value, c, f.varCoords))
+      c: proc(op: DrawOp) {.closure.}): bool {.closure.} =
+    fontValueOr(f.font.drawGlyph(gid.value, c, f.varCoords), false))
   let o = if ok: some(b.finish()) else: none(GlyphOutline)
   cacheStore(f.outlineCache, gid.value, o)
   o
@@ -300,15 +315,16 @@ proc glyphBoundsComputedCached*(f: ShaperFont,
 
 proc isVaried*(f: ShaperFont): bool =
   ## True when a non-default variation location is active.
-  for v in f.varCoords:
-    if v != 0.0f32:
+  for i in 0 ..< f.varCoords.len:
+    if f.varCoords[i] != 0.0f32:
       return true
   false
 
 proc glyphExtents*(f: ShaperFont, gid: GlyphId): Option[GlyphExtents] =
   ## Scaled extents, preferring the header box over decoded bounds.
   if not f.isVaried() or not f.font.hasGvar():
-    let b = f.font.glyphBoundsUnscaled(gid.value)
+    let b = fontValueOr(f.font.glyphBoundsUnscaled(gid.value),
+      none(tuple[xMin, yMin, xMax, yMax: int32]))
     if b.isSome:
       let (xMin, yMin, xMax, yMax) = b.get
       return some(f.scale.scaleExtents(GlyphExtents(xBearing: xMin,
@@ -331,10 +347,11 @@ proc normalizeContextFor*(f: ShaperFont): NormalizeContext =
   ## Builds a normalize context bound to this font.
   let ff = f
   newNormalizeContext(
-    nominalGlyph = proc(cp: uint32): Option[GlyphId] = ff.nominalGlyph(cp),
+    nominalGlyph = proc(cp: uint32): Option[GlyphId] {.closure.} =
+      ff.nominalGlyph(cp),
     nominalGlyphs = proc(infos: var seq[GlyphInfo], first,
-        last: int): int =
+        last: int): int {.closure.} =
       ff.nominalGlyphs(infos, first, last),
-    variationGlyph = proc(base, selector: uint32): Option[GlyphId] =
+    variationGlyph = proc(base, selector: uint32): Option[GlyphId] {.closure.} =
       ff.variationGlyph(base, selector),
   )

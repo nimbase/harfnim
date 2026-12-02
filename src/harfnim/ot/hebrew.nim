@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ../compat
+
 ## Hebrew shaper: presentation-form composition and mark reordering.
 ##
 ## Ported from harfrust `ot/shaper/hebrew.rs`. Hebrew shaping is the

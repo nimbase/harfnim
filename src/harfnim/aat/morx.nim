@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ../compat
+
 ## Apple Advanced Typography morph chains (morx) substitution.
 ##
 ## Module-for-module port of the harfrust `aat/morx` path (itself a port
@@ -139,7 +142,7 @@ proc parseLookup(r: var MorxReader, at, endAbs: int): tuple[ok: bool,
   ## Parses one AAT lookup table (formats 0/2/4/6/8/10), bounded by the
   ## subtable end. Formats 2/4/6 carry the standard 10-byte binary
   ## search header; entries start at offset 12.
-  result.ok = false
+  result = (ok: false, t: MorxClassTable())
   if at + 2 > endAbs:
     return
   let fmt = r.morxU16(at)
@@ -250,7 +253,7 @@ proc parseStateTable(r: var MorxReader, at, payloadWords,
   ## Parses an extended state table. The state array holds u16 entry
   ## indexes (rows of nClasses); the entry pool follows at entryOff.
   ## All reads stay inside the subtable end.
-  result.ok = false
+  result = MorxStateTable()
   let nClasses = int(r.morxU32(at))
   let classOff = int(r.morxU32(at + 4))
   let stateOff = int(r.morxU32(at + 8))
@@ -304,7 +307,7 @@ proc stateEntry*(t: MorxStateTable, state: uint16,
     p0 = (uint16(b[e + 4]) shl 8) or uint16(b[e + 5])
   if t.entrySize >= 8:
     p1 = (uint16(b[e + 6]) shl 8) or uint16(b[e + 7])
-  (true, (ns, fl, p0, p1))
+  (true, (newState: ns, flags: fl, p0: p0, p1: p1))
 
 proc glyphClass*(t: MorxStateTable, gid: uint32,
     numGlyphs: uint32): uint16 =
@@ -352,7 +355,7 @@ proc subtableType(coverage: uint32): int =
 proc parseSubtable(r: var MorxReader, at,
     subLen: int): tuple[ok: bool, s: MorxSubtable] =
   ## Parses one subtable body; unknown types fail closed (skipped).
-  result.ok = false
+  result = (ok: false, s: MorxSubtable())
   if subLen < 12:
     return
   let coverage = r.morxU32(at + 4)
@@ -466,7 +469,7 @@ type
 
 proc parseMorxTable*(bytes: seq[uint8], off, len: int): MorxTable =
   ## Parses a morx table; unparseable tables yield ok == false.
-  result.ok = false
+  result = MorxTable()
   var r = MorxReader(bytes: bytes, base: off, len: len)
   let version = r.morxU16(0)
   let nChains = int(r.morxU32(4))
@@ -596,7 +599,7 @@ proc compileChainFlags(chain: MorxChain,
     if found:
       flags = flags and f.disable
       flags = flags or f.enable
-  result = @[(flags, 0u32, high(uint32))]
+  result = @[(flags: flags, first: 0u32, last: high(uint32))]
 
 proc compileAatMap*(chains: seq[MorxChain], feat: seq[FeatEntry],
     features: openArray[Feature]): AatMap =
@@ -628,7 +631,7 @@ proc compileAatMap*(chains: seq[MorxChain], feat: seq[FeatEntry],
       current[j] = current[j - 1]
       dec j
     current[j] = cur
-  result.chainFlags = newSeq[seq[AatRange]](chains.len)
+  result = AatMap(chainFlags: newSeq[seq[AatRange]](chains.len))
   for i, chain in chains:
     result.chainFlags[i] = compileChainFlags(chain, current)
 

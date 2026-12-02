@@ -65,7 +65,7 @@ const
   PosSmvd* = 13u8
   PosEnd* = 14u8
 
-proc combineCatPos(s, m: uint8): uint16 =
+template combineCatPos(s, m: uint8): uint16 =
   # Packs category and position into one lookup key.
   uint16(s) or (uint16(m) shl 8)
 

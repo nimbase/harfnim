@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ./compat
+
 ## TrueType `glyf` outline decoder.
 ##
 ## Decodes simple glyphs (points, flags, deltas) and composite glyphs
@@ -93,7 +96,7 @@ proc emitContour*(pts: TTContour, cb: proc(op: DrawOp) {.closure.}) =
     for p in pts:
       visit.add(p)
   cb(DrawOp(kind: moveTo, to: (sx, sy)))
-  var px, py: int32
+  var px, py = 0i32
   var pending = false
   for p in visit:
     if p.onCurve:

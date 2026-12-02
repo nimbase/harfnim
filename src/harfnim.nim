@@ -8,33 +8,35 @@ import harfnim/buffer
 import harfnim/unicode
 import harfnim/normalize
 import harfnim/draw
-import harfnim/hint
-import harfnim/autohint/types
-import harfnim/autohint/style
-import harfnim/autohint/outline
-import harfnim/autohint/topo
-import harfnim/autohint/metrics
-import harfnim/autohint/hinter
-import harfnim/autohint/instance
-import harfnim/tt/tables
-import harfnim/tt/errors
-import harfnim/tt/fixed
-import harfnim/tt/round
-import harfnim/tt/graphics
-import harfnim/tt/zone
-import harfnim/tt/stack
-import harfnim/tt/defs
-import harfnim/tt/store
-import harfnim/tt/program
-import harfnim/tt/hintinstance
-import harfnim/tt/engine
-import harfnim/tt/session
+when not defined(nimony):
+  import harfnim/hint
+  import harfnim/autohint/types
+  import harfnim/autohint/style
+  import harfnim/autohint/outline
+  import harfnim/autohint/topo
+  import harfnim/autohint/metrics
+  import harfnim/autohint/hinter
+  import harfnim/autohint/instance
+  import harfnim/tt/tables
+  import harfnim/tt/errors
+  import harfnim/tt/fixed
+  import harfnim/tt/round
+  import harfnim/tt/graphics
+  import harfnim/tt/zone
+  import harfnim/tt/stack
+  import harfnim/tt/defs
+  import harfnim/tt/store
+  import harfnim/tt/program
+  import harfnim/tt/hintinstance
+  import harfnim/tt/engine
+  import harfnim/tt/session
 import harfnim/glyf
 import harfnim/gvar
 import harfnim/cff
 import harfnim/variations
 import harfnim/varstore
-import harfnim/subset
+when not defined(nimony):
+  import harfnim/subset
 import harfnim/font
 import harfnim/ot/map
 import harfnim/shape
@@ -50,33 +52,35 @@ export buffer
 export unicode
 export normalize
 export draw
-export hint
-export types
-export style
-export outline
-export topo
-export metrics
-export hinter
-export instance
-export tables
-export errors
-export fixed
-export round
-export graphics
-export zone
-export stack
-export defs
-export store
-export program
-export hintinstance
-export engine
-export session
+when not defined(nimony):
+  export hint
+  export types
+  export style
+  export outline
+  export topo
+  export metrics
+  export hinter
+  export instance
+  export tables
+  export errors
+  export fixed
+  export round
+  export graphics
+  export zone
+  export stack
+  export defs
+  export store
+  export program
+  export hintinstance
+  export engine
+  export session
 export glyf
 export gvar
 export cff
 export variations
 export varstore
-export subset
+when not defined(nimony):
+  export subset
 export font
 export map
 export shape

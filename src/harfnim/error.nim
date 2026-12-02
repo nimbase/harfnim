@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ./compat
+
 import ./tag
 import ./script
 import ./direction

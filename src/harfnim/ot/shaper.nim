@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ../compat
+
 ## Shaper dispatch: script-to-shaper routing and shared predicates.
 ##
 ## Ports the `categorize` routing from harfrust `ot/shaper/mod.rs`
@@ -28,11 +31,13 @@ type
 proc gsubScriptTagFor*(gsub: GsubData, scriptTag: Tag): Option[Tag] =
   ## The GSUB script record tag that `scriptTag` resolves to: the exact
   ## script when present, else the DFLT record, else none.
-  for s in gsub.scripts:
+  for i in 0 ..< gsub.scripts.len:
+    let s {.cursor.} = gsub.scripts[i]
     if s.tag == scriptTag.toU32():
       return some(fromU32(s.tag))
   let dflt = defaultScriptTag().toU32()
-  for s in gsub.scripts:
+  for i in 0 ..< gsub.scripts.len:
+    let s {.cursor.} = gsub.scripts[i]
     if s.tag == dflt:
       return some(fromU32(s.tag))
   none(Tag)
@@ -85,11 +90,13 @@ proc chooseGsubScript*(gsub: GsubData, script: Option[Script],
   ## old tag (preserving the previous no-table behaviour).
   if script.isSome:
     for t in preferredScriptTags(script.get, oldTag):
-      for s in gsub.scripts:
+      for i in 0 ..< gsub.scripts.len:
+        let s {.cursor.} = gsub.scripts[i]
         if s.tag == t.toU32():
           return t
   let dflt = defaultScriptTag()
-  for s in gsub.scripts:
+  for i in 0 ..< gsub.scripts.len:
+    let s {.cursor.} = gsub.scripts[i]
     if s.tag == dflt.toU32():
       return dflt
   oldTag

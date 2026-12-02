@@ -7,7 +7,6 @@
 ## zero-width. `calt` is kept away from jamo (some fonts route jamo
 ## lookups through it).
 
-import std/bitops
 import std/options
 
 import ../buffer
@@ -15,6 +14,7 @@ import ../feature
 import ../font
 import ../tag
 import ./map
+import ./maskbits
 
 const
   Ljmo* = 1u8
@@ -85,22 +85,6 @@ proc isZeroWidthChar(sf: ShaperFont, c: uint32): bool =
   # True when the glyph has zero advance.
   sf.hAdvance(newGlyphId(c)) == 0i32
 
-proc allocHangulMaskBit(nextBit: var uint32, value: uint32): tuple[mask,
-    val: uint32] =
-  if value == 0u32:
-    return (0u32, 0u32)
-  var bitsNeeded = 32u32 - uint32(countLeadingZeroBits(value))
-  if bitsNeeded == 0u32:
-    bitsNeeded = 1u32
-  if nextBit + bitsNeeded > 31u32:
-    return (0u32, 0u32)
-  let mask =
-    if nextBit + bitsNeeded >= 32u32: (not 0u32) shl nextBit
-    else: ((1u32 shl (nextBit + bitsNeeded)) - (1u32 shl nextBit))
-  let vb = value shl nextBit
-  nextBit += bitsNeeded
-  (mask, vb)
-
 type
   HangulMasks* = object
     ## Precomputed Hangul feature masks.
@@ -119,11 +103,12 @@ proc prepareHangulMasks*(buf: var Buffer): HangulMasks =
   ## Allocates ljmo/vjmo/tjmo/calt mask bits and enables calt
   ## globally; per-glyph jamo bits and the jamo calt exclusion happen
   ## in setupMasksHangul on codepoints, before glyph mapping.
+  result = HangulMasks()
   var nextBit = 8u32
-  (result.ljmoMask, result.ljmoVal) = allocHangulMaskBit(nextBit, 1u32)
-  (result.vjmoMask, result.vjmoVal) = allocHangulMaskBit(nextBit, 1u32)
-  (result.tjmoMask, result.tjmoVal) = allocHangulMaskBit(nextBit, 1u32)
-  (result.caltMask, result.caltVal) = allocHangulMaskBit(nextBit, 1u32)
+  (result.ljmoMask, result.ljmoVal) = allocMaskBit(nextBit, 1u32)
+  (result.vjmoMask, result.vjmoVal) = allocMaskBit(nextBit, 1u32)
+  (result.tjmoMask, result.tjmoVal) = allocMaskBit(nextBit, 1u32)
+  (result.caltMask, result.caltVal) = allocMaskBit(nextBit, 1u32)
   result.nextBit = nextBit
   if result.caltMask != 0u32:
     buf.setMasks(result.caltVal, result.caltMask, GlobalStart, GlobalEnd)
@@ -324,7 +309,7 @@ proc applyHangulGsub*(buf: var Buffer, gsub: GsubData, scriptTag,
   ## the arabic applier; already-applied tags are skipped).
   let langOpt = gsubLangSys(gsub, scriptTag, langTag)
   template lookupsFor(tagStr: string): seq[uint16] =
-    if langOpt.isNone: @[]
+    if langOpt.isNone: newSeq[uint16]()
     else: gsubLookupsForLang(gsub, langOpt.get,
       tagFromStr(tagStr).toU32())
   template applyMasked(tagStr: string, mask: uint32) =
@@ -348,11 +333,11 @@ proc applyHangulGsub*(buf: var Buffer, gsub: GsubData, scriptTag,
         break
     if covered:
       continue
-    let (m, v) = allocHangulMaskBit(uBit, f.value)
+    let (m, v) = allocMaskBit(uBit, f.value)
     if m == 0u32:
       continue
     let lks =
-      if langOpt.isNone: @[]
+      if langOpt.isNone: newSeq[uint16]()
       else: gsubLookupsForLang(gsub, langOpt.get, f.tag.toU32())
     if lks.len == 0:
       continue

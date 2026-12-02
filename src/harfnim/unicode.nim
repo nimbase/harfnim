@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ./compat
+
 import std/options
 
 import ./script
@@ -548,11 +551,11 @@ proc decomposeHangul(ab: uint32): Option[tuple[a, b: uint32]] =
     return none(tuple[a, b: uint32])
   let si = ab - HangulSBase
   if si mod HangulTCount != 0u32:
-    some((HangulSBase + (si div HangulTCount) * HangulTCount,
-      HangulTBase + (si mod HangulTCount)))
+    some((a: HangulSBase + (si div HangulTCount) * HangulTCount,
+      b: HangulTBase + (si mod HangulTCount)))
   else:
-    some((HangulLBase + (si div HangulNCount),
-      HangulVBase + (si mod HangulNCount) div HangulTCount))
+    some((a: HangulLBase + (si div HangulNCount),
+      b: HangulVBase + (si mod HangulNCount) div HangulTCount))
 
 proc binarySearchMaskedU32(arr: openArray[uint32], key, mask: uint32): int =
   # Masked binary search; index or -1.
@@ -619,14 +622,14 @@ proc decomposeImpl*(ab: uint32): Option[tuple[a, b: uint32]] =
     let a =
       if i < ucdDm1P0Map.len: uint32(ucdDm1P0Map[i])
       else: 0x20000u32 or uint32(ucdDm1P2Map[i - ucdDm1P0Map.len])
-    return some((a, 0u32))
+    return some((a: a, b: 0u32))
   i -= ucdDm1P0Map.len + ucdDm1P2Map.len
   if i < ucdDm2U32Map.len:
     let v = ucdDm2U32Map[i]
-    return some((decode3_11_7_14_1(v), decode3_11_7_14_2(v)))
+    return some((a: decode3_11_7_14_1(v), b: decode3_11_7_14_2(v)))
   i -= ucdDm2U32Map.len
   let v = ucdDm2U64Map[i]
-  some((decode3_1(v), decode3_2(v)))
+  some((a: decode3_1(v), b: decode3_2(v)))
 
 proc compose*(a, b: uint32): Option[uint32] =
   ## Composes two codepoints, if a composition exists.

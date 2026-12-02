@@ -69,6 +69,26 @@ for i in 0 ..< buf.len:
     " off=", buf.pos[i].xOffset, ",", buf.pos[i].yOffset
 ```
 
+## Nimony
+
+HarfNim supports pure text shaping, bidirectional analysis, font metrics, and
+unhinted outlines through `import harfnim` with Nimony 0.6.4 and its C
+backend. This path uses the same shaping engine and requires no HarfBuzz or
+FriBidi library. TrueType hinting, autohinting, and font subsetting remain
+available under Nim 2.
+
+Run the shared shaping regression tests from the checkout.
+
+```sh
+nimony c -r --path:src tests/test_shape.nim
+```
+
+Nimony callers catch `FontErrorRef` when `parseFont` or `parseFontString`
+rejects a font. During shaping with a parsed font, malformed table lookups
+use the missing-glyph, default-metric, or missing-outline result as
+appropriate. The language, direction, script, and feature parsers raise
+Nimony's `ValueError` error code on invalid input.
+
 ## Example posters
 
 `examples/` holds Nim programs that shape real text and draw the

@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ../compat
+
 ## Indic shaper: consonant-syllable reordering and staged features.
 ##
 ## Ports harfrust `ot/shaper/indic.rs`: vowel-constraint preprocessing
@@ -233,7 +236,7 @@ proc newIndicShapePlan*(gsub: GsubData, scriptTag, langTag: Tag,
   ## chosen GSUB script, would-substitute lookup lists, and mask bits
   ## for the per-position features. Resolves the LangSys once and
   ## reuses it for all 22 tag lookups.
-  result.config = indicConfigFor(script)
+  result = IndicShapePlan(config: indicConfigFor(script))
   let chosen = gsubScriptTagFor(gsub, scriptTag)
   result.isOldSpec = result.config.hasOldSpec and
     (chosen.isNone or (chosen.get.toU32() and 0xFFu32) != 0x32u32)
@@ -1016,14 +1019,14 @@ proc finalReorderingIndic*(buf: var Buffer, sf: ShaperFont,
 
 proc applyIndicFeature(buf: var Buffer, gsub: GsubData, tagStr: string,
     lookups: seq[uint16], mask: uint32, isGlobal: bool,
-    plan: var IndicShapePlan) =
+    nextBit: var uint32) =
   ## Applies one shaping feature constrained to syllables. Global
   ## features get a fresh buffer-wide mask; per-position features use
   ## the masks tagged during initial reordering.
   if lookups.len == 0:
     return
   if isGlobal:
-    let (m, v) = allocMaskBit(plan.nextBit, 1u32)
+    let (m, v) = allocMaskBit(nextBit, 1u32)
     if m == 0u32:
       return
     buf.setMasks(v, m, GlobalStart, GlobalEnd)
@@ -1040,9 +1043,9 @@ proc applyIndicGsub*(buf: var Buffer, sf: ShaperFont, gsub: GsubData,
   ## initial reordering, basic features, final reordering, remaining
   ## features, then user features.
   buf.applyIndicFeature(gsub, "locl",
-    lookupsForTagScript(gsub, scriptTag, langTag, "locl"), 0u32, true, plan)
+    lookupsForTagScript(gsub, scriptTag, langTag, "locl"), 0u32, true, plan.nextBit)
   buf.applyIndicFeature(gsub, "ccmp",
-    lookupsForTagScript(gsub, scriptTag, langTag, "ccmp"), 0u32, true, plan)
+    lookupsForTagScript(gsub, scriptTag, langTag, "ccmp"), 0u32, true, plan.nextBit)
   buf.setupSyllablesIndic()
   if not buf.successful:
     return
@@ -1050,12 +1053,12 @@ proc applyIndicGsub*(buf: var Buffer, sf: ShaperFont, gsub: GsubData,
     return
   for i in 0 ..< 11:
     buf.applyIndicFeature(gsub, IndicFeatureTags[i], plan.lookups[i],
-      plan.maskArray[i], IndicGlobalFeature[i], plan)
+      plan.maskArray[i], IndicGlobalFeature[i], plan.nextBit)
   if not buf.finalReorderingIndic(sf, plan):
     return
   for i in 11 ..< 17:
     buf.applyIndicFeature(gsub, IndicFeatureTags[i], plan.lookups[i],
-      plan.maskArray[i], IndicGlobalFeature[i], plan)
+      plan.maskArray[i], IndicGlobalFeature[i], plan.nextBit)
   # User features last, with fresh bits above the Indic allocation.
   # Indic tags and liga (disabled for Indic scripts) are skipped.
   const indicAutoTags = ["locl", "ccmp", "nukt", "akhn", "rphf", "rkrf",

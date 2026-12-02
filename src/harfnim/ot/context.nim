@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ../compat
+
 ## Contextual matching core, ported from harfrust
 ## `ot/lookup/context.rs` + `ot/apply.rs` (SkippingIterator, match walks).
 ##
@@ -97,11 +100,12 @@ proc prevBackwardOutPos*(buf: var Buffer, props: uint32,
     dec k
   -1
 
+type InputMatch = tuple[positions: seq[int], matchEnd: int]
+
 proc matchInputSeq*(buf: Buffer, props, lookupMask: uint32,
     seq: openArray[uint32], kind: ValueKind, classDef: ClassDef,
     coverages: openArray[Coverage],
-    anchorSyllable: uint8 = 0u8): Option[
-    tuple[positions: seq[int], matchEnd: int]] =
+    anchorSyllable: uint8 = 0u8): Option[InputMatch] =
   ## Matches `seq` against input glyphs after the current one, skipping
   ## ignorables per `props`. First glyph (buf.idx) is implied by coverage.
   ## Requires the feature mask on every matched input glyph.
@@ -118,12 +122,12 @@ proc matchInputSeq*(buf: Buffer, props, lookupMask: uint32,
   for si in 0 ..< want:
     j = nextForwardPos(buf, props, j)
     if j >= buf.len or j >= buf.info.len:
-      return none(tuple[positions: seq[int], matchEnd: int])
+      return none(InputMatch)
     let g = buf.info[j]
     if anchorSyllable != 0u8 and g.syllable() != anchorSyllable:
-      return none(tuple[positions: seq[int], matchEnd: int])
+      return none(InputMatch)
     if (g.mask and lookupMask) == 0u32:
-      return none(tuple[positions: seq[int], matchEnd: int])
+      return none(InputMatch)
     let ok =
       case kind
       of vkGlyph:
@@ -134,10 +138,10 @@ proc matchInputSeq*(buf: Buffer, props, lookupMask: uint32,
         if si < coverages.len: coverages[si].covers(g.glyphId)
         else: false
     if not ok:
-      return none(tuple[positions: seq[int], matchEnd: int])
+      return none(InputMatch)
     positions.add(j)
     inc j
-  some((positions, positions[^1] + 1))
+  some((positions: positions, matchEnd: positions[^1] + 1))
 
 proc matchLookaheadSeq*(buf: Buffer, props: uint32, seq: openArray[uint32],
     kind: ValueKind, classDef: ClassDef, coverages: openArray[Coverage],

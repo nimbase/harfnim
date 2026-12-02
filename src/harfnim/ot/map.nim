@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ../compat
+
 import std/options
 
 import ../buffer
@@ -12,22 +15,26 @@ export apply
 
 proc findScript*(gsub: GsubData, scriptTag: Tag): Option[int] =
   ## Finds the script record, falling back to DFLT.
-  for i, s in gsub.scripts:
+  for i in 0 ..< gsub.scripts.len:
+    let s {.cursor.} = gsub.scripts[i]
     if s.tag == scriptTag.toU32():
       return some(i)
   let dflt = defaultScriptTag().toU32()
-  for i, s in gsub.scripts:
+  for i in 0 ..< gsub.scripts.len:
+    let s {.cursor.} = gsub.scripts[i]
     if s.tag == dflt:
       return some(i)
   none(int)
 
 proc findScriptGpos*(gpos: GposData, scriptTag: Tag): Option[int] =
   ## Finds the GPOS script record, falling back to DFLT.
-  for i, s in gpos.scripts:
+  for i in 0 ..< gpos.scripts.len:
+    let s {.cursor.} = gpos.scripts[i]
     if s.tag == scriptTag.toU32():
       return some(i)
   let dflt = defaultScriptTag().toU32()
-  for i, s in gpos.scripts:
+  for i in 0 ..< gpos.scripts.len:
+    let s {.cursor.} = gpos.scripts[i]
     if s.tag == dflt:
       return some(i)
   none(int)
@@ -63,12 +70,14 @@ proc gsubLookupsForLang*(gsub: GsubData, lang: LangSys,
       int(lang.requiredFeature) < gsub.features.len:
     let f = gsub.features[int(lang.requiredFeature)]
     if f.tag == tagU32:
-      result.add(f.lookups)
+      for lookup in f.lookups:
+        result.add(lookup)
   for fi in lang.featureIndices:
     if int(fi) < gsub.features.len:
       let f = gsub.features[int(fi)]
       if f.tag == tagU32:
-        result.add(f.lookups)
+        for lookup in f.lookups:
+          result.add(lookup)
 
 proc gposLookupsForLang*(gpos: GposData, lang: LangSys,
     tagU32: uint32): seq[uint16] =
@@ -78,12 +87,14 @@ proc gposLookupsForLang*(gpos: GposData, lang: LangSys,
       int(lang.requiredFeature) < gpos.features.len:
     let f = gpos.features[int(lang.requiredFeature)]
     if f.tag == tagU32:
-      result.add(f.lookups)
+      for lookup in f.lookups:
+        result.add(lookup)
   for fi in lang.featureIndices:
     if int(fi) < gpos.features.len:
       let f = gpos.features[int(fi)]
       if f.tag == tagU32:
-        result.add(f.lookups)
+        for lookup in f.lookups:
+          result.add(lookup)
 
 proc gsubLookupsForTag*(gsub: GsubData, scriptTag, langTag: Tag,
     tagU32: uint32): seq[uint16] =

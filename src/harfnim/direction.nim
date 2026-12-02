@@ -1,3 +1,9 @@
+when defined(nimony):
+  {.pragma: valueRaises, raises.}
+else:
+  {.pragma: valueRaises.}
+
+import ./compat
 import std/strutils
 import ./tag
 import ./script
@@ -57,13 +63,13 @@ proc reverse*(d: Direction): Direction =
   of dirBottomToTop: dirTopToBottom
   of dirInvalid: dirInvalid
 
-proc parseDirection*(s: string): Direction =
+proc parseDirection*(s: string): Direction {.valueRaises.} =
   ## Parses ltr, rtl, ttb, and btt prefixes; raises ValueError otherwise.
   if s.len == 0:
-    raise newException(ValueError, "invalid direction")
+    raiseValueError("invalid direction")
   case s[0].toLowerAscii()
   of 'l': dirLeftToRight
   of 'r': dirRightToLeft
   of 't': dirTopToBottom
   of 'b': dirBottomToTop
-  else: raise newException(ValueError, "invalid direction")
+  else: raiseValueError("invalid direction")

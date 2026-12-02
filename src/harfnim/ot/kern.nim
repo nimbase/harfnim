@@ -1,3 +1,6 @@
+when defined(nimony):
+  import ../compat
+
 ## Legacy `kern` table (TrueType kerning), ported from harfrust
 ## `aat/kern.rs` at static-font scope.
 ##
@@ -9,6 +12,11 @@
 import std/options
 
 import ../sfnt
+
+when defined(nimony):
+  {.pragma: fontRaises, raises: FontErrorRef.}
+else:
+  {.pragma: fontRaises.}
 
 export sfnt
 
@@ -33,8 +41,11 @@ type
 const TagKern = 0x6B65726Eu32
     # kern table tag.
 
+func kernPairKey(left, right: uint16): uint32 =
+  (uint32(left) shl 16) or uint32(right)
+
 proc parseKernPairs(bytes: openArray[uint8], off, count,
-    tableEnd: int): seq[KernPair] =
+    tableEnd: int): seq[KernPair] {.fontRaises.} =
   # Parses and sorts one pair array.
   result = @[]
   if off < 0 or count < 0 or off + count * 6 > tableEnd or
@@ -48,8 +59,8 @@ proc parseKernPairs(bytes: openArray[uint8], off, count,
   for i in 1 ..< result.len:
     let cur = result[i]
     var j = i
-    while j > 0 and (result[j - 1].left, result[j - 1].right) >
-        (cur.left, cur.right):
+    while j > 0 and kernPairKey(result[j - 1].left, result[j - 1].right) >
+        kernPairKey(cur.left, cur.right):
       result[j] = result[j - 1]
       dec j
     result[j] = cur
@@ -58,22 +69,22 @@ proc kernValueAt*(sub: KernSubtable, left, right: uint32): int32 =
   ## Binary searches the pair value; zero on miss.
   if left > 0xFFFFu32 or right > 0xFFFFu32 or sub.pairs.len == 0:
     return 0i32
-  let l = uint16(left)
-  let r = uint16(right)
+  let targetKey = kernPairKey(uint16(left), uint16(right))
   var lo = 0
   var hi = sub.pairs.len
   while lo < hi:
     let mid = (lo + hi) shr 1
     let p = sub.pairs[mid]
-    if (p.left, p.right) < (l, r):
+    let pairKey = kernPairKey(p.left, p.right)
+    if pairKey < targetKey:
       lo = mid + 1
-    elif (p.left, p.right) > (l, r):
+    elif pairKey > targetKey:
       hi = mid
     else:
       return p.value
   0i32
 
-proc parseKernTable*(bytes: openArray[uint8], off: int): KernData =
+proc parseKernTable*(bytes: openArray[uint8], off: int): KernData {.fontRaises.} =
   ## Parses MS and Apple kern layouts, skipping other formats.
   if off + 4 > bytes.len:
     raise newException(FontError, "short kern header")
@@ -119,7 +130,7 @@ proc parseKernTable*(bytes: openArray[uint8], off: int): KernData =
         let pairs = parseKernPairs(bytes, pos + 16, nPairs, pos + length)
         result.subtables.add(KernSubtable(horizontal: horizontal,
           crossStream: cross, pairs: pairs))
-      except FontError:
+      except FontErrorRef:
         discard
       pos += length
     else:
@@ -148,7 +159,7 @@ proc parseKernTable*(bytes: openArray[uint8], off: int): KernData =
         let pairs = parseKernPairs(bytes, pos + 14, nPairs, pos + length)
         result.subtables.add(KernSubtable(horizontal: horizontal,
           crossStream: cross, pairs: pairs))
-      except FontError:
+      except FontErrorRef:
         discard
       pos += length
 
@@ -159,5 +170,5 @@ proc parseKern*(f: SfntFont): Option[KernData] =
     return none(KernData)
   try:
     some(parseKernTable(f.bytes, off))
-  except FontError:
+  except FontErrorRef:
     none(KernData)

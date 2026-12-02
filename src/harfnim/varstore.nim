@@ -112,7 +112,7 @@ proc parseVarStoreInner(bytes: seq[uint8], off, len: int,
     topLevel: bool): VarStore =
   ## Shared body: top-level `VarStore` starts with a 4-byte version,
   ## embedded `ItemVariationStore` with a 2-byte format (= 1).
-  result.ok = false
+  result = VarStore()
   if off < 0 or len < 8 or off + len > bytes.len:
     return
   var c = Cursor(bytes: bytes, pos: off, limit: off + len)
@@ -219,7 +219,7 @@ proc parseDeltaSetIndexMap*(bytes: seq[uint8], off, len: int): DeltaSetIndexMap 
   ## Parses a `DeltaSetIndexMap` (formats 0/1, 8-bit format tag).
   ## Entry decoding follows the packed outer/inner rule with an
   ## 0xFFFFFFFF no-variation sentinel.
-  result.ok = false
+  result = DeltaSetIndexMap()
   if off < 0 or len < 2 or off + len > bytes.len:
     return
   let format = bytes[off]
