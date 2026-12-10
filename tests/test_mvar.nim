@@ -112,9 +112,9 @@ proc buildStore(deltas: seq[int16]): seq[uint8] =
   # One axis, one region (0 to 1, peak 1), one data block.
   result = @[]
   result.putU16(1u16)
-  result.putU32(10u32)
+  result.putU32(12u32)
   result.putU16(1u16)
-  result.putU16(20u16)
+  result.putU32(22u32)
   result.putU16(1u16)
   result.putU16(1u16)
   result.putI16(0i16)

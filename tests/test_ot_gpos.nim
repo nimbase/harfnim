@@ -718,10 +718,10 @@ proc buildVarStore1(delta: int32): seq[uint8] =
   vd.putI16(cast[int16](delta))
   result = @[]
   result.putU16(1u16) # format
-  let listOff = 8 + 2
+  let listOff = 8 + 4
   result.putU32(uint32(listOff))
   result.putU16(1u16) # dataCount
-  result.putU16(uint16(listOff + regList.len))
+  result.putU32(uint32(listOff + regList.len))
   result.add(regList)
   result.add(vd)
 

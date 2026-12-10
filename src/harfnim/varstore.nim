@@ -128,7 +128,7 @@ proc parseVarStoreInner(bytes: seq[uint8], off, len: int,
     return
   var dataOffs = newSeq[int](dataCount)
   for i in 0 ..< dataCount:
-    dataOffs[i] = off + int(c.u16())
+    dataOffs[i] = off + int(c.u32())
     if c.failed:
       return
   # Region list: axis count, region count, then per-region per-axis

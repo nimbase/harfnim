@@ -731,12 +731,12 @@ proc buildItemStore(regions: seq[seq[tuple[s, p, e: float64]]],
   let regList = buildRegionList(regions, axisCount)
   result = @[]
   result.putU16(1u16)
-  let listOff = 8 + datas.len * 2
+  let listOff = 8 + datas.len * 4
   result.putU32(uint32(listOff))
   result.putU16(uint16(datas.len))
   var cur = listOff + regList.len
   for d in datas:
-    result.putU16(uint16(cur))
+    result.putU32(uint32(cur))
     cur += d.len
   result.add(regList)
   for d in datas:
