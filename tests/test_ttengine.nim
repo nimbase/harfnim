@@ -432,6 +432,11 @@ test "getinfo reports version and smooth bits":
   check e.stack.pop() == 0
   e.run(@[byte 0xB0, 64, 0x88])
   check e.stack.pop() == (1i32 shl 13)
+  let smoothFlags = (1i32 shl 13) or (1i32 shl 17) or (1i32 shl 18) or (1i32 shl 19)
+  for mode in [smNormal, smLight, smFull]:
+    e.gfx.retained.target = smoothTarget(mode)
+    e.run(@[byte 0xB8, 0x1D, 0x40, 0x88])
+    check e.stack.pop() == smoothFlags
   var m = freshEngine()
   m.gfx.retained.target = monoTarget()
   m.run(@[byte 0xB0, 64, 0x88])

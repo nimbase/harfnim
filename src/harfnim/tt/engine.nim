@@ -129,7 +129,7 @@ proc reset*(e: var TtEngine, prog: TtProgram, pedantic: bool) =
       e.gfx.resetRetained()
     if e.gfx.retained.target.preserveLinear():
       e.gfx.backwardCompat = true
-    elif e.gfx.retained.target.isSmooth():
+    elif e.gfx.retained.target.isSmooth() and not e.gfx.retained.target.isFull():
       e.gfx.backwardCompat =
         (e.gfx.retained.instructControl and 4) == 0
     else:
@@ -760,7 +760,7 @@ proc opInstctrl(e: var TtEngine) =
     ic = ic and (not int(flag and 0xFFu32))
     ic = ic or int(val and 0xFFu32)
     e.gfx.retained.instructControl = ic
-  elif e.prog.initial == tpGlyph and sel == 3:
+  elif e.prog.initial == tpGlyph and sel == 3 and not e.gfx.retained.target.isFull():
     e.gfx.backwardCompat = val != 4
 
 proc opScanctrl(e: var TtEngine) =
@@ -959,7 +959,7 @@ proc opDeltac(e: var TtEngine, rawOp: int) =
 # ------------------------------------------------------------------
 
 proc isGrayCleartype(t: Target): bool =
-  not t.isMono and (t.mode == smNormal or t.mode == smLight)
+  not t.isMono and t.mode in {smNormal, smLight, smFull}
 
 proc opGetinfo(e: var TtEngine) =
   let sel = e.stack.pop()

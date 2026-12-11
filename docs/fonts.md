@@ -84,8 +84,9 @@ if outcome.drawn:
   `AutoFallback` does. `heInterpreter`, `heAutohint` and `heNone` force
   one path.
 * `target = smoothTarget(smLight)` (default) fits the vertical axis
-  only, so advances stay unhinted and fractional pen positions still
-  work. Pass `smNormal`, `smLcd` or `monoTarget()` for other targets.
+  and suits fractional horizontal pen positions. Pass
+  `smoothTarget(smFull)` to fit both axes for grayscale rendering.
+  Both modes leave shaping advances unhinted.
 * A size the font's `gasp` or `prep` excludes from hinting, or a glyph
   the hinter declines, is drawn unhinted at the same scale
   (`hoUnhinted`). A pixel size outside (0, `maxHintPpem`] or a glyph

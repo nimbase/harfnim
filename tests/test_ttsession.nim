@@ -61,8 +61,11 @@ proc dirFont(tables: seq[(string, seq[uint8])]): seq[uint8] =
     result.add(data)
     result.pad4()
 
-proc squareGlyph(): seq[uint8] =
-  ## (0,0)-(400,0)-(400,500)-(0,500) with MDAP1/SHPIX/CALL/POP.
+const squareProgram =
+  @[byte 0xB0, 0, 0x2F, 0xB0, 1, 0xB0, 64, 0x38, 0xB0, 10, 0xB0, 0, 0x2B, 0x21]
+
+proc squareGlyph(code: openArray[uint8]): seq[uint8] =
+  ## (0,0)-(400,0)-(400,500)-(0,500) with the supplied glyph program.
   result = @[]
   result.putU16(1u16)
   result.putI16(0i16)
@@ -70,8 +73,6 @@ proc squareGlyph(): seq[uint8] =
   result.putI16(400i16)
   result.putI16(500i16)
   result.putU16(3u16)
-  let code =
-    @[byte 0xB0, 0, 0x2F, 0xB0, 1, 0xB0, 64, 0x38, 0xB0, 10, 0xB0, 0, 0x2B, 0x21]
   result.putU16(uint16(code.len))
   result.add(code)
   for _ in 0 ..< 4:
@@ -81,7 +82,7 @@ proc squareGlyph(): seq[uint8] =
   for v in [0i16, 0i16, 500i16, 0i16]:
     result.putI16(v)
 
-proc compositeGlyph(): seq[uint8] =
+proc compositeGlyph(roundOffset: bool): seq[uint8] =
   ## gid 1 offset by (100, 0).
   result = @[]
   result.putU16(0xFFFFu16)
@@ -89,13 +90,35 @@ proc compositeGlyph(): seq[uint8] =
   result.putI16(0i16)
   result.putI16(500i16)
   result.putI16(500i16)
-  result.putU16(0x0002u16)
+  let flags = if roundOffset: 0x0006u16 else: 0x0002u16
+  result.putU16(flags)
   result.putU16(1u16)
   result.add(100u8)
   result.add(0u8)
 
+proc squareCmap(): seq[uint8] =
+  # Map A and o to the square for the autohinter's Latin blue zones and stem widths.
+  result.putU16(0)
+  result.putU16(1)
+  result.putU16(3)
+  result.putU16(10)
+  result.putU32(12)
+  result.putU16(12)
+  result.putU16(0)
+  result.putU32(40)
+  result.putU32(0)
+  result.putU32(2)
+  for ch in ['A', 'o']:
+    result.putU32(uint32(ch))
+    result.putU32(uint32(ch))
+    result.putU32(1)
+
 proc buildHintedFont(
-    prepTail: seq[uint8] = @[], gaspFlags: uint16 = 0x0003u16, withBytecode = true
+    prepTail: seq[uint8] = @[],
+    gaspFlags: uint16 = 0x0003u16,
+    withBytecode = true,
+    glyphCode = squareProgram,
+    roundCompositeOffset = false,
 ): seq[uint8] =
   var head = newSeq[uint8]()
   head.putU32(0x00010000u32)
@@ -143,8 +166,8 @@ proc buildHintedFont(
   var loca = newSeq[uint8]()
   var glyf = newSeq[uint8]()
   let g0: seq[uint8] = @[]
-  let g1 = squareGlyph()
-  let g2 = compositeGlyph()
+  let g1 = squareGlyph(glyphCode)
+  let g2 = compositeGlyph(roundCompositeOffset)
   var off = 0
   for g in [g0, g1, g2]:
     loca.putU16(uint16(off div 2))
@@ -170,6 +193,7 @@ proc buildHintedFont(
     ("maxp", maxp),
     ("hmtx", hmtx),
     ("OS/2", os2),
+    ("cmap", squareCmap()),
     ("loca", loca),
     ("glyf", glyf),
     ("cvt ", cvt),
@@ -428,6 +452,60 @@ test "drawHintedGlyph runs bytecode when the font has it":
   check endPoints(ops) ==
     @[(0i32, 0i32), (576i32, 0i32), (512i32, 640i32), (0i32, 640i32)]
   check ops[^1].kind == closePath
+
+test "full smooth hinting runs horizontal and vertical glyph instructions":
+  let gridFit = @[
+    byte 0x01, 0xB0, 1, 0x2F, 0xB0, 2, 0x2F, # SVTCA[x], MDAP the right edge
+    0x00, 0xB0, 2, 0x2F, 0xB0, 3, 0x2F, # SVTCA[y], MDAP the top edge
+  ]
+  for compatibility in [newSeq[uint8](), @[byte 0xB1, 0, 3, 0x8E]]:
+    # Neither the prep nor the glyph program opts out of legacy compatibility.
+    let f = shaperFor(buildHintedFont(glyphCode = compatibility & gridFit))
+    let advance = f.hAdvance(newGlyphId(1))
+    let plain = collectOps(f, 1, 19.0, engine = heNone)
+    let light = collectOps(f, 1, 19.0, target = smoothTarget(smLight))
+    let normal = collectOps(f, 1, 19.0, target = smoothTarget(smNormal))
+    let full = collectOps(f, 1, 19.0, target = smoothTarget(smFull))
+    let preserve = collectOps(f, 1, 19.0, target = smoothTarget(smFull, preserve = true))
+    check cbox(plain.ops) == (0i32, 0i32, 486i32, 608i32)
+    check light.outcome == hoInterpreter
+    check cbox(light.ops) == (0i32, 0i32, 486i32, 640i32)
+    check normal == light
+    check preserve == light
+    check full.outcome == hoInterpreter
+    check cbox(full.ops) == (0i32, 0i32, 512i32, 640i32)
+    check f.hAdvance(newGlyphId(1)) == advance
+
+test "full smooth hinting rounds requested horizontal component offsets":
+  let f = shaperFor(buildHintedFont(roundCompositeOffset = true))
+  let light = collectOps(f, 2, 15.0, target = smoothTarget(smLight))
+  let full = collectOps(f, 2, 15.0, target = smoothTarget(smFull))
+  check light.outcome == hoInterpreter
+  check full.outcome == hoInterpreter
+  check cbox(light.ops).xMin == 96
+  check cbox(full.ops).xMin == 128
+
+test "full smooth hinting respects gasp and prep fallback":
+  let disabled = [
+    buildHintedFont(gaspFlags = gaspDogray),
+    buildHintedFont(prepTail = @[byte 0xB1, 1, 1, 0x8E]),
+  ]
+  for data in disabled:
+    let f = shaperFor(data)
+    let plain = collectOps(f, 1, 19.0, engine = heNone)
+    let full = collectOps(f, 1, 19.0, target = smoothTarget(smFull))
+    check full == plain
+
+test "full automatic hinting moves edges in both axes":
+  let f = shaperFor(buildHintedFont(withBytecode = false, glyphCode = @[]))
+  let plain = collectOps(f, 1, 19.0, engine = heNone)
+  let light = collectOps(f, 1, 19.0)
+  let full = collectOps(f, 1, 19.0, target = smoothTarget(smFull))
+  check light.outcome == hoAutohint
+  check full.outcome == hoAutohint
+  check cbox(light.ops).xMax == cbox(plain.ops).xMax
+  check cbox(full.ops).xMax != cbox(plain.ops).xMax
+  check cbox(full.ops).yMax != cbox(plain.ops).yMax
 
 test "drawHintedGlyph scales unhinted outlines to 26.6":
   let f = shaperFor(buildHintedFont())
