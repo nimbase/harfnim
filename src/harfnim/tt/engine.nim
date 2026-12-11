@@ -240,16 +240,19 @@ proc movePoint*(e: var TtEngine, zp, ix: int, dist: int32) =
       e.zones[zp].pts[ix].y = wadd(e.zones[zp].pts[ix].y, dist)
     e.zones[zp].touch(ix, axY)
   of axBoth:
-    let fv = e.gfx.freedom
+    # FreeType `Direct_Move`: an axis whose move-vector component is
+    # zero (including near-orthogonal vectors) is neither moved nor
+    # touched.
+    let mv = e.gfx.moveVec
     let horizontal = e.gfx.proj.y == 0
-    if fv.x != 0:
+    if mv.x != 0:
       if not backCompat or horizontal:
-        let dd = mulDiv(dist, fv.x, e.gfx.fdotp)
+        let dd = mulFix(dist, mv.x)
         e.zones[zp].pts[ix].x = wadd(e.zones[zp].pts[ix].x, dd)
       e.zones[zp].touch(ix, axX)
-    if fv.y != 0:
+    if mv.y != 0:
       if not (backCompat and bothIup) or horizontal:
-        let dd = mulDiv(dist, fv.y, e.gfx.fdotp)
+        let dd = mulFix(dist, mv.y)
         e.zones[zp].pts[ix].y = wadd(e.zones[zp].pts[ix].y, dd)
       e.zones[zp].touch(ix, axY)
 
@@ -263,13 +266,13 @@ proc moveOriginal(e: var TtEngine, zp, ix: int, dist: int32) =
   of axY:
     e.zones[zp].pts[ix].oy = wadd(e.zones[zp].pts[ix].oy, dist)
   of axBoth:
-    let fv = e.gfx.freedom
-    if fv.x != 0:
+    let mv = e.gfx.moveVec
+    if mv.x != 0:
       e.zones[zp].pts[ix].ox =
-        wadd(e.zones[zp].pts[ix].ox, mulDiv(dist, fv.x, e.gfx.fdotp))
-    if fv.y != 0:
+        wadd(e.zones[zp].pts[ix].ox, mulFix(dist, mv.x))
+    if mv.y != 0:
       e.zones[zp].pts[ix].oy =
-        wadd(e.zones[zp].pts[ix].oy, mulDiv(dist, fv.y, e.gfx.fdotp))
+        wadd(e.zones[zp].pts[ix].oy, mulFix(dist, mv.y))
 
 proc moveZp2(e: var TtEngine, ix: int, dx, dy: int32, doTouch: bool) =
   ## SHP/SHC/SHZ/SHPIX displacement helper (ports `move_zp2_point`).
@@ -298,9 +301,8 @@ proc pointDisplacement(e: var TtEngine,
   e.zones[zp].checkPoint(rix)
   let p = e.zones[zp].pts[rix]
   let dist = e.gfx.project((p.x, p.y), (p.ox, p.oy))
-  let fv = e.gfx.freedom
-  (zp, rix, mulDiv(dist, fv.x, e.gfx.fdotp),
-    mulDiv(dist, fv.y, e.gfx.fdotp))
+  let mv = e.gfx.moveVec
+  (zp, rix, mulFix(dist, mv.x), mulFix(dist, mv.y))
 
 proc projPt(e: TtEngine, zp, ix: int): tuple[x, y: int32] =
   e.zones[zp].checkPoint(ix)

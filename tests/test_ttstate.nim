@@ -239,3 +239,36 @@ test "instance setup sizes buffers and scales cvt":
   check inst.graphics.cutin == 68
   check inst.graphics.deltaBase == 9
   check inst.graphics.minDistance == 64
+
+test "projection state follows FreeType 2.15 Compute_Funcs":
+  var g = defaultGraphics(67109, 16, smoothTarget(smNormal))
+  check g.moveVec == (0x10000i32, 0i32)
+  check g.freedomAxis == axX
+  # Courier New 'W' at 9 ppem: F_dot_P rounds to -5313, inside the
+  # +-0x1555 dead zone, so no movement at all.
+  g.freedom = (-2693i32, 16161i32)
+  g.proj = (16161i32, -2693i32)
+  g.updateProjectionState()
+  check g.fdotp == -5313
+  check g.moveVec == (0i32, 0i32)
+  check g.freedomAxis == axBoth
+  # Near-collinear (F_dot_P >= 0x3FFE) takes the plain axis move even
+  # though the projection is slightly off-axis.
+  g.freedom = (0x4000i32, 0i32)
+  g.proj = (16383i32, 181i32)
+  g.updateProjectionState()
+  check g.fdotp == 16383
+  check g.moveVec == (0x10000i32, 0i32)
+  check g.freedomAxis == axX
+  # General case: fv * 0x10000 / F_dot_P, truncated toward zero.
+  g.freedom = (6270i32, 15137i32)
+  g.proj = (0x4000i32, 0i32)
+  g.updateProjectionState()
+  check g.fdotp == 6270
+  check g.moveVec == (0x10000i32, int32(15137i64 * 0x10000 div 6270))
+  # Anti-parallel stays in the general branch with a negative step.
+  g.freedom = (0x4000i32, 0i32)
+  g.proj = (-0x4000i32, 0i32)
+  g.updateProjectionState()
+  check g.moveVec == (-0x10000i32, 0i32)
+  check g.freedomAxis == axBoth

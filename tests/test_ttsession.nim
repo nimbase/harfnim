@@ -11,6 +11,7 @@
 import std/unittest
 import std/os
 import std/options
+import std/strutils
 
 import harfnim
 import harfnim/sfnt
@@ -344,6 +345,44 @@ test "helvetica smoke: interpreter moves real points":
             inc moved
     echo "helvetica: hinted=", ran, " moved=", moved
     check ran > 0
+
+test "courier new smoke: near-orthogonal moves match freetype":
+  # Courier New 'W' runs MDRPs whose freedom and projection vectors
+  # are nearly orthogonal (F_dot_P ~ +-5300). FreeType 2.15 skips
+  # those moves; harfnim used to pull the middle vertex down to y=65.
+  # References are Homebrew FreeType 2.15.0 (v40, TARGET_MONO) on the
+  # macOS 15 Courier New build, which the size check pins.
+  const path = "/System/Library/Fonts/Supplemental/Courier New.ttf"
+  if not fileExists(path) or getFileSize(path) != 684624:
+    echo "skip: no matching system Courier New"
+  else:
+    let s = readFile(path)
+    var data = newSeq[uint8](s.len)
+    for i in 0 ..< s.len:
+      data[i] = uint8(s[i])
+    let f = newShaperFont(parseFont(data, 0))
+    let gid = f.nominalGlyph(uint32('W')).get.value
+    const want = [
+      (9.0, "279,0 171,0 160,192 149,0 41,0 -2,320 0,320 0,320 0,338 " &
+        "0,352 0,366 0,384 0,384 128,384 128,384 128,366 128,352 " &
+        "128,338 128,320 128,320 62,320 96,64 128,256 192,256 224,64 " &
+        "258,320 192,320 192,320 192,338 192,352 192,366 192,384 " &
+        "192,384 320,384 320,384 320,366 320,352 320,338 320,320 " &
+        "320,320 321,320"),
+      (13.0, "410,0 295,0 288,320 281,0 166,0 127,448 64,448 64,448 " &
+        "64,466 64,480 64,494 64,512 64,512 256,512 256,512 256,494 " &
+        "256,480 256,466 256,448 256,448 191,448 224,64 256,320 " &
+        "320,320 352,64 385,448 320,448 320,448 320,466 320,480 " &
+        "320,494 320,512 320,512 512,512 512,512 512,494 512,480 " &
+        "512,466 512,448 512,448 448,448")]
+    for (size, pts) in want:
+      let r = hintGlyphTT(f, gid, size, monoTarget())
+      check r.status == tsOk
+      var got: seq[string] = @[]
+      for c in r.contours:
+        for p in c.pts:
+          got.add $p.x & "," & $p.y
+      check got.join(" ") == pts
 
 # ------------------------------------------------------------------
 # drawHintedGlyph: engine dispatch, fallbacks and contour emission.
