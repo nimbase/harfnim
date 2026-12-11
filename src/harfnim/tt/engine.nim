@@ -959,20 +959,27 @@ proc opDeltac(e: var TtEngine, rawOp: int) =
 # ------------------------------------------------------------------
 
 proc isGrayCleartype(t: Target): bool =
-  not t.isMono and t.mode in {smNormal, smLight, smFull}
+  not t.isMono and t.mode in {smNormal, smLight}
 
 proc opGetinfo(e: var TtEngine) =
   let sel = e.stack.pop()
+  # Full mode answers as FreeType's v35 grayscale interpreter does:
+  # version 35 with the grayscale bit and no ClearType bits, so font
+  # programs take their classic both-axes path.
+  let full = e.gfx.retained.target.isFull()
   var res = 0i32
   if (sel and 1i32) != 0:
-    res = 40
+    res = if full: 35 else: 40
   if (sel and (1i32 shl 1)) != 0 and e.gfx.retained.isRotated:
     res = res or (1i32 shl 8)
   if (sel and (1i32 shl 2)) != 0 and e.gfx.retained.isStretched:
     res = res or (1i32 shl 9)
   if (sel and (1i32 shl 3)) != 0 and e.axisCount != 0:
     res = res or (1i32 shl 10)
-  if e.gfx.retained.target.isSmooth():
+  if full:
+    if (sel and (1i32 shl 5)) != 0:
+      res = res or (1i32 shl 12)
+  elif e.gfx.retained.target.isSmooth():
     if (sel and (1i32 shl 6)) != 0:
       res = res or (1i32 shl 13)
     if (sel and (1i32 shl 8)) != 0 and

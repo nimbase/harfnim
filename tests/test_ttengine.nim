@@ -433,10 +433,26 @@ test "getinfo reports version and smooth bits":
   e.run(@[byte 0xB0, 64, 0x88])
   check e.stack.pop() == (1i32 shl 13)
   let smoothFlags = (1i32 shl 13) or (1i32 shl 17) or (1i32 shl 18) or (1i32 shl 19)
-  for mode in [smNormal, smLight, smFull]:
+  for mode in [smNormal, smLight]:
     e.gfx.retained.target = smoothTarget(mode)
     e.run(@[byte 0xB8, 0x1D, 0x40, 0x88])
     check e.stack.pop() == smoothFlags
+    e.run(@[byte 0xB0, 1, 0x88])
+    check e.stack.pop() == 40
+    e.run(@[byte 0xB0, 32, 0x88])
+    check e.stack.pop() == 0
+  # Full answers like FreeType's v35 grayscale interpreter: version 35,
+  # the grayscale bit, and no ClearType bits.
+  e.gfx.retained.target = smoothTarget(smFull)
+  e.run(@[byte 0xB8, 0x1D, 0x40, 0x88])
+  check e.stack.pop() == 0
+  e.run(@[byte 0xB0, 1, 0x88])
+  check e.stack.pop() == 35
+  e.run(@[byte 0xB0, 32, 0x88])
+  check e.stack.pop() == (1i32 shl 12)
+  e.gfx.retained.target = smoothTarget(smFull, preserve = true)
+  e.run(@[byte 0xB0, 1, 0x88])
+  check e.stack.pop() == 40
   var m = freshEngine()
   m.gfx.retained.target = monoTarget()
   m.run(@[byte 0xB0, 64, 0x88])

@@ -566,6 +566,35 @@ test "helvetica smoke: light hinting fits only the vertical axis":
         check hb.yMax mod 64 == 0
         check hb.yMin mod 64 == 0
 
+test "helvetica smoke: full hinting fits both axes":
+  # Matches FreeType's v35 grayscale interpreter point for point for
+  # these glyphs (FT_LOAD_TARGET_NORMAL, interpreter-version 35).
+  const path = "/System/Library/Fonts/Helvetica.ttc"
+  if not fileExists(path):
+    echo "skip: no system Helvetica"
+  else:
+    let s = readFile(path)
+    var data = newSeq[uint8](s.len)
+    for i in 0 ..< s.len:
+      data[i] = uint8(s[i])
+    let f = newShaperFont(parseFont(data, 0))
+    let gid = f.nominalGlyph(uint32('H')).get.value
+    for size in [11.0, 13.0, 16.0]:
+      let full = collectOps(f, gid, size, target = smoothTarget(smFull))
+      check full.outcome == hoInterpreter
+      var offGrid = 0
+      for p in endPoints(full.ops):
+        if p.x mod 64 != 0 or p.y mod 64 != 0:
+          inc offGrid
+      check offGrid == 0
+      let light = collectOps(f, gid, size)
+      var lightOffGridX = 0
+      for p in endPoints(light.ops):
+        check p.y mod 64 == 0
+        if p.x mod 64 != 0:
+          inc lightOffGridX
+      check lightOffGridX > 0
+
 proc hintOnThread(
     args: tuple[data: seq[uint8], expected: seq[DrawOp], ok: ptr bool]
 ) {.thread.} =
