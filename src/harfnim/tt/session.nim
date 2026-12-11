@@ -87,6 +87,11 @@ const
 var tablesCache {.threadvar.}: OrderedTable[int, BytecodeTables]
 var sessionCache {.threadvar.}: OrderedTable[string, TtSession]
 
+proc clearThreadTtCaches*() =
+  ## Releases the calling thread's bytecode tables and prepared sessions.
+  reset(sessionCache)
+  reset(tablesCache)
+
 proc cacheInsert[K, V](cache: var OrderedTable[K, V], key: K, value: V, capacity: int) =
   if cache.len == capacity and not cache.hasKey(key):
     var oldest: K
