@@ -244,6 +244,16 @@ test "older interpreter sessions are evicted":
     discard getSession(font, tables, float64(i), target)
   check first != getSession(font, tables, 20.0, target)
 
+test "clearing hint caches starts a fresh interpreter session":
+  let font = shaperFor(buildHintedFont())
+  let target = smoothTarget(smLight)
+  let first = getSession(font, cachedTables(font)[1], 20.0, target)
+  clearThreadHintCaches()
+  clearThreadHintCaches()
+  let fresh = getSession(font, cachedTables(font)[1], 20.0, target)
+  check first != fresh
+  check fresh == getSession(font, cachedTables(font)[1], 20.0, target)
+
 test "backward compat suppresses the shift without instctrl":
   let f = shaperFor(buildHintedFont())
   let r = hintGlyphTT(f, 1, 20.0, smoothTarget(smNormal))
@@ -640,6 +650,8 @@ proc hintOnThread(
   # Each thread owns its font; the hint caches are per thread. The cast
   # covers only the draw callback type, which carries no gcsafe effect.
   {.cast(gcsafe).}:
+    defer:
+      clearThreadHintCaches()
     let f = newShaperFont(parseFont(args.data))
     var same = true
     for _ in 0 ..< 50:

@@ -24,6 +24,10 @@ type CachedMetrics = object
 var metricCache {.threadvar.}: Table[int, CachedMetrics]
   # Per thread: callers may hint on several threads at once.
 
+proc clearThreadAutohintCache*() =
+  ## Releases the calling thread's cached autohint metrics.
+  reset(metricCache)
+
 proc sameCoords(a, b: seq[float32]): bool =
   if a.len != b.len:
     return false

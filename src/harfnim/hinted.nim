@@ -19,6 +19,12 @@ import ./autohint/types
 import ./autohint/instance
 import ./tt/session
 
+proc clearThreadHintCaches*() =
+  ## Releases the hinting caches for the calling thread. Call this when a
+  ## worker finishes its hinting work or before it exits.
+  clearThreadTtCaches()
+  clearThreadAutohintCache()
+
 type
   HintEngine* = enum
     ## Which hinter `drawHintedGlyph` may use.
