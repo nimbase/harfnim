@@ -2,6 +2,8 @@
 ##
 ## Ports skrifa `outline/glyf/hint/graphics.rs` plus the vector parts
 ## of `projection.rs` (cached axis kinds, fdotp, project/dual_project).
+## The move vector deliberately follows FreeType 2.15 `Compute_Funcs`
+## rather than skrifa, so hinted outlines match FreeType.
 ## Point movement (move_point etc.) arrives with the A3 engine; the
 ## state it reads and writes lives here.
 ##
@@ -51,7 +53,12 @@ type
     freedom*: TtVec
     freedomAxis*: TtAxis
     fdotp*: int32
-      ## 2.14 dot product of freedom and projection vectors.
+      ## 2.14 dot product of freedom and projection vectors, rounded
+      ## like FreeType's `Compute_Funcs` (`F_dot_P`).
+    moveVec*: TtVec
+      ## 16.16 per-axis step along the freedom vector for one unit of
+      ## projected distance (FreeType's `moveVector`); zero when the
+      ## vectors are too close to orthogonal for a valid move.
     roundState*: TtRoundState
     rp0*, rp1*, rp2*: int
     loopCounter*: int
@@ -70,20 +77,29 @@ proc defaultRetained*(scale, ppem: int32, t: Target): TtRetained =
     scale: scale, ppem: ppem, isRotated: false, isStretched: false)
 
 proc updateProjectionState*(g: var TtGraphics) =
-  ## Refreshes cached axis kinds and fdotp after vector changes.
+  ## Refreshes cached axis kinds, fdotp and the move vector after
+  ## vector changes. Follows FreeType 2.15 `Compute_Funcs`: projections
+  ## with |F_dot_P| < 0x1555 do not move points at all, near-collinear
+  ## ones (F_dot_P >= 0x3FFE) move by the freedom vector itself, and
+  ## the rest scale it by 1 / F_dot_P in 16.16.
   const one = 0x4000i32
-  if g.freedom.x == one:
-    g.fdotp = g.proj.x
-  elif g.freedom.y == one:
-    g.fdotp = g.proj.y
+  let fx = g.freedom.x
+  let fy = g.freedom.y
+  # Vectors come from normalize14 or axis constants, so this stays
+  # near +-0x4000; the sum still wraps rather than faults, like the
+  # rest of the engine, should that ever not hold.
+  let dot = cast[int64](cast[uint64](int64(g.proj.x) * int64(fx)) +
+    cast[uint64](int64(g.proj.y) * int64(fy)) + 0x2000'u64) shr 14
+  g.fdotp = cast[int32](uint32(cast[uint64](dot) and 0xFFFF_FFFF'u64))
+  if dot >= 0x3FFE:
+    g.moveVec = (wmul(fx, 4), wmul(fy, 4))
+  elif dot > -0x1555 and dot < 0x1555:
+    g.moveVec = (0i32, 0i32)
   else:
-    let px = g.proj.x
-    let py = g.proj.y
-    let fx = g.freedom.x
-    let fy = g.freedom.y
-    let dot = wadd(cast[int32](cast[uint32](px) * cast[uint32](fx)),
-      cast[int32](cast[uint32](py) * cast[uint32](fy)))
-    g.fdotp = dot shr 14
+    let mx = int64(fx) * 0x10000 div dot
+    let my = int64(fy) * 0x10000 div dot
+    g.moveVec = (cast[int32](uint32(cast[uint64](mx) and 0xFFFF_FFFF'u64)),
+      cast[int32](uint32(cast[uint64](my) and 0xFFFF_FFFF'u64)))
   g.projAxis = axBoth
   if g.proj.x == one: g.projAxis = axX
   elif g.proj.y == one: g.projAxis = axY
@@ -91,11 +107,9 @@ proc updateProjectionState*(g: var TtGraphics) =
   if g.dualProj.x == one: g.dualProjAxis = axX
   elif g.dualProj.y == one: g.dualProjAxis = axY
   g.freedomAxis = axBoth
-  if g.fdotp == one:
-    if g.freedom.x == one: g.freedomAxis = axX
-    elif g.freedom.y == one: g.freedomAxis = axY
-  if abs(g.fdotp) < 0x400:
-    g.fdotp = one
+  if dot >= 0x3FFE:
+    if fx == one: g.freedomAxis = axX
+    elif fy == one: g.freedomAxis = axY
 
 proc defaultGraphics*(scale, ppem: int32, t: Target): TtGraphics =
   result.retained = defaultRetained(scale, ppem, t)
@@ -106,6 +120,7 @@ proc defaultGraphics*(scale, ppem: int32, t: Target): TtGraphics =
   result.freedom = (0x4000i32, 0i32)
   result.freedomAxis = axBoth
   result.fdotp = 0x4000
+  result.moveVec = (0x10000i32, 0i32)
   result.roundState = defaultRoundState()
   result.loopCounter = 1
   result.backwardCompat = true

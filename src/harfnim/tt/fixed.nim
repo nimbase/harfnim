@@ -47,6 +47,13 @@ proc roundPad*(x, n: int32): int32 =
 # math.rs adds (rounding mulDiv, mulDivNoRound, mul14, dot14,
 # normalize14, wrapping ttFloor/ttCeil/roundPad).
 
+proc mulFix*(a, b: int32): int32 =
+  ## a * b in 16.16 rounded half away from zero (FT_MulFix), wrapped
+  ## to 32 bits instead of range-checked like the rest of the engine.
+  let ab = int64(a) * int64(b)
+  let adj = 0x8000i64 - (if ab < 0: 1i64 else: 0i64)
+  cast[int32](uint32(cast[uint64]((ab + adj) shr 16) and 0xFFFF_FFFF'u64))
+
 proc mulDiv*(a, b, c: int32): int32 =
   ## a * b / c in 16.16 with FreeType rounding.
   if c == 0:

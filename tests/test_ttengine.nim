@@ -647,3 +647,33 @@ test "isect moves to the line crossing":
     0x0F])
   check e.zones[1].pts[4].x == 32
   check e.zones[1].pts[4].y == 0
+
+test "near-orthogonal freedom vector neither moves nor touches":
+  # FreeType 2.15 Compute_Funcs: |F_dot_P| < 0x1555 zeroes the move
+  # vector, so ALIGNRP leaves the point alone and untouched. The old
+  # skrifa rule (only |F_dot_P| < 0x400 was special) moved it ~4x
+  # along y here.
+  var e = freshEngine()
+  e.gfx.rp0 = 0
+  # SFVFS (0x1000, 0x3E00): normalizes to fv.x ~ 0x0FFE against the
+  # x-axis projection, inside (0x400, 0x1555).
+  e.run(@[byte 0xB8, 0x10, 0x00, 0xB8, 0x3E, 0x00, 0x0B,
+    0xB0, 1, 0x3C])
+  check e.gfx.fdotp > 0x400 and e.gfx.fdotp < 0x1555
+  check e.gfx.moveVec == (0i32, 0i32)
+  check (e.zones[1].pts[1].x, e.zones[1].pts[1].y) == (132i32, 0i32)
+  check not e.zones[1].isTouched(1, axX)
+  check not e.zones[1].isTouched(1, axY)
+
+test "oblique freedom vector moves by the 16.16 move vector":
+  # fv at 45 degrees against an x projection: F_dot_P = fv.x, so the
+  # move vector is exactly (1.0, 1.0) and ALIGNRP slides p1 back to
+  # x = 0 while dragging y by the same amount.
+  var e = freshEngine()
+  e.gfx.rp0 = 0
+  e.run(@[byte 0xB8, 0x2D, 0x41, 0xB8, 0x2D, 0x41, 0x0B,
+    0xB0, 1, 0x3C])
+  check e.gfx.moveVec == (0x10000i32, 0x10000i32)
+  check (e.zones[1].pts[1].x, e.zones[1].pts[1].y) == (0i32, -132i32)
+  check e.zones[1].isTouched(1, axX)
+  check e.zones[1].isTouched(1, axY)
