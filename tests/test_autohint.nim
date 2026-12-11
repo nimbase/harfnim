@@ -1,6 +1,6 @@
 ## Autohint target/scale parity (no font needed).
 ##
-## Verifies full Target coverage (Mono/Normal/Light/Lcd/VerticalLcd),
+## Verifies target coverage (Mono/Normal/Light/Lcd/VerticalLcd/Full),
 ## fixed-point helpers against FreeType values, and Scale flag rules.
 
 import std/unittest
@@ -21,6 +21,14 @@ test "scale flags cover all targets":
   let li = newScale(20.0, upem, false, smoothTarget(smLight))
   check (li.flags and sfNoHorizontal) != 0
   check (li.flags and sfStemAdjust) == 0
+  let full = newScale(20.0, upem, false, smoothTarget(smFull))
+  check full.hasFlag(sfHorizontalSnap)
+  check full.hasFlag(sfVerticalSnap)
+  check full.hasFlag(sfStemAdjust)
+  check not full.hasFlag(sfNoHorizontal)
+  check not full.hasFlag(sfMono)
+  let fullPreserve = newScale(20.0, upem, false, smoothTarget(smFull, preserve = true))
+  check fullPreserve.flags == li.flags
   let mono = newScale(20.0, upem, false, monoTarget())
   check (mono.flags and sfMono) != 0
   check (mono.flags and sfHorizontalSnap) != 0
