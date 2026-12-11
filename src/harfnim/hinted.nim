@@ -7,9 +7,10 @@
 ## is drawn unhinted at the same scale, so callers always get points in
 ## one unit: 26.6 fixed-point device pixels, y up, glyph origin at 0,0.
 ##
-## The default target is `smLight`: vertical fitting only, so hinted
-## glyphs keep their unhinted advances and still suit fractional pen
-## positions.
+## The default `smLight` target fits the vertical axis and suits
+## fractional horizontal pen positions. Use `smoothTarget(smFull)`
+## to fit both axes for grayscale rendering. Both leave shaping
+## advances unhinted.
 
 import ./draw
 import ./buffer
@@ -161,7 +162,8 @@ proc drawHintedGlyph*(
     engine = heAuto,
 ): HintOutcome =
   ## Draws glyph `gid` hinted for `ppem` pixels per em. Points are 26.6
-  ## device pixels (divide by 64), y up, glyph origin at 0,0. Falls back
+  ## device pixels (divide by 64), y up, glyph origin at 0,0.
+  ## Use `smoothTarget(smFull)` to fit both axes for grayscale rendering. Falls back
   ## to the unhinted outline when the chosen hinter declines the glyph
   ## or size; returns `hoMissing` without drawing for a pixel size
   ## outside (0, `maxHintPpem`] or a glyph without a usable outline.

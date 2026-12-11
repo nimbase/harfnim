@@ -11,6 +11,7 @@ type
     smLight
     smLcd
     smVerticalLcd
+    smFull ## Fit both axes for grayscale rendering.
 
   HintTarget* = enum
     htMono
@@ -37,6 +38,8 @@ proc isSmooth*(t: Target): bool = not t.isMono
 proc isMonoT*(t: Target): bool = t.isMono
 proc isLight*(t: Target): bool =
   not t.isMono and (t.mode == smLight or t.preserveLinearMetrics)
+proc isFull*(t: Target): bool =
+  not t.isMono and t.mode == smFull and not t.preserveLinearMetrics
 proc isLcd*(t: Target): bool =
   not t.isMono and t.mode == smLcd
 proc isVerticalLcd*(t: Target): bool =
@@ -109,15 +112,16 @@ proc newScale*(size: float32, upem: int32, isItalic: bool,
   var flags: uint32 = 0
   let isMono = t.isMono
   let isLight = t.isLight()
-  if isMono or t.isLcd():
+  let isFull = t.isFull()
+  if isMono or isFull or t.isLcd():
     flags = flags or sfHorizontalSnap
-  if isMono or t.isVerticalLcd():
+  if isMono or isFull or t.isVerticalLcd():
     flags = flags or sfVerticalSnap
   if not (t.isLcd() or isLight):
     flags = flags or sfStemAdjust
   if isMono:
     flags = flags or sfMono
-  if t.isLcd() or isLight or isItalic:
+  if t.isLcd() or isLight or (isItalic and not isFull):
     flags = flags or sfNoHorizontal
   HintScale(flags: flags, xScale: sc, yScale: sc,
     xDelta: 0, yDelta: 0, size: size, unitsPerEm: upem)

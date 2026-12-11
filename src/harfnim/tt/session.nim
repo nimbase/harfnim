@@ -467,9 +467,9 @@ proc hintComposite*(
         ox = fixedMul(ox, h.x)
         oy = fixedMul(oy, h.y)
       if c.roundXy:
-        # Y always rounds; X only for native-ClearType horizontal
-        # grids, which this port never enables.
         oy = ttRound(oy)
+        if sess.target.isFull():
+          ox = ttRound(ox)
     for i in 0 ..< subPts.len:
       subPts[i].x = wadd(subPts[i].x, ox)
       subPts[i].y = wadd(subPts[i].y, oy)
