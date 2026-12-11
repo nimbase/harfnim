@@ -1,0 +1,34 @@
+nimTitle	errors	harfnim/tt/errors.html	module harfnim/tt/errors		0
+nim	teValueStackOverflow	harfnim/tt/errors.html#teValueStackOverflow	TtErrorKind.teValueStackOverflow		8
+nim	teValueStackUnderflow	harfnim/tt/errors.html#teValueStackUnderflow	TtErrorKind.teValueStackUnderflow		8
+nim	teInvalidStackValue	harfnim/tt/errors.html#teInvalidStackValue	TtErrorKind.teInvalidStackValue		8
+nim	teInvalidDefinition	harfnim/tt/errors.html#teInvalidDefinition	TtErrorKind.teInvalidDefinition		8
+nim	teTooManyDefinitions	harfnim/tt/errors.html#teTooManyDefinitions	TtErrorKind.teTooManyDefinitions		8
+nim	teDefinitionInGlyphProgram	harfnim/tt/errors.html#teDefinitionInGlyphProgram	TtErrorKind.teDefinitionInGlyphProgram		8
+nim	teDefinitionTooLarge	harfnim/tt/errors.html#teDefinitionTooLarge	TtErrorKind.teDefinitionTooLarge		8
+nim	teCallStackOverflow	harfnim/tt/errors.html#teCallStackOverflow	TtErrorKind.teCallStackOverflow		8
+nim	teCallStackUnderflow	harfnim/tt/errors.html#teCallStackUnderflow	TtErrorKind.teCallStackUnderflow		8
+nim	teInvalidStorageIndex	harfnim/tt/errors.html#teInvalidStorageIndex	TtErrorKind.teInvalidStorageIndex		8
+nim	teInvalidCvtIndex	harfnim/tt/errors.html#teInvalidCvtIndex	TtErrorKind.teInvalidCvtIndex		8
+nim	teInvalidPointIndex	harfnim/tt/errors.html#teInvalidPointIndex	TtErrorKind.teInvalidPointIndex		8
+nim	teInvalidPointRange	harfnim/tt/errors.html#teInvalidPointRange	TtErrorKind.teInvalidPointRange		8
+nim	teInvalidContourIndex	harfnim/tt/errors.html#teInvalidContourIndex	TtErrorKind.teInvalidContourIndex		8
+nim	teInvalidZonePointer	harfnim/tt/errors.html#teInvalidZonePointer	TtErrorKind.teInvalidZonePointer		8
+nim	teInvalidZoneIndex	harfnim/tt/errors.html#teInvalidZoneIndex	TtErrorKind.teInvalidZoneIndex		8
+nim	teInvalidReference	harfnim/tt/errors.html#teInvalidReference	TtErrorKind.teInvalidReference		8
+nim	teNestedDefinition	harfnim/tt/errors.html#teNestedDefinition	TtErrorKind.teNestedDefinition		8
+nim	teExceededMaxCallDepth	harfnim/tt/errors.html#teExceededMaxCallDepth	TtErrorKind.teExceededMaxCallDepth		8
+nim	teExceededMaxFunctionDefs	harfnim/tt/errors.html#teExceededMaxFunctionDefs	TtErrorKind.teExceededMaxFunctionDefs		8
+nim	teInvalidOpcode	harfnim/tt/errors.html#teInvalidOpcode	TtErrorKind.teInvalidOpcode		8
+nim	teUnhandledOpcode	harfnim/tt/errors.html#teUnhandledOpcode	TtErrorKind.teUnhandledOpcode		8
+nim	teDivideByZero	harfnim/tt/errors.html#teDivideByZero	TtErrorKind.teDivideByZero		8
+nim	teNegativeLoopCounter	harfnim/tt/errors.html#teNegativeLoopCounter	TtErrorKind.teNegativeLoopCounter		8
+nim	teInvalidJump	harfnim/tt/errors.html#teInvalidJump	TtErrorKind.teInvalidJump		8
+nim	teExceededExecutionBudget	harfnim/tt/errors.html#teExceededExecutionBudget	TtErrorKind.teExceededExecutionBudget		8
+nim	teUnexpectedEndOfBytecode	harfnim/tt/errors.html#teUnexpectedEndOfBytecode	TtErrorKind.teUnexpectedEndOfBytecode		8
+nim	teMissingProgram	harfnim/tt/errors.html#teMissingProgram	TtErrorKind.teMissingProgram		8
+nim	teNoVariationData	harfnim/tt/errors.html#teNoVariationData	TtErrorKind.teNoVariationData		8
+nim	TtErrorKind	harfnim/tt/errors.html#TtErrorKind	enum TtErrorKind		8
+nim	TtError	harfnim/tt/errors.html#TtError	object TtError		39
+nim	ttFail	harfnim/tt/errors.html#ttFail,TtErrorKind	proc ttFail(kind: TtErrorKind): ref TtError		45
+nim	failAt	harfnim/tt/errors.html#failAt,TtErrorKind,int,int,int	proc failAt(kind: TtErrorKind; pc = -1; opcode = -1; program = -1): ref TtError		52

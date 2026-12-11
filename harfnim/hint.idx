@@ -1,0 +1,17 @@
+nimTitle	hint	harfnim/hint.html	module harfnim/hint		0
+nim	hdDown	harfnim/hint.html#hdDown	HintDir.hdDown		18
+nim	hdLeft	harfnim/hint.html#hdLeft	HintDir.hdLeft		18
+nim	hdNone	harfnim/hint.html#hdNone	HintDir.hdNone		18
+nim	hdRight	harfnim/hint.html#hdRight	HintDir.hdRight		18
+nim	hdUp	harfnim/hint.html#hdUp	HintDir.hdUp		18
+nim	HintDir	harfnim/hint.html#HintDir	enum HintDir		18
+nim	hintDir	harfnim/hint.html#hintDir,int32,int32	proc hintDir(dx, dy: int32): HintDir		27
+nim	hsNormal	harfnim/hint.html#hsNormal	const hsNormal		45
+nim	hsRound	harfnim/hint.html#hsRound	const hsRound		46
+nim	hsSerif	harfnim/hint.html#hsSerif	const hsSerif		47
+nim	hsDone	harfnim/hint.html#hsDone	const hsDone		48
+nim	hsNeutral	harfnim/hint.html#hsNeutral	const hsNeutral		49
+nim	HintSegment	harfnim/hint.html#HintSegment	object HintSegment		52
+nim	HintAxis	harfnim/hint.html#HintAxis	object HintAxis		71
+nim	isOpposite	harfnim/hint.html#isOpposite,HintDir,HintDir	proc isOpposite(a, b: HintDir): bool		77
+nim	extractSegments	harfnim/hint.html#extractSegments,GlyphOutline	proc extractSegments(o: GlyphOutline): HintAxis		158

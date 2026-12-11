@@ -1,0 +1,30 @@
+nimTitle	outline	harfnim/autohint/outline.html	module harfnim/autohint/outline		0
+nim	adDown	harfnim/autohint/outline.html#adDown	AhDir.adDown		12
+nim	adLeft	harfnim/autohint/outline.html#adLeft	AhDir.adLeft		12
+nim	adRight	harfnim/autohint/outline.html#adRight	AhDir.adRight		12
+nim	adUp	harfnim/autohint/outline.html#adUp	AhDir.adUp		12
+nim	adNone	harfnim/autohint/outline.html#adNone	AhDir.adNone		12
+nim	AhDir	harfnim/autohint/outline.html#AhDir	enum AhDir		12
+nim	ahDirNew	harfnim/autohint/outline.html#ahDirNew,int32,int32	proc ahDirNew(dx, dy: int32): AhDir		19
+nim	isOpposite	harfnim/autohint/outline.html#isOpposite,AhDir,AhDir	proc isOpposite(a, b: AhDir): bool		30
+nim	isSameAxis	harfnim/autohint/outline.html#isSameAxis,AhDir,AhDir	proc isSameAxis(a, b: AhDir): bool		33
+nim	normalize	harfnim/autohint/outline.html#normalize,AhDir	proc normalize(d: AhDir): AhDir		36
+nim	mkNear	harfnim/autohint/outline.html#mkNear	const mkNear		43
+nim	mkWeak	harfnim/autohint/outline.html#mkWeak	const mkWeak		44
+nim	mkTouchedX	harfnim/autohint/outline.html#mkTouchedX	const mkTouchedX		45
+nim	mkTouchedY	harfnim/autohint/outline.html#mkTouchedY	const mkTouchedY		46
+nim	AhPoint	harfnim/autohint/outline.html#AhPoint	object AhPoint		49
+nim	AhContour	harfnim/autohint/outline.html#AhContour	object AhContour		59
+nim	orNone	harfnim/autohint/outline.html#orNone	Orientation.orNone		62
+nim	orClockwise	harfnim/autohint/outline.html#orClockwise	Orientation.orClockwise		62
+nim	orCounterClockwise	harfnim/autohint/outline.html#orCounterClockwise	Orientation.orCounterClockwise		62
+nim	Orientation	harfnim/autohint/outline.html#Orientation	enum Orientation		62
+nim	AhOutline	harfnim/autohint/outline.html#AhOutline	object AhOutline		65
+nim	contourRange	harfnim/autohint/outline.html#contourRange,AhContour	proc contourRange(c: AhContour): tuple[a, b: int]		72
+nim	contourLen	harfnim/autohint/outline.html#contourLen,AhContour	proc contourLen(c: AhContour): int		73
+nim	nextIn	harfnim/autohint/outline.html#nextIn,AhContour,int	proc nextIn(c: AhContour; ix: int): int		74
+nim	prevIn	harfnim/autohint/outline.html#prevIn,AhContour,int	proc prevIn(c: AhContour; ix: int): int		76
+nim	clampCoord	harfnim/autohint/outline.html#clampCoord,int32	proc clampCoord(v: int32): int32		79
+nim	analyze	harfnim/autohint/outline.html#analyze,AhOutline	proc analyze(o: var AhOutline)		83
+nim	fillFromGlyph	harfnim/autohint/outline.html#fillFromGlyph,AhOutline,GlyphOutline,int32,int32	proc fillFromGlyph(o: var AhOutline; g: GlyphOutline; upem: int32; advance: int32)		84
+nim	scaleOutline	harfnim/autohint/outline.html#scaleOutline,AhOutline,HintScale	proc scaleOutline(o: var AhOutline; s: HintScale)		262

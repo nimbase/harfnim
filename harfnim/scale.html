@@ -61,6 +61,9 @@
 
     <ul class="simple simple-toc" id="toc-list">
   <li>
+  <a class="reference reference-toplevel" href="#6" id="56">Imports</a>
+</li>
+<li>
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
@@ -131,7 +134,13 @@
     <div id="tocRoot"></div>
     
     <p class="module-desc"></p>
-    <div class="section" id="7">
+    <div class="section" id="6">
+  <h1><a class="toc-backref" href="#6">Imports</a></h1>
+  <dl class="item">
+    <a class="reference external" href="buildmode.html">buildmode</a>
+  </dl>
+</div>
+<div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
     <div id="GlyphExtents">
@@ -162,8 +171,8 @@
   <dl class="item">
     <div id="clampXAdvance-procs-all">
   <div id="clampXAdvance,Scale,int32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#clampXAdvance%2CScale%2Cint32"><span class="Identifier">clampXAdvance</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a><span class="Other">;</span> <span class="Identifier">advance</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#clampXAdvance%2CScale%2Cint32"><span class="Identifier">clampXAdvance</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a><span class="Other">;</span> <span class="Identifier">advance</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Clamps a horizontal advance to the scale direction.
@@ -174,8 +183,8 @@
 </div>
 <div id="clampYAdvance-procs-all">
   <div id="clampYAdvance,Scale,int32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#clampYAdvance%2CScale%2Cint32"><span class="Identifier">clampYAdvance</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a><span class="Other">;</span> <span class="Identifier">advance</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#clampYAdvance%2CScale%2Cint32"><span class="Identifier">clampYAdvance</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a><span class="Other">;</span> <span class="Identifier">advance</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Clamps a vertical advance to the scale direction.
@@ -186,7 +195,7 @@
 </div>
 <div id="defaultScale-procs-all">
   <div id="defaultScale">
-  <dt><pre><span class="Keyword">proc</span> <a href="#defaultScale"><span class="Identifier">defaultScale</span></a><span class="Other">(</span><span class="Other">)</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#defaultScale"><span class="Identifier">defaultScale</span></a><span class="Other">(</span><span class="Other">)</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Returns the identity scale.
@@ -232,7 +241,8 @@
 </div>
 <div id="scaleX-procs-all">
   <div id="scaleX,Scale,int32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#scaleX%2CScale%2Cint32"><span class="Identifier">scaleX</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a><span class="Other">;</span> <span class="Identifier">x</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#scaleX%2CScale%2Cint32"><span class="Identifier">scaleX</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a><span class="Other">;</span> <span class="Identifier">x</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Scales a horizontal font unit value.
@@ -243,7 +253,8 @@
 </div>
 <div id="scaleXF-procs-all">
   <div id="scaleXF,Scale,float32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#scaleXF%2CScale%2Cfloat32"><span class="Identifier">scaleXF</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a><span class="Other">;</span> <span class="Identifier">x</span><span class="Other">:</span> <span class="Identifier">float32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#scaleXF%2CScale%2Cfloat32"><span class="Identifier">scaleXF</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a><span class="Other">;</span> <span class="Identifier">x</span><span class="Other">:</span> <span class="Identifier">float32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Scales a horizontal float value with rounding.
@@ -254,7 +265,8 @@
 </div>
 <div id="scaleY-procs-all">
   <div id="scaleY,Scale,int32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#scaleY%2CScale%2Cint32"><span class="Identifier">scaleY</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a><span class="Other">;</span> <span class="Identifier">y</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#scaleY%2CScale%2Cint32"><span class="Identifier">scaleY</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a><span class="Other">;</span> <span class="Identifier">y</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Scales a vertical font unit value.
@@ -265,7 +277,8 @@
 </div>
 <div id="scaleYF-procs-all">
   <div id="scaleYF,Scale,float32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#scaleYF%2CScale%2Cfloat32"><span class="Identifier">scaleYF</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a><span class="Other">;</span> <span class="Identifier">y</span><span class="Other">:</span> <span class="Identifier">float32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#scaleYF%2CScale%2Cfloat32"><span class="Identifier">scaleYF</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <a href="#Scale"><span class="Identifier">Scale</span></a><span class="Other">;</span> <span class="Identifier">y</span><span class="Other">:</span> <span class="Identifier">float32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Scales a vertical float value with rounding.
@@ -284,7 +297,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-20 16:50:38 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:15:26 UTC</small>
       </div>
     </div>
   </div>

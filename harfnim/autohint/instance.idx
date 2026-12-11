@@ -1,0 +1,5 @@
+nimTitle	instance	harfnim/autohint/instance.html	module harfnim/autohint/instance		0
+nim	clearThreadAutohintCache	harfnim/autohint/instance.html#clearThreadAutohintCache	proc clearThreadAutohintCache()		27
+nim	getUnscaled	harfnim/autohint/instance.html#getUnscaled,ShaperFont	proc getUnscaled(f: ShaperFont): tuple[ok: bool, m: UnscaledStyleMetrics]		39
+nim	HintedContour	harfnim/autohint/instance.html#HintedContour	object HintedContour		51
+nim	hintGlyph	harfnim/autohint/instance.html#hintGlyph,ShaperFont,uint32,float32,Target	proc hintGlyph(f: ShaperFont; gid: uint32; ppem: float32; t: Target): tuple[ok: bool,\n    contours: seq[HintedContour]]		54

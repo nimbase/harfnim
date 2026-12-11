@@ -1,0 +1,37 @@
+nimTitle	morx	harfnim/aat/morx.html	module harfnim/aat/morx		0
+nim	DeletedGlyph	harfnim/aat/morx.html#DeletedGlyph	const DeletedGlyph		28
+nim	MorxClassTable	harfnim/aat/morx.html#MorxClassTable	object MorxClassTable		33
+nim	MorxEntry	harfnim/aat/morx.html#MorxEntry	tuple MorxEntry		275
+nim	MorxStateTable	harfnim/aat/morx.html#MorxStateTable	object MorxStateTable		278
+nim	stateEntry	harfnim/aat/morx.html#stateEntry,MorxStateTable,uint16,uint16	proc stateEntry(t: MorxStateTable; state: uint16; cls: uint16): tuple[ok: bool,\n    e: MorxEntry]		346
+nim	glyphClass	harfnim/aat/morx.html#glyphClass,MorxStateTable,uint32,uint32	proc glyphClass(t: MorxStateTable; gid: uint32; numGlyphs: uint32): uint16		376
+nim	skRearrangement	harfnim/aat/morx.html#skRearrangement	MorxSubKind.skRearrangement		397
+nim	skContextual	harfnim/aat/morx.html#skContextual	MorxSubKind.skContextual		397
+nim	skLigature	harfnim/aat/morx.html#skLigature	MorxSubKind.skLigature		397
+nim	skNoncontextual	harfnim/aat/morx.html#skNoncontextual	MorxSubKind.skNoncontextual		397
+nim	skInsertion	harfnim/aat/morx.html#skInsertion	MorxSubKind.skInsertion		397
+nim	MorxSubKind	harfnim/aat/morx.html#MorxSubKind	enum MorxSubKind		397
+nim	MorxSubtable	harfnim/aat/morx.html#MorxSubtable	object MorxSubtable		404
+nim	MorxChain	harfnim/aat/morx.html#MorxChain	object MorxChain		573
+nim	MorxTable	harfnim/aat/morx.html#MorxTable	object MorxTable		578
+nim	parseMorxTable	harfnim/aat/morx.html#parseMorxTable,seq[uint8],int,int	proc parseMorxTable(bytes: seq[uint8]; off, len: int): MorxTable		582
+nim	FeatEntry	harfnim/aat/morx.html#FeatEntry	tuple FeatEntry		636
+nim	parseFeat	harfnim/aat/morx.html#parseFeat,seq[uint8],int,int	proc parseFeat(bytes: seq[uint8]; off, len: int): seq[FeatEntry]		638
+nim	AatLigatures	harfnim/aat/morx.html#AatLigatures	const AatLigatures		658
+nim	LigCommonOn	harfnim/aat/morx.html#LigCommonOn	const LigCommonOn		659
+nim	LigCommonOff	harfnim/aat/morx.html#LigCommonOff	const LigCommonOff		660
+nim	LigRareOn	harfnim/aat/morx.html#LigRareOn	const LigRareOn		661
+nim	LigRareOff	harfnim/aat/morx.html#LigRareOff	const LigRareOff		662
+nim	LigRequiredOn	harfnim/aat/morx.html#LigRequiredOn	const LigRequiredOn		663
+nim	LigRequiredOff	harfnim/aat/morx.html#LigRequiredOff	const LigRequiredOff		664
+nim	LigContextOn	harfnim/aat/morx.html#LigContextOn	const LigContextOn		665
+nim	LigContextOff	harfnim/aat/morx.html#LigContextOff	const LigContextOff		666
+nim	LigHistoricalOn	harfnim/aat/morx.html#LigHistoricalOn	const LigHistoricalOn		667
+nim	LigHistoricalOff	harfnim/aat/morx.html#LigHistoricalOff	const LigHistoricalOff		668
+nim	AatRange	harfnim/aat/morx.html#AatRange	tuple AatRange		671
+nim	AatMap	harfnim/aat/morx.html#AatMap	object AatMap		674
+nim	AatFeature	harfnim/aat/morx.html#AatFeature	tuple AatFeature		677
+nim	compileAatMap	harfnim/aat/morx.html#compileAatMap,seq[MorxChain],seq[FeatEntry],openArray[Feature]	proc compileAatMap(chains: seq[MorxChain]; feat: seq[FeatEntry];\n              features: openArray[Feature]): AatMap		719
+nim	applyMorxSubtable	harfnim/aat/morx.html#applyMorxSubtable,MorxSubtable,Buffer,uint32,uint32,openArray[AatRange]	proc applyMorxSubtable(sub: MorxSubtable; b: var Buffer; numGlyphs: uint32;\n                  subFlags: uint32; ranges: openArray[AatRange]): bool		1280
+nim	applyMorx	harfnim/aat/morx.html#applyMorx,Buffer,MorxTable,AatMap,uint32	proc applyMorx(b: var Buffer; morx: MorxTable; map: AatMap; numGlyphs: uint32)		1298
+nim	removeDeletedGlyphs	harfnim/aat/morx.html#removeDeletedGlyphs,Buffer	proc removeDeletedGlyphs(b: var Buffer)		1343

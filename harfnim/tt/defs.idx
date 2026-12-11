@@ -1,0 +1,7 @@
+nimTitle	defs	harfnim/tt/defs.html	module harfnim/tt/defs		0
+nim	TtDef	harfnim/tt/defs.html#TtDef	object TtDef		11
+nim	DefMap	harfnim/tt/defs.html#DefMap	object DefMap		18
+nim	newDefMap	harfnim/tt/defs.html#newDefMap,int,bool	proc newDefMap(cap: int; mutable: bool): DefMap		22
+nim	reset	harfnim/tt/defs.html#reset,DefMap	proc reset(m: var DefMap)		26
+nim	allocate	harfnim/tt/defs.html#allocate,DefMap,int32	proc allocate(m: var DefMap; key: int32): int		31
+nim	lookup	harfnim/tt/defs.html#lookup,DefMap,int32	proc lookup(m: DefMap; key: int32): int		56

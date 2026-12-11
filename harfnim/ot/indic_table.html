@@ -826,8 +826,8 @@
   <dl class="item">
     <div id="getCategories-procs-all">
   <div id="getCategories,uint32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#getCategories%2Cuint32"><span class="Identifier">getCategories</span></a><span class="Other">(</span><span class="Identifier">u</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">cat</span><span class="Other">,</span> <span class="Identifier">pos</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#getCategories%2Cuint32"><span class="Identifier">getCategories</span></a><span class="Other">(</span><span class="Identifier">u</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">cat</span><span class="Other">,</span> <span class="Identifier">pos</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">]</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Returns the (syllabic category, position) pair for a codepoint.
@@ -849,7 +849,8 @@
 </div>
 <div id="indicCategory-procs-all">
   <div id="indicCategory,GlyphInfo">
-  <dt><pre><span class="Keyword">proc</span> <a href="#indicCategory%2CGlyphInfo"><span class="Identifier">indicCategory</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">uint8</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#indicCategory%2CGlyphInfo"><span class="Identifier">indicCategory</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">uint8</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Syllabic category attached during setup (otShaperCategory slot, mirroring harfrust <tt class="docutils literal"><span class="pre"><span class="Identifier">INDIC_CATEGORY_VAR</span></span></tt>).
@@ -860,7 +861,8 @@
 </div>
 <div id="indicPosition-procs-all">
   <div id="indicPosition,GlyphInfo">
-  <dt><pre><span class="Keyword">proc</span> <a href="#indicPosition%2CGlyphInfo"><span class="Identifier">indicPosition</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">uint8</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#indicPosition%2CGlyphInfo"><span class="Identifier">indicPosition</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">uint8</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Positional category attached during setup (otShaperAuxiliary slot, mirroring harfrust <tt class="docutils literal"><span class="pre"><span class="Identifier">INDIC_POSITION_VAR</span></span></tt>).
@@ -871,8 +873,8 @@
 </div>
 <div id="setIndicCategory-procs-all">
   <div id="setIndicCategory,GlyphInfo,uint8">
-  <dt><pre><span class="Keyword">proc</span> <a href="#setIndicCategory%2CGlyphInfo%2Cuint8"><span class="Identifier">setIndicCategory</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">;</span> <span class="Identifier">v</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#setIndicCategory%2CGlyphInfo%2Cuint8"><span class="Identifier">setIndicCategory</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">;</span> <span class="Identifier">v</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">)</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Writes the Indic category byte.
@@ -883,8 +885,8 @@
 </div>
 <div id="setIndicPosition-procs-all">
   <div id="setIndicPosition,GlyphInfo,uint8">
-  <dt><pre><span class="Keyword">proc</span> <a href="#setIndicPosition%2CGlyphInfo%2Cuint8"><span class="Identifier">setIndicPosition</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">;</span> <span class="Identifier">v</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#setIndicPosition%2CGlyphInfo%2Cuint8"><span class="Identifier">setIndicPosition</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">;</span> <span class="Identifier">v</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">)</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Writes the Indic position byte.
@@ -903,7 +905,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-20 16:50:39 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:15:26 UTC</small>
       </div>
     </div>
   </div>

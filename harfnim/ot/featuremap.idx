@@ -1,0 +1,15 @@
+nimTitle	featuremap	harfnim/ot/featuremap.html	module harfnim/ot/featuremap		0
+nim	LayoutFeatures	harfnim/ot/featuremap.html#LayoutFeatures	type LayoutFeatures		18
+nim	LookupGroup	harfnim/ot/featuremap.html#LookupGroup	object LookupGroup		27
+nim	FeatureStep	harfnim/ot/featuremap.html#FeatureStep	object FeatureStep		31
+nim	collectFeatures	harfnim/ot/featuremap.html#collectFeatures,GsubData,Option[LangSys]	proc collectFeatures(gsub: GsubData; language: Option[LangSys]): LayoutFeatures		67
+nim	collectFeatures	harfnim/ot/featuremap.html#collectFeatures,GposData,Option[LangSys]	proc collectFeatures(gpos: GposData; language: Option[LangSys]): LayoutFeatures		72
+nim	lookupGroup	harfnim/ot/featuremap.html#lookupGroup,LayoutFeatures,uint32	proc lookupGroup(features: LayoutFeatures; tag: uint32): LookupGroup		77
+nim	isEmpty	harfnim/ot/featuremap.html#isEmpty,LookupGroup	proc isEmpty(group: LookupGroup): bool		80
+nim	lookupLists	harfnim/ot/featuremap.html#lookupLists.i,LookupGroup	iterator lookupLists(group: LookupGroup): lent seq[uint16]		82
+nim	lookupIndices	harfnim/ot/featuremap.html#lookupIndices,LookupGroup	proc lookupIndices(group: LookupGroup): seq[uint16]		96
+nim	hasFeature	harfnim/ot/featuremap.html#hasFeature,LayoutFeatures,DefaultFeature	proc hasFeature(features: LayoutFeatures; feature: DefaultFeature): bool		100
+nim	lookupGroup	harfnim/ot/featuremap.html#lookupGroup,LayoutFeatures,FeatureStep	proc lookupGroup(features: LayoutFeatures; step: FeatureStep): LookupGroup		103
+nim	featureSteps	harfnim/ot/featuremap.html#featureSteps,LayoutFeatures,openArray[Feature]	proc featureSteps(features: LayoutFeatures; requests: openArray[Feature];\n             arabicPositioning = false): seq[FeatureStep]		108
+nimgrp	lookupgroup	harfnim/ot/featuremap.html#lookupGroup-procs-all	proc		77
+nimgrp	collectfeatures	harfnim/ot/featuremap.html#collectFeatures-procs-all	proc		67

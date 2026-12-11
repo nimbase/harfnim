@@ -1,0 +1,10 @@
+nimTitle	hinter	harfnim/autohint/hinter.html	module harfnim/autohint/hinter		0
+nim	EdgeMetrics	harfnim/autohint/hinter.html#EdgeMetrics	object EdgeMetrics		14
+nim	HintedMetrics	harfnim/autohint/hinter.html#HintedMetrics	object HintedMetrics		19
+nim	snapWidth	harfnim/autohint/hinter.html#snapWidth,seq[ScaledWidth],int32	proc snapWidth(widths: seq[ScaledWidth]; w: int32): int32		23
+nim	stemWidth	harfnim/autohint/hinter.html#stemWidth,ScaledAxisMetrics,HintScale,int32,int32,TopoFlags,TopoFlags	proc stemWidth(m: ScaledAxisMetrics; s: HintScale; w: int32; baseDelta: int32;\n          baseFlags, stemFlags: TopoFlags): int32		37
+nim	hintEdges	harfnim/autohint/hinter.html#hintEdges,Axis,ScaledAxisMetrics,HintScale,bool	proc hintEdges(a: var Axis; m: ScaledAxisMetrics; s: HintScale; ttb: bool)		344
+nim	alignEdgePoints	harfnim/autohint/hinter.html#alignEdgePoints,AhOutline,Axis,HintScale	proc alignEdgePoints(o: var AhOutline; a: Axis; s: HintScale)		364
+nim	alignStrong	harfnim/autohint/hinter.html#alignStrong,AhOutline,Axis	proc alignStrong(o: var AhOutline; a: var Axis)		404
+nim	alignWeak	harfnim/autohint/hinter.html#alignWeak,AhOutline,Dimension	proc alignWeak(o: var AhOutline; dim: Dimension)		494
+nim	hintOutline	harfnim/autohint/hinter.html#hintOutline,AhOutline,UnscaledStyleMetrics,ScaledStyleMetrics	proc hintOutline(o: var AhOutline; u: UnscaledStyleMetrics; sm: ScaledStyleMetrics): HintedMetrics		553

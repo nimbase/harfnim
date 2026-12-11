@@ -67,7 +67,12 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#Feature" title="Feature = object
+      <li><a class="reference" href="#DefaultFeature" title="DefaultFeature = enum
+  dfAbvm = &quot;abvm&quot;, dfBlwm = &quot;blwm&quot;, dfCalt = &quot;calt&quot;, dfCcmp = &quot;ccmp&quot;,
+  dfClig = &quot;clig&quot;, dfCurs = &quot;curs&quot;, dfDist = &quot;dist&quot;, dfKern = &quot;kern&quot;,
+  dfLiga = &quot;liga&quot;, dfLocl = &quot;locl&quot;, dfMark = &quot;mark&quot;, dfMkmk = &quot;mkmk&quot;,
+  dfRlig = &quot;rlig&quot;, dfRclt = &quot;rclt&quot;">DefaultFeature</a></li>
+<li><a class="reference" href="#Feature" title="Feature = object
   tag*: Tag                  ## Feature tag.
   value*: uint32             ## Feature value; 0 disables.
   start*: uint32             ## First cluster the feature applies to.
@@ -80,7 +85,12 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#10" id="60">Consts</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#GlobalEnd" title="GlobalEnd = 4294967295'u32">GlobalEnd</a></li>
+      <li><a class="reference" href="#DefaultFeatureTags" title="DefaultFeatureTags = [1633842797'u32, 1651275629'u32, 1667329140'u32,
+                      1667460464'u32, 1668049255'u32, 1668641395'u32,
+                      1684632436'u32, 1801810542'u32, 1818847073'u32,
+                      1819239276'u32, 1835102827'u32, 1835756907'u32,
+                      1919707495'u32, 1919118452'u32]">DefaultFeatureTags</a></li>
+<li><a class="reference" href="#GlobalEnd" title="GlobalEnd = 4294967295'u32">GlobalEnd</a></li>
 <li><a class="reference" href="#GlobalStart" title="GlobalStart = 0'u32">GlobalStart</a></li>
 
     </ul>
@@ -110,6 +120,10 @@
   <li><a class="reference" href="#parseFeature%2Cstring" title="parseFeature(s: string): Feature">parseFeature(s: string): Feature</a></li>
 
 </ul>
+<ul class="simple nested-toc-section">withDefaultFeatures
+  <li><a class="reference" href="#withDefaultFeatures%2CopenArray%5BFeature%5D" title="withDefaultFeatures(features: openArray[Feature]): seq[Feature]">withDefaultFeatures(features: openArray[Feature]): seq[Feature]</a></li>
+
+</ul>
 
     </ul>
   </details>
@@ -132,7 +146,19 @@
 <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="Feature">
+    <div id="DefaultFeature">
+  <dt><pre><a href="#DefaultFeature"><span class="Identifier">DefaultFeature</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+  <span class="Identifier">dfAbvm</span> <span class="Other">=</span> <span class="StringLit">&quot;abvm&quot;</span><span class="Other">,</span> <span class="Identifier">dfBlwm</span> <span class="Other">=</span> <span class="StringLit">&quot;blwm&quot;</span><span class="Other">,</span> <span class="Identifier">dfCalt</span> <span class="Other">=</span> <span class="StringLit">&quot;calt&quot;</span><span class="Other">,</span> <span class="Identifier">dfCcmp</span> <span class="Other">=</span> <span class="StringLit">&quot;ccmp&quot;</span><span class="Other">,</span>
+  <span class="Identifier">dfClig</span> <span class="Other">=</span> <span class="StringLit">&quot;clig&quot;</span><span class="Other">,</span> <span class="Identifier">dfCurs</span> <span class="Other">=</span> <span class="StringLit">&quot;curs&quot;</span><span class="Other">,</span> <span class="Identifier">dfDist</span> <span class="Other">=</span> <span class="StringLit">&quot;dist&quot;</span><span class="Other">,</span> <span class="Identifier">dfKern</span> <span class="Other">=</span> <span class="StringLit">&quot;kern&quot;</span><span class="Other">,</span>
+  <span class="Identifier">dfLiga</span> <span class="Other">=</span> <span class="StringLit">&quot;liga&quot;</span><span class="Other">,</span> <span class="Identifier">dfLocl</span> <span class="Other">=</span> <span class="StringLit">&quot;locl&quot;</span><span class="Other">,</span> <span class="Identifier">dfMark</span> <span class="Other">=</span> <span class="StringLit">&quot;mark&quot;</span><span class="Other">,</span> <span class="Identifier">dfMkmk</span> <span class="Other">=</span> <span class="StringLit">&quot;mkmk&quot;</span><span class="Other">,</span>
+  <span class="Identifier">dfRlig</span> <span class="Other">=</span> <span class="StringLit">&quot;rlig&quot;</span><span class="Other">,</span> <span class="Identifier">dfRclt</span> <span class="Other">=</span> <span class="StringLit">&quot;rclt&quot;</span></pre></dt>
+  <dd>
+    
+    Built-in features in their default shaping order.
+    
+  </dd>
+</div>
+<div id="Feature">
   <dt><pre><a href="#Feature"><span class="Identifier">Feature</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">tag</span><span class="Operator">*</span><span class="Other">:</span> <a href="tag.html#Tag"><span class="Identifier">Tag</span></a>                  <span class="Comment">## Feature tag.</span>
   <span class="Identifier">value</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">uint32</span>             <span class="Comment">## Feature value; 0 disables.</span>
@@ -150,7 +176,19 @@
 <div class="section" id="10">
   <h1><a class="toc-backref" href="#10">Consts</a></h1>
   <dl class="item">
-    <div id="GlobalEnd">
+    <div id="DefaultFeatureTags">
+  <dt><pre><a href="#DefaultFeatureTags"><span class="Identifier">DefaultFeatureTags</span></a> <span class="Other">=</span> <span class="Other">[</span><span class="DecNumber">1633842797'u32</span><span class="Other">,</span> <span class="DecNumber">1651275629'u32</span><span class="Other">,</span> <span class="DecNumber">1667329140'u32</span><span class="Other">,</span>
+                      <span class="DecNumber">1667460464'u32</span><span class="Other">,</span> <span class="DecNumber">1668049255'u32</span><span class="Other">,</span> <span class="DecNumber">1668641395'u32</span><span class="Other">,</span>
+                      <span class="DecNumber">1684632436'u32</span><span class="Other">,</span> <span class="DecNumber">1801810542'u32</span><span class="Other">,</span> <span class="DecNumber">1818847073'u32</span><span class="Other">,</span>
+                      <span class="DecNumber">1819239276'u32</span><span class="Other">,</span> <span class="DecNumber">1835102827'u32</span><span class="Other">,</span> <span class="DecNumber">1835756907'u32</span><span class="Other">,</span>
+                      <span class="DecNumber">1919707495'u32</span><span class="Other">,</span> <span class="DecNumber">1919118452'u32</span><span class="Other">]</span></pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
+<div id="GlobalEnd">
   <dt><pre><a href="#GlobalEnd"><span class="Identifier">GlobalEnd</span></a> <span class="Other">=</span> <span class="DecNumber">4294967295'u32</span></pre></dt>
   <dd>
     
@@ -174,7 +212,7 @@
   <dl class="item">
     <div id="==-procs-all">
   <div id="==,Feature,Feature">
-  <dt><pre><span class="Keyword">proc</span> <a href="#%3D%3D%2CFeature%2CFeature"><span class="Identifier">`==`</span></a><span class="Other">(</span><span class="Identifier">a</span><span class="Other">,</span> <span class="Identifier">b</span><span class="Other">:</span> <a href="#Feature"><span class="Identifier">Feature</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#%3D%3D%2CFeature%2CFeature"><span class="Identifier">`==`</span></a><span class="Other">(</span><span class="Identifier">a</span><span class="Other">,</span> <span class="Identifier">b</span><span class="Other">:</span> <a href="#Feature"><span class="Identifier">Feature</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     True when tag, value, and range all match.
@@ -185,8 +223,8 @@
 </div>
 <div id="globalFeature-procs-all">
   <div id="globalFeature,Tag,uint32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#globalFeature%2CTag%2Cuint32"><span class="Identifier">globalFeature</span></a><span class="Other">(</span><span class="Identifier">t</span><span class="Other">:</span> <a href="tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">;</span> <span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">uint32</span> <span class="Other">=</span> <span class="DecNumber">1</span><span class="Other">)</span><span class="Other">:</span> <a href="#Feature"><span class="Identifier">Feature</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#globalFeature%2CTag%2Cuint32"><span class="Identifier">globalFeature</span></a><span class="Other">(</span><span class="Identifier">t</span><span class="Other">:</span> <a href="tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">;</span> <span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">uint32</span> <span class="Other">=</span> <span class="DecNumber">1</span><span class="Other">)</span><span class="Other">:</span> <a href="#Feature"><span class="Identifier">Feature</span></a> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Builds a feature covering the whole buffer.
@@ -197,7 +235,7 @@
 </div>
 <div id="isGlobal-procs-all">
   <div id="isGlobal,Feature">
-  <dt><pre><span class="Keyword">proc</span> <a href="#isGlobal%2CFeature"><span class="Identifier">isGlobal</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#Feature"><span class="Identifier">Feature</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#isGlobal%2CFeature"><span class="Identifier">isGlobal</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#Feature"><span class="Identifier">Feature</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     True when the feature covers the whole buffer.
@@ -208,7 +246,7 @@
 </div>
 <div id="newFeature-procs-all">
   <div id="newFeature,Tag,uint32,uint32,uint32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#newFeature%2CTag%2Cuint32%2Cuint32%2Cuint32"><span class="Identifier">newFeature</span></a><span class="Other">(</span><span class="Identifier">t</span><span class="Other">:</span> <a href="tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">;</span> <span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">;</span> <span class="Identifier">first</span><span class="Other">,</span> <span class="Identifier">last</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <a href="#Feature"><span class="Identifier">Feature</span></a> {.
+  <dt><pre><span class="Keyword">proc</span> <a href="#newFeature%2CTag%2Cuint32%2Cuint32%2Cuint32"><span class="Identifier">newFeature</span></a><span class="Other">(</span><span class="Identifier">t</span><span class="Other">:</span> <a href="tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">;</span> <span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">;</span> <span class="Identifier">first</span><span class="Other">,</span> <span class="Identifier">last</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <a href="#Feature"><span class="Identifier">Feature</span></a> {.<span class="Identifier">inline</span><span class="Other">,</span>
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -230,6 +268,18 @@
 </div>
 
 </div>
+<div id="withDefaultFeatures-procs-all">
+  <div id="withDefaultFeatures,openArray[Feature]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#withDefaultFeatures%2CopenArray%5BFeature%5D"><span class="Identifier">withDefaultFeatures</span></a><span class="Other">(</span><span class="Identifier">features</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="#Feature"><span class="Identifier">Feature</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#Feature"><span class="Identifier">Feature</span></a><span class="Other">]</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Adds the standard shaping defaults for tags absent from <tt class="docutils literal"><span class="pre"><span class="Identifier">features</span></span></tt>. Explicit settings, including disables, take precedence over defaults.
+    
+  </dd>
+</div>
+
+</div>
 
   </dl>
 </div>
@@ -240,7 +290,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-20 16:50:37 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:15:25 UTC</small>
       </div>
     </div>
   </div>

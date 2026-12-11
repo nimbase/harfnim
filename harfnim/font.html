@@ -73,14 +73,21 @@
   gposDone*: bool            ## True once GPOS parsing was attempted.
   gpos*: Option[GposData]    ## Parsed GPOS table, if present.
   kernDone*: bool            ## True once kern parsing was attempted.
-  kern*: Option[KernData]    ## Parsed kern table, if present.">LayoutTables</a></li>
+  kern*: Option[KernData]    ## Parsed kern table, if present.
+  morxDone*: bool            ## True once morx parsing was attempted.
+  morx*: Option[MorxTable]   ## Parsed morx table, if present.
+  featDone*: bool            ## True once feat parsing was attempted.
+  feat*: Option[seq[FeatEntry]] ## Parsed feat feature entries.">LayoutTables</a></li>
 <li><a class="reference" href="#ShaperFont" title="ShaperFont = ref object
   font*: SfntFont            ## Parsed font.
   unitsPerEm*: uint16        ## Design units per em.
   scale*: Scale              ## Active scale.
   outlineCache*: OutlineCache ## Shared outline cache.
   layout*: LayoutTables      ## Shared layout table cache.
-  varCoords*: seq[float32]   ## Normalized variation coordinates.">ShaperFont</a></li>
+  varCoords*: seq[float32]   ## Normalized variation coordinates.
+  ttTag*: int ## Stable per-shaper identity for interpreter/autohint caches.
+              ## (Raw pointer keys are unsafe: freed shapers' addresses get
+              ## reused, aliasing unrelated fonts in the caches.)">ShaperFont</a></li>
 
     </ul>
   </details>
@@ -89,7 +96,11 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
-      <ul class="simple nested-toc-section">cachedGpos
+      <ul class="simple nested-toc-section">cachedFeat
+  <li><a class="reference" href="#cachedFeat%2CShaperFont" title="cachedFeat(f: ShaperFont): lent Option[seq[FeatEntry]]">cachedFeat(f: ShaperFont): lent Option[seq[FeatEntry]]</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">cachedGpos
   <li><a class="reference" href="#cachedGpos%2CShaperFont" title="cachedGpos(f: ShaperFont): Option[GposData]">cachedGpos(f: ShaperFont): Option[GposData]</a></li>
 
 </ul>
@@ -98,7 +109,11 @@
 
 </ul>
 <ul class="simple nested-toc-section">cachedKern
-  <li><a class="reference" href="#cachedKern%2CShaperFont" title="cachedKern(f: ShaperFont): Option[KernData]">cachedKern(f: ShaperFont): Option[KernData]</a></li>
+  <li><a class="reference" href="#cachedKern%2CShaperFont" title="cachedKern(f: ShaperFont): lent Option[KernData]">cachedKern(f: ShaperFont): lent Option[KernData]</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">cachedMorx
+  <li><a class="reference" href="#cachedMorx%2CShaperFont" title="cachedMorx(f: ShaperFont): lent Option[MorxTable]">cachedMorx(f: ShaperFont): lent Option[MorxTable]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">drawGlyph
@@ -109,6 +124,10 @@
   <li><a class="reference" href="#glyphBoundsComputedCached%2CShaperFont%2CGlyphId" title="glyphBoundsComputedCached(f: ShaperFont; gid: GlyphId): Option[
     tuple[xMin, yMin, xMax, yMax: int32]]">glyphBoundsComputedCached(f: ShaperFont; gid: GlyphId): Option[
     tuple[xMin, yMin, xMax, yMax: int32]]</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">glyphClasses
+  <li><a class="reference" href="#glyphClasses%2CShaperFont" title="glyphClasses(f: ShaperFont): lent Option[ClassDef]">glyphClasses(f: ShaperFont): lent Option[ClassDef]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">glyphExtents
@@ -125,6 +144,10 @@
 </ul>
 <ul class="simple nested-toc-section">hasGlyph
   <li><a class="reference" href="#hasGlyph%2CShaperFont%2Cuint32" title="hasGlyph(f: ShaperFont; cp: uint32): bool">hasGlyph(f: ShaperFont; cp: uint32): bool</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">hMetrics
+  <li><a class="reference" href="#hMetrics%2CShaperFont" title="hMetrics(f: ShaperFont): tuple[ascender, descender, lineGap: int32]">hMetrics(f: ShaperFont): tuple[ascender, descender, lineGap: int32]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">isVaried
@@ -151,6 +174,12 @@
   <li><a class="reference" href="#normalizedCoords%2CShaperFont" title="normalizedCoords(f: ShaperFont): seq[float32]">normalizedCoords(f: ShaperFont): seq[float32]</a></li>
 
 </ul>
+<ul class="simple nested-toc-section">preparedFor
+  <li><a class="reference" href="#preparedFor%2CShaperFont%2CLayoutTags%2CopenArray%5BFeature%5D%2CCompiledLayout" title="preparedFor(font: ShaperFont; tags: LayoutTags; features: openArray[Feature];
+            preferred: CompiledLayout = nil): CompiledLayout">preparedFor(font: ShaperFont; tags: LayoutTags; features: openArray[Feature];
+            preferred: CompiledLayout = nil): CompiledLayout</a></li>
+
+</ul>
 <ul class="simple nested-toc-section">setScale
   <li><a class="reference" href="#setScale%2CShaperFont%2Cint32" title="setScale(f: var ShaperFont; scale: int32)">setScale(f: var ShaperFont; scale: int32)</a></li>
 
@@ -173,6 +202,10 @@
   <li><a class="reference" href="#variationGlyph%2CShaperFont%2Cuint32%2Cuint32" title="variationGlyph(f: ShaperFont; base, selector: uint32): Option[GlyphId]">variationGlyph(f: ShaperFont; base, selector: uint32): Option[GlyphId]</a></li>
 
 </ul>
+<ul class="simple nested-toc-section">vMetrics
+  <li><a class="reference" href="#vMetrics%2CShaperFont" title="vMetrics(f: ShaperFont): tuple[ascender, descender, lineGap: int32]">vMetrics(f: ShaperFont): tuple[ascender, descender, lineGap: int32]</a></li>
+
+</ul>
 
     </ul>
   </details>
@@ -192,7 +225,7 @@
     <div class="section" id="6">
   <h1><a class="toc-backref" href="#6">Imports</a></h1>
   <dl class="item">
-    <a class="reference external" href="buffer.html">buffer</a>, <a class="reference external" href="draw.html">draw</a>, <a class="reference external" href="normalize.html">normalize</a>, <a class="reference external" href="scale.html">scale</a>, <a class="reference external" href="sfnt.html">sfnt</a>, <a class="reference external" href="variations.html">variations</a>, <a class="reference external" href="ot/gpos.html">ot/gpos</a>, <a class="reference external" href="ot/gsub.html">ot/gsub</a>, <a class="reference external" href="ot/kern.html">ot/kern</a>
+    <a class="reference external" href="buildmode.html">buildmode</a>, <a class="reference external" href="aat/morx.html">aat/morx</a>, <a class="reference external" href="buffer.html">buffer</a>, <a class="reference external" href="draw.html">draw</a>, <a class="reference external" href="feature.html">feature</a>, <a class="reference external" href="normalize.html">normalize</a>, <a class="reference external" href="scale.html">scale</a>, <a class="reference external" href="sfnt.html">sfnt</a>, <a class="reference external" href="tag.html">tag</a>, <a class="reference external" href="variations.html">variations</a>, <a class="reference external" href="ot/coverage.html">ot/coverage</a>, <a class="reference external" href="ot/gpos.html">ot/gpos</a>, <a class="reference external" href="ot/gsub.html">ot/gsub</a>, <a class="reference external" href="ot/kern.html">ot/kern</a>, <a class="reference external" href="ot/plan.html">ot/plan</a>
   </dl>
 </div>
 <div class="section" id="7">
@@ -205,7 +238,11 @@
   <span class="Identifier">gposDone</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>            <span class="Comment">## True once GPOS parsing was attempted.</span>
   <span class="Identifier">gpos</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="ot/gpos.html#GposData"><span class="Identifier">GposData</span></a><span class="Other">]</span>    <span class="Comment">## Parsed GPOS table, if present.</span>
   <span class="Identifier">kernDone</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>            <span class="Comment">## True once kern parsing was attempted.</span>
-  <span class="Identifier">kern</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="ot/kern.html#KernData"><span class="Identifier">KernData</span></a><span class="Other">]</span>    <span class="Comment">## Parsed kern table, if present.</span></pre></dt>
+  <span class="Identifier">kern</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="ot/kern.html#KernData"><span class="Identifier">KernData</span></a><span class="Other">]</span>    <span class="Comment">## Parsed kern table, if present.</span>
+  <span class="Identifier">morxDone</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>            <span class="Comment">## True once morx parsing was attempted.</span>
+  <span class="Identifier">morx</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="aat/morx.html#MorxTable"><span class="Identifier">MorxTable</span></a><span class="Other">]</span>   <span class="Comment">## Parsed morx table, if present.</span>
+  <span class="Identifier">featDone</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>            <span class="Comment">## True once feat parsing was attempted.</span>
+  <span class="Identifier">feat</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><span class="Identifier">seq</span><span class="Other">[</span><a href="aat/morx.html#FeatEntry"><span class="Identifier">FeatEntry</span></a><span class="Other">]</span><span class="Other">]</span> <span class="Comment">## Parsed feat feature entries.</span></pre></dt>
   <dd>
     
     Lazily parsed layout tables, shared through ShaperFont copies (same pattern as the outline cache). Table bytes are immutable per parsed font and parsing ignores the variation location (applied later from <tt class="docutils literal"><span class="pre"><span class="Identifier">varCoords</span></span></tt>), so no invalidation is needed.
@@ -219,7 +256,10 @@
   <span class="Identifier">scale</span><span class="Operator">*</span><span class="Other">:</span> <a href="scale.html#Scale"><span class="Identifier">Scale</span></a>              <span class="Comment">## Active scale.</span>
   <span class="Identifier">outlineCache</span><span class="Operator">*</span><span class="Other">:</span> <a href="draw.html#OutlineCache"><span class="Identifier">OutlineCache</span></a> <span class="Comment">## Shared outline cache.</span>
   <span class="Identifier">layout</span><span class="Operator">*</span><span class="Other">:</span> <a href="#LayoutTables"><span class="Identifier">LayoutTables</span></a>      <span class="Comment">## Shared layout table cache.</span>
-  <span class="Identifier">varCoords</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">float32</span><span class="Other">]</span>   <span class="Comment">## Normalized variation coordinates.</span></pre></dt>
+  <span class="Identifier">varCoords</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">float32</span><span class="Other">]</span>   <span class="Comment">## Normalized variation coordinates.</span>
+  <span class="Identifier">ttTag</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span> <span class="Comment">## Stable per-shaper identity for interpreter/autohint caches.</span>
+              <span class="Comment">## (Raw pointer keys are unsafe: freed shapers' addresses get</span>
+              <span class="Comment">## reused, aliasing unrelated fonts in the caches.)</span></pre></dt>
   <dd>
     
     Shaper handle over a parsed font (HarfBuzz <tt class="docutils literal"><span class="pre"><span class="Identifier">hb_font_t</span></span></tt> equivalent). A ref so copies share state instead of deep-copying megabytes of font bytes per call. Sharing is observable: <tt class="docutils literal"><span class="pre"><span class="Identifier">setScale</span></span></tt> and <tt class="docutils literal"><span class="pre"><span class="Identifier">setVariations</span></span></tt> mutate the shared object, so callers needing isolation must create separate shapers via <tt class="docutils literal"><span class="pre"><span class="Identifier">newShaperFont</span></span></tt>.
@@ -232,7 +272,19 @@
 <div class="section" id="12">
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
-    <div id="cachedGpos-procs-all">
+    <div id="cachedFeat-procs-all">
+  <div id="cachedFeat,ShaperFont">
+  <dt><pre><span class="Keyword">proc</span> <a href="#cachedFeat%2CShaperFont"><span class="Identifier">cachedFeat</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">lent</span> <span class="Identifier">Option</span><span class="Other">[</span><span class="Identifier">seq</span><span class="Other">[</span><a href="aat/morx.html#FeatEntry"><span class="Identifier">FeatEntry</span></a><span class="Other">]</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
+
+</div>
+<div id="cachedGpos-procs-all">
   <div id="cachedGpos,ShaperFont">
   <dt><pre><span class="Keyword">proc</span> <a href="#cachedGpos%2CShaperFont"><span class="Identifier">cachedGpos</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="ot/gpos.html#GposData"><span class="Identifier">GposData</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
@@ -258,11 +310,23 @@
 </div>
 <div id="cachedKern-procs-all">
   <div id="cachedKern,ShaperFont">
-  <dt><pre><span class="Keyword">proc</span> <a href="#cachedKern%2CShaperFont"><span class="Identifier">cachedKern</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="ot/kern.html#KernData"><span class="Identifier">KernData</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#cachedKern%2CShaperFont"><span class="Identifier">cachedKern</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">lent</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="ot/kern.html#KernData"><span class="Identifier">KernData</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
-    Like <tt class="docutils literal"><span class="pre"><span class="Identifier">cachedGsub</span></span></tt> for the legacy <tt class="docutils literal"><span class="pre"><span class="Identifier">kern</span></span></tt> table (parsed only when a kern feature is requested and GPOS supplied no kern for the script).
+    
+    
+  </dd>
+</div>
+
+</div>
+<div id="cachedMorx-procs-all">
+  <div id="cachedMorx,ShaperFont">
+  <dt><pre><span class="Keyword">proc</span> <a href="#cachedMorx%2CShaperFont"><span class="Identifier">cachedMorx</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">lent</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="aat/morx.html#MorxTable"><span class="Identifier">MorxTable</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
     
   </dd>
 </div>
@@ -288,6 +352,18 @@
   <dd>
     
     Outline bounds from the cache, decoding on miss.
+    
+  </dd>
+</div>
+
+</div>
+<div id="glyphClasses-procs-all">
+  <div id="glyphClasses,ShaperFont">
+  <dt><pre><span class="Keyword">proc</span> <a href="#glyphClasses%2CShaperFont"><span class="Identifier">glyphClasses</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">lent</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="ot/coverage.html#ClassDef"><span class="Identifier">ClassDef</span></a><span class="Other">]</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
     
   </dd>
 </div>
@@ -319,7 +395,7 @@
 </div>
 <div id="hAdvance-procs-all">
   <div id="hAdvance,ShaperFont,GlyphId">
-  <dt><pre><span class="Keyword">proc</span> <a href="#hAdvance%2CShaperFont%2CGlyphId"><span class="Identifier">hAdvance</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">gid</span><span class="Other">:</span> <a href="buffer.html#GlyphId"><span class="Identifier">GlyphId</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#hAdvance%2CShaperFont%2CGlyphId"><span class="Identifier">hAdvance</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">gid</span><span class="Other">:</span> <a href="buffer.html#GlyphId"><span class="Identifier">GlyphId</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int32</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -331,11 +407,23 @@
 </div>
 <div id="hasGlyph-procs-all">
   <div id="hasGlyph,ShaperFont,uint32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#hasGlyph%2CShaperFont%2Cuint32"><span class="Identifier">hasGlyph</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">cp</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#hasGlyph%2CShaperFont%2Cuint32"><span class="Identifier">hasGlyph</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">cp</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     True when the font maps the codepoint.
+    
+  </dd>
+</div>
+
+</div>
+<div id="hMetrics-procs-all">
+  <div id="hMetrics,ShaperFont">
+  <dt><pre><span class="Keyword">proc</span> <a href="#hMetrics%2CShaperFont"><span class="Identifier">hMetrics</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">ascender</span><span class="Other">,</span> <span class="Identifier">descender</span><span class="Other">,</span> <span class="Identifier">lineGap</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">]</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Scaled horizontal metrics with MVAR deltas at the variation location.
     
   </dd>
 </div>
@@ -354,7 +442,7 @@
 </div>
 <div id="newShaperFont-procs-all">
   <div id="newShaperFont,SfntFont">
-  <dt><pre><span class="Keyword">proc</span> <a href="#newShaperFont%2CSfntFont"><span class="Identifier">newShaperFont</span></a><span class="Other">(</span><span class="Identifier">font</span><span class="Other">:</span> <a href="sfnt.html#SfntFont"><span class="Identifier">SfntFont</span></a><span class="Other">)</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#newShaperFont%2CSfntFont"><span class="Identifier">newShaperFont</span></a><span class="Other">(</span><span class="Identifier">font</span><span class="Other">:</span> <a href="sfnt.html#SfntFont"><span class="Identifier">SfntFont</span></a><span class="Other">)</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -366,8 +454,8 @@
 </div>
 <div id="nominalGlyph-procs-all">
   <div id="nominalGlyph,ShaperFont,uint32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#nominalGlyph%2CShaperFont%2Cuint32"><span class="Identifier">nominalGlyph</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">cp</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="buffer.html#GlyphId"><span class="Identifier">GlyphId</span></a><span class="Other">]</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#nominalGlyph%2CShaperFont%2Cuint32"><span class="Identifier">nominalGlyph</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">cp</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="buffer.html#GlyphId"><span class="Identifier">GlyphId</span></a><span class="Other">]</span> {.<span class="Identifier">inline</span><span class="Other">,</span>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Maps a codepoint to its nominal glyph.
@@ -379,7 +467,7 @@
 <div id="nominalGlyphs-procs-all">
   <div id="nominalGlyphs,ShaperFont,seq[GlyphInfo],int,int">
   <dt><pre><span class="Keyword">proc</span> <a href="#nominalGlyphs%2CShaperFont%2Cseq%5BGlyphInfo%5D%2Cint%2Cint"><span class="Identifier">nominalGlyphs</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">infos</span><span class="Other">:</span> <span class="Keyword">var</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">first</span><span class="Other">,</span> <span class="Identifier">last</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Maps a range of codepoints, returning the mapped count.
@@ -402,8 +490,8 @@
 </div>
 <div id="normalizedCoords-procs-all">
   <div id="normalizedCoords,ShaperFont">
-  <dt><pre><span class="Keyword">proc</span> <a href="#normalizedCoords%2CShaperFont"><span class="Identifier">normalizedCoords</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">float32</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#normalizedCoords%2CShaperFont"><span class="Identifier">normalizedCoords</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">float32</span><span class="Other">]</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Returns the normalized variation coordinates.
@@ -412,9 +500,22 @@
 </div>
 
 </div>
+<div id="preparedFor-procs-all">
+  <div id="preparedFor,ShaperFont,LayoutTags,openArray[Feature],CompiledLayout">
+  <dt><pre><span class="Keyword">proc</span> <a href="#preparedFor%2CShaperFont%2CLayoutTags%2CopenArray%5BFeature%5D%2CCompiledLayout"><span class="Identifier">preparedFor</span></a><span class="Other">(</span><span class="Identifier">font</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">tags</span><span class="Other">:</span> <a href="ot/plan.html#LayoutTags"><span class="Identifier">LayoutTags</span></a><span class="Other">;</span>
+                 <span class="Identifier">features</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="feature.html#Feature"><span class="Identifier">Feature</span></a><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">preferred</span><span class="Other">:</span> <a href="ot/plan.html#CompiledLayout"><span class="Identifier">CompiledLayout</span></a> <span class="Other">=</span> <span class="Keyword">nil</span><span class="Other">)</span><span class="Other">:</span> <a href="ot/plan.html#CompiledLayout"><span class="Identifier">CompiledLayout</span></a> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
+
+</div>
 <div id="setScale-procs-all">
   <div id="setScale,ShaperFont,int32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#setScale%2CShaperFont%2Cint32"><span class="Identifier">setScale</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">scale</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#setScale%2CShaperFont%2Cint32"><span class="Identifier">setScale</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">scale</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">)</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -426,8 +527,8 @@
 </div>
 <div id="setScaleSeparate-procs-all">
   <div id="setScaleSeparate,ShaperFont,int32,int32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#setScaleSeparate%2CShaperFont%2Cint32%2Cint32"><span class="Identifier">setScaleSeparate</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">xScale</span><span class="Other">,</span> <span class="Identifier">yScale</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#setScaleSeparate%2CShaperFont%2Cint32%2Cint32"><span class="Identifier">setScaleSeparate</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">xScale</span><span class="Other">,</span> <span class="Identifier">yScale</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">)</span> {.<span class="Identifier">inline</span><span class="Other">,</span>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Sets separate horizontal and vertical scales.
@@ -464,10 +565,22 @@
 <div id="variationGlyph-procs-all">
   <div id="variationGlyph,ShaperFont,uint32,uint32">
   <dt><pre><span class="Keyword">proc</span> <a href="#variationGlyph%2CShaperFont%2Cuint32%2Cuint32"><span class="Identifier">variationGlyph</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">base</span><span class="Other">,</span> <span class="Identifier">selector</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="buffer.html#GlyphId"><span class="Identifier">GlyphId</span></a><span class="Other">]</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Maps a base plus variation selector pair.
+    
+  </dd>
+</div>
+
+</div>
+<div id="vMetrics-procs-all">
+  <div id="vMetrics,ShaperFont">
+  <dt><pre><span class="Keyword">proc</span> <a href="#vMetrics%2CShaperFont"><span class="Identifier">vMetrics</span></a><span class="Other">(</span><span class="Identifier">f</span><span class="Other">:</span> <a href="#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">ascender</span><span class="Other">,</span> <span class="Identifier">descender</span><span class="Other">,</span> <span class="Identifier">lineGap</span><span class="Other">:</span> <span class="Identifier">int32</span><span class="Other">]</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Scaled vertical metrics with MVAR deltas; zeros without vhea.
     
   </dd>
 </div>
@@ -479,7 +592,7 @@
 <div class="section" id="19">
   <h1><a class="toc-backref" href="#19">Exports</a></h1>
   <dl class="item">
-    <a href="scale.html#GlyphExtents"><span class="Identifier">GlyphExtents</span></a>, <a href="scale.html#Scale"><span class="Identifier">Scale</span></a>, <a href="scale.html#clampXAdvance,Scale,int32"><span class="Identifier">clampXAdvance</span></a>, <a href="scale.html#clampYAdvance,Scale,int32"><span class="Identifier">clampYAdvance</span></a>, <a href="scale.html#defaultScale"><span class="Identifier">defaultScale</span></a>, <a href="scale.html#identityScale,int32"><span class="Identifier">identityScale</span></a>, <a href="scale.html#newScale,int32,int32,int32"><span class="Identifier">newScale</span></a>, <a href="scale.html#scaleExtents,Scale,GlyphExtents"><span class="Identifier">scaleExtents</span></a>, <a href="scale.html#scaleX,Scale,int32"><span class="Identifier">scaleX</span></a>, <a href="scale.html#scaleXF,Scale,float32"><span class="Identifier">scaleXF</span></a>, <a href="scale.html#scaleY,Scale,int32"><span class="Identifier">scaleY</span></a>, <a href="scale.html#scaleYF,Scale,float32"><span class="Identifier">scaleYF</span></a>, <a href="sfnt.html#AvarSegment"><span class="Identifier">AvarSegment</span></a>, <a href="sfnt.html#FontError"><span class="Identifier">FontError</span></a>, <a href="sfnt.html#FvarAxis"><span class="Identifier">FvarAxis</span></a>, <a href="sfnt.html#LocaCache"><span class="Identifier">LocaCache</span></a>, <a href="sfnt.html#NameEntry"><span class="Identifier">NameEntry</span></a>, <a href="sfnt.html#SfntFont"><span class="Identifier">SfntFont</span></a>, <a href="sfnt.html#TableEntry"><span class="Identifier">TableEntry</span></a>, <a href="sfnt.html#applyAvarMap,seq[AvarSegment],float32"><span class="Identifier">applyAvarMap</span></a>, <a href="sfnt.html#cachedGlyphOffsets,SfntFont"><span class="Identifier">cachedGlyphOffsets</span></a>, <a href="sfnt.html#decodeNameBytes,NameEntry"><span class="Identifier">decodeNameBytes</span></a>, <a href="sfnt.html#drawGlyph,SfntFont,uint32,proc(DrawOp),seq[float32]"><span class="Identifier">drawGlyph</span></a>, <a href="sfnt.html#f2dot14ToFloat,int16"><span class="Identifier">f2dot14ToFloat</span></a>, <a href="sfnt.html#fixedToFloat,int32"><span class="Identifier">fixedToFloat</span></a>, <a href="sfnt.html#fontName,SfntFont,uint16,uint16,uint16,uint16"><span class="Identifier">fontName</span></a>, <a href="sfnt.html#glyphBoundsComputed,SfntFont,uint32"><span class="Identifier">glyphBoundsComputed</span></a>, <a href="sfnt.html#glyphBoundsUnscaled,SfntFont,uint32"><span class="Identifier">glyphBoundsUnscaled</span></a>, <a href="sfnt.html#glyphDataRange,SfntFont,uint32"><span class="Identifier">glyphDataRange</span></a>, <a href="sfnt.html#glyphOutline,SfntFont,uint32,seq[float32]"><span class="Identifier">glyphOutline</span></a>, <a href="sfnt.html#hAdvance,SfntFont,uint32"><span class="Identifier">hAdvance</span></a>, <a href="sfnt.html#hAdvanceDelta,SfntFont,uint32,seq[float32]"><span class="Identifier">hAdvanceDelta</span></a>, <a href="sfnt.html#hasGvar,SfntFont"><span class="Identifier">hasGvar</span></a>, <a href="sfnt.html#hasTable,SfntFont,uint32"><span class="Identifier">hasTable</span></a>, <a href="sfnt.html#hSideBearing,SfntFont,uint32"><span class="Identifier">hSideBearing</span></a>, <a href="sfnt.html#mapUnicode,SfntFont,uint32"><span class="Identifier">mapUnicode</span></a>, <a href="sfnt.html#mapUnicodeVariant,SfntFont,uint32,uint32"><span class="Identifier">mapUnicodeVariant</span></a>, <a href="sfnt.html#normalizeAxisValue,FvarAxis,float32"><span class="Identifier">normalizeAxisValue</span></a>, <a href="sfnt.html#numFaces,openArray[uint8]"><span class="Identifier">numFaces</span></a>, <a href="sfnt.html#parseAvarMaps,seq[uint8],int,int,int"><span class="Identifier">parseAvarMaps</span></a>, <a href="sfnt.html#parseFont,openArray[uint8],int"><span class="Identifier">parseFont</span></a>, <a href="sfnt.html#parseFontString,string,int"><span class="Identifier">parseFontString</span></a>, <a href="sfnt.html#parseFvarAxes,seq[uint8],int,int"><span class="Identifier">parseFvarAxes</span></a>, <a href="sfnt.html#readI16,openArray[uint8],int"><span class="Identifier">readI16</span></a>, <a href="sfnt.html#readI24,openArray[uint8],int"><span class="Identifier">readI24</span></a>, <a href="sfnt.html#readOffset24,openArray[uint8],int"><span class="Identifier">readOffset24</span></a>, <a href="sfnt.html#readOffset32,openArray[uint8],int"><span class="Identifier">readOffset32</span></a>, <a href="sfnt.html#readU16,openArray[uint8],int"><span class="Identifier">readU16</span></a>, <a href="sfnt.html#readU24,openArray[uint8],int"><span class="Identifier">readU24</span></a>, <a href="sfnt.html#readU32,openArray[uint8],int"><span class="Identifier">readU32</span></a>, <a href="sfnt.html#tableData,SfntFont,uint32"><span class="Identifier">tableData</span></a>, <a href="sfnt.html#vAdvance,SfntFont,uint32"><span class="Identifier">vAdvance</span></a>, <a href="sfnt.html#vAdvanceDelta,SfntFont,uint32,seq[float32]"><span class="Identifier">vAdvanceDelta</span></a>, <a href="draw.html#==,DrawOp,DrawOp"><span class="Identifier">==</span></a>, <a href="draw.html#DrawOp"><span class="Identifier">DrawOp</span></a>, <a href="draw.html#DrawOpKind"><span class="Identifier">DrawOpKind</span></a>, <a href="draw.html#DrawPoint"><span class="Identifier">DrawPoint</span></a>, <a href="draw.html#GlyphOutline"><span class="Identifier">GlyphOutline</span></a>, <a href="draw.html#OutlineBuilder"><span class="Identifier">OutlineBuilder</span></a>, <a href="draw.html#OutlineCache"><span class="Identifier">OutlineCache</span></a>, <a href="draw.html#OutlineContour"><span class="Identifier">OutlineContour</span></a>, <a href="draw.html#OutlinePoint"><span class="Identifier">OutlinePoint</span></a>, <a href="draw.html#cacheLookup,OutlineCache,uint32"><span class="Identifier">cacheLookup</span></a>, <a href="draw.html#cacheStore,OutlineCache,uint32,Option[GlyphOutline]"><span class="Identifier">cacheStore</span></a>, <a href="draw.html#collectInto,OutlineBuilder,proc(proc(DrawOp))"><span class="Identifier">collectInto</span></a>, <a href="draw.html#feed,OutlineBuilder,DrawOp"><span class="Identifier">feed</span></a>, <a href="draw.html#finish,OutlineBuilder"><span class="Identifier">finish</span></a>, <a href="draw.html#newOutlineCache,int"><span class="Identifier">newOutlineCache</span></a>, <a href="draw.html#outlineBounds,GlyphOutline"><span class="Identifier">outlineBounds</span></a>, <a href="draw.html#replayOutline,GlyphOutline,proc(DrawOp)"><span class="Identifier">replayOutline</span></a>, <a href="draw.html#roundHalfAway,float64"><span class="Identifier">roundHalfAway</span></a>, <a href="variations.html#normalizeCoords,seq[FvarAxis],seq[seq[AvarSegment]],openArray[tuple[uint32,float32]]"><span class="Identifier">normalizeCoords</span></a>
+    <a href="scale.html#GlyphExtents"><span class="Identifier">GlyphExtents</span></a>, <a href="scale.html#Scale"><span class="Identifier">Scale</span></a>, <a href="scale.html#clampXAdvance,Scale,int32"><span class="Identifier">clampXAdvance</span></a>, <a href="scale.html#clampYAdvance,Scale,int32"><span class="Identifier">clampYAdvance</span></a>, <a href="scale.html#defaultScale"><span class="Identifier">defaultScale</span></a>, <a href="scale.html#identityScale,int32"><span class="Identifier">identityScale</span></a>, <a href="scale.html#newScale,int32,int32,int32"><span class="Identifier">newScale</span></a>, <a href="scale.html#scaleExtents,Scale,GlyphExtents"><span class="Identifier">scaleExtents</span></a>, <a href="scale.html#scaleX,Scale,int32"><span class="Identifier">scaleX</span></a>, <a href="scale.html#scaleXF,Scale,float32"><span class="Identifier">scaleXF</span></a>, <a href="scale.html#scaleY,Scale,int32"><span class="Identifier">scaleY</span></a>, <a href="scale.html#scaleYF,Scale,float32"><span class="Identifier">scaleYF</span></a>, <a href="sfnt.html#AvarSegment"><span class="Identifier">AvarSegment</span></a>, <a href="sfnt.html#FontError"><span class="Identifier">FontError</span></a>, <a href="sfnt.html#FvarAxis"><span class="Identifier">FvarAxis</span></a>, <a href="sfnt.html#LocaCache"><span class="Identifier">LocaCache</span></a>, <a href="sfnt.html#NameEntry"><span class="Identifier">NameEntry</span></a>, <a href="sfnt.html#SfntFont"><span class="Identifier">SfntFont</span></a>, <a href="sfnt.html#TableEntry"><span class="Identifier">TableEntry</span></a>, <a href="sfnt.html#applyAvarMap,seq[AvarSegment],float32"><span class="Identifier">applyAvarMap</span></a>, <a href="sfnt.html#cachedGlyphOffsets,SfntFont"><span class="Identifier">cachedGlyphOffsets</span></a>, <a href="sfnt.html#decodeNameBytes,NameEntry"><span class="Identifier">decodeNameBytes</span></a>, <a href="sfnt.html#drawGlyph,SfntFont,uint32,proc(DrawOp),seq[float32]"><span class="Identifier">drawGlyph</span></a>, <a href="sfnt.html#f2dot14ToFloat,int16"><span class="Identifier">f2dot14ToFloat</span></a>, <a href="sfnt.html#fixedToFloat,int32"><span class="Identifier">fixedToFloat</span></a>, <a href="sfnt.html#fontName,SfntFont,uint16,uint16,uint16,uint16"><span class="Identifier">fontName</span></a>, <a href="sfnt.html#glyphBoundsComputed,SfntFont,uint32"><span class="Identifier">glyphBoundsComputed</span></a>, <a href="sfnt.html#glyphBoundsUnscaled,SfntFont,uint32"><span class="Identifier">glyphBoundsUnscaled</span></a>, <a href="sfnt.html#glyphDataRange,SfntFont,uint32"><span class="Identifier">glyphDataRange</span></a>, <a href="sfnt.html#glyphOutline,SfntFont,uint32,seq[float32]"><span class="Identifier">glyphOutline</span></a>, <a href="sfnt.html#hAdvance,SfntFont,uint32"><span class="Identifier">hAdvance</span></a>, <a href="sfnt.html#hAdvanceDelta,SfntFont,uint32,seq[float32]"><span class="Identifier">hAdvanceDelta</span></a>, <a href="sfnt.html#hasGvar,SfntFont"><span class="Identifier">hasGvar</span></a>, <a href="sfnt.html#hasTable,SfntFont,uint32"><span class="Identifier">hasTable</span></a>, <a href="sfnt.html#hheaAscender,SfntFont"><span class="Identifier">hheaAscender</span></a>, <a href="sfnt.html#hheaDescender,SfntFont"><span class="Identifier">hheaDescender</span></a>, <a href="sfnt.html#hheaLineGap,SfntFont"><span class="Identifier">hheaLineGap</span></a>, <a href="sfnt.html#hSideBearing,SfntFont,uint32"><span class="Identifier">hSideBearing</span></a>, <a href="sfnt.html#mapUnicode,SfntFont,uint32"><span class="Identifier">mapUnicode</span></a>, <a href="sfnt.html#mapUnicodeVariant,SfntFont,uint32,uint32"><span class="Identifier">mapUnicodeVariant</span></a>, <a href="sfnt.html#mvarDelta,SfntFont,uint32,seq[float32]"><span class="Identifier">mvarDelta</span></a>, <a href="sfnt.html#normalizeAxisValue,FvarAxis,float32"><span class="Identifier">normalizeAxisValue</span></a>, <a href="sfnt.html#numFaces,openArray[uint8]"><span class="Identifier">numFaces</span></a>, <a href="sfnt.html#os2TypoMetrics,SfntFont"><span class="Identifier">os2TypoMetrics</span></a>, <a href="sfnt.html#parseAvarMaps,seq[uint8],int,int,int"><span class="Identifier">parseAvarMaps</span></a>, <a href="sfnt.html#parseFont,openArray[uint8],int"><span class="Identifier">parseFont</span></a>, <a href="sfnt.html#parseFontString,string,int"><span class="Identifier">parseFontString</span></a>, <a href="sfnt.html#parseFvarAxes,seq[uint8],int,int"><span class="Identifier">parseFvarAxes</span></a>, <a href="sfnt.html#rawGlyphContours,SfntFont,uint32,seq[float32]"><span class="Identifier">rawGlyphContours</span></a>, <a href="sfnt.html#readI16,openArray[uint8],int"><span class="Identifier">readI16</span></a>, <a href="sfnt.html#readI24,openArray[uint8],int"><span class="Identifier">readI24</span></a>, <a href="sfnt.html#readOffset24,openArray[uint8],int"><span class="Identifier">readOffset24</span></a>, <a href="sfnt.html#readOffset32,openArray[uint8],int"><span class="Identifier">readOffset32</span></a>, <a href="sfnt.html#readU16,openArray[uint8],int"><span class="Identifier">readU16</span></a>, <a href="sfnt.html#readU24,openArray[uint8],int"><span class="Identifier">readU24</span></a>, <a href="sfnt.html#readU32,openArray[uint8],int"><span class="Identifier">readU32</span></a>, <a href="sfnt.html#tableData,SfntFont,uint32"><span class="Identifier">tableData</span></a>, <a href="sfnt.html#vAdvance,SfntFont,uint32"><span class="Identifier">vAdvance</span></a>, <a href="sfnt.html#vAdvanceDelta,SfntFont,uint32,seq[float32]"><span class="Identifier">vAdvanceDelta</span></a>, <a href="sfnt.html#vheaAscender,SfntFont"><span class="Identifier">vheaAscender</span></a>, <a href="sfnt.html#vheaDescender,SfntFont"><span class="Identifier">vheaDescender</span></a>, <a href="sfnt.html#vheaLineGap,SfntFont"><span class="Identifier">vheaLineGap</span></a>, <a href="draw.html#==,DrawOp,DrawOp"><span class="Identifier">==</span></a>, <a href="draw.html#DrawOp"><span class="Identifier">DrawOp</span></a>, <a href="draw.html#DrawOpKind"><span class="Identifier">DrawOpKind</span></a>, <a href="draw.html#DrawPoint"><span class="Identifier">DrawPoint</span></a>, <a href="draw.html#GlyphOutline"><span class="Identifier">GlyphOutline</span></a>, <a href="draw.html#OutlineBuilder"><span class="Identifier">OutlineBuilder</span></a>, <a href="draw.html#OutlineCache"><span class="Identifier">OutlineCache</span></a>, <a href="draw.html#OutlineContour"><span class="Identifier">OutlineContour</span></a>, <a href="draw.html#OutlinePoint"><span class="Identifier">OutlinePoint</span></a>, <a href="draw.html#cacheLookup,OutlineCache,uint32"><span class="Identifier">cacheLookup</span></a>, <a href="draw.html#cacheStore,OutlineCache,uint32,Option[GlyphOutline]"><span class="Identifier">cacheStore</span></a>, <a href="draw.html#collectInto,OutlineBuilder,proc(proc(DrawOp))"><span class="Identifier">collectInto</span></a>, <a href="draw.html#feed,OutlineBuilder,DrawOp"><span class="Identifier">feed</span></a>, <a href="draw.html#finish,OutlineBuilder"><span class="Identifier">finish</span></a>, <a href="draw.html#newOutlineCache,int"><span class="Identifier">newOutlineCache</span></a>, <a href="draw.html#outlineBounds,GlyphOutline"><span class="Identifier">outlineBounds</span></a>, <a href="draw.html#replayOutline,GlyphOutline,proc(DrawOp)"><span class="Identifier">replayOutline</span></a>, <a href="draw.html#roundHalfAway,float64"><span class="Identifier">roundHalfAway</span></a>, <a href="variations.html#normalizeCoords,seq[FvarAxis],seq[seq[AvarSegment]],openArray[tuple[uint32,float32]]"><span class="Identifier">normalizeCoords</span></a>
   </dl>
 </div>
 
@@ -489,7 +602,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-20 16:50:38 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:15:26 UTC</small>
       </div>
     </div>
   </div>

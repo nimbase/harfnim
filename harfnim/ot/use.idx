@@ -12,4 +12,6 @@ nim	preprocessUse	harfnim/ot/use.html#preprocessUse,Buffer	proc preprocessUse(bu
 nim	setupSyllablesUse	harfnim/ot/use.html#setupSyllablesUse,Buffer,UseShapePlan	proc setupSyllablesUse(buf: var Buffer; plan: UseShapePlan)		183
 nim	reorderSyllableUse	harfnim/ot/use.html#reorderSyllableUse,Buffer,int,int	proc reorderSyllableUse(buf: var Buffer; start, stop: int): bool		248
 nim	reorderUse	harfnim/ot/use.html#reorderUse,Buffer,ShaperFont	proc reorderUse(buf: var Buffer; sf: ShaperFont): bool		290
-nim	applyUseGsub	harfnim/ot/use.html#applyUseGsub,Buffer,ShaperFont,GsubData,Tag,Tag,openArray[Feature],UseShapePlan	proc applyUseGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;\n             scriptTag, langTag: Tag; userFeatures: openArray[Feature];\n             plan: var UseShapePlan)		327
+nim	applyUseGsub	harfnim/ot/use.html#applyUseGsub,Buffer,ShaperFont,GsubData,LayoutFeatures,openArray[Feature],UseShapePlan	proc applyUseGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;\n             resolved: LayoutFeatures; userFeatures: openArray[Feature];\n             plan: var UseShapePlan)		326
+nim	applyUseGsub	harfnim/ot/use.html#applyUseGsub,Buffer,ShaperFont,GsubData,Tag,Tag,openArray[Feature],UseShapePlan	proc applyUseGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;\n             scriptTag, langTag: Tag; userFeatures: openArray[Feature];\n             plan: var UseShapePlan)		388
+nimgrp	applyusegsub	harfnim/ot/use.html#applyUseGsub-procs-all	proc		326

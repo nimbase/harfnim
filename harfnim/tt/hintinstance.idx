@@ -1,0 +1,3 @@
+nimTitle	hintinstance	harfnim/tt/hintinstance.html	module harfnim/tt/hintinstance		0
+nim	TtInstance	harfnim/tt/hintinstance.html#TtInstance	object TtInstance		24
+nim	setupInstance	harfnim/tt/hintinstance.html#setupInstance,BytecodeTables,int32,int32,Target	proc setupInstance(t: BytecodeTables; xScale, ppem: int32; target: Target): TtInstance		35

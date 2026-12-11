@@ -17,4 +17,6 @@ nim	HangulMasks	harfnim/ot/hangul.html#HangulMasks	object HangulMasks		105
 nim	prepareHangulMasks	harfnim/ot/hangul.html#prepareHangulMasks,Buffer	proc prepareHangulMasks(buf: var Buffer): HangulMasks		118
 nim	setupMasksHangul	harfnim/ot/hangul.html#setupMasksHangul,Buffer,HangulMasks	proc setupMasksHangul(buf: var Buffer; hm: HangulMasks)		131
 nim	preprocessHangul	harfnim/ot/hangul.html#preprocessHangul,Buffer,ShaperFont	proc preprocessHangul(buf: var Buffer; sf: ShaperFont)		144
-nim	applyHangulGsub	harfnim/ot/hangul.html#applyHangulGsub,Buffer,GsubData,Tag,Tag,openArray[Feature],HangulMasks	proc applyHangulGsub(buf: var Buffer; gsub: GsubData; scriptTag, langTag: Tag;\n                userFeatures: openArray[Feature]; hm: HangulMasks)		320
+nim	applyHangulGsub	harfnim/ot/hangul.html#applyHangulGsub,Buffer,GsubData,LayoutFeatures,openArray[Feature],HangulMasks	proc applyHangulGsub(buf: var Buffer; gsub: GsubData; resolved: LayoutFeatures;\n                userFeatures: openArray[Feature]; hm: HangulMasks)		320
+nim	applyHangulGsub	harfnim/ot/hangul.html#applyHangulGsub,Buffer,GsubData,Tag,Tag,openArray[Feature],HangulMasks	proc applyHangulGsub(buf: var Buffer; gsub: GsubData; scriptTag, langTag: Tag;\n                userFeatures: openArray[Feature]; hm: HangulMasks)		357
+nimgrp	applyhangulgsub	harfnim/ot/hangul.html#applyHangulGsub-procs-all	proc		320

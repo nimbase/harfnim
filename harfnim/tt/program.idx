@@ -1,0 +1,16 @@
+nimTitle	program	harfnim/tt/program.html	module harfnim/tt/program		0
+nim	tpFont	harfnim/tt/program.html#tpFont	TtProgram.tpFont		13
+nim	tpControl	harfnim/tt/program.html#tpControl	TtProgram.tpControl		13
+nim	tpGlyph	harfnim/tt/program.html#tpGlyph	TtProgram.tpGlyph		13
+nim	TtProgram	harfnim/tt/program.html#TtProgram	enum TtProgram		13
+nim	TtCursor	harfnim/tt/program.html#TtCursor	object TtCursor		18
+nim	TtProgramState	harfnim/tt/program.html#TtProgramState	object TtProgramState		22
+nim	pc	harfnim/tt/program.html#pc,TtProgramState	proc pc(s: TtProgramState): int		29
+nim	resetProgram	harfnim/tt/program.html#resetProgram,TtProgramState,TtProgram	proc resetProgram(s: var TtProgramState; p: TtProgram)		31
+nim	newProgramState	harfnim/tt/program.html#newProgramState,seq[uint8],seq[uint8],seq[uint8],TtProgram	proc newProgramState(fontCode, cvCode, glyphCode: seq[uint8]; initial: TtProgram): TtProgramState		37
+nim	readByte	harfnim/tt/program.html#readByte,TtCursor	proc readByte(c: var TtCursor): uint8		44
+nim	readI8	harfnim/tt/program.html#readI8,TtCursor	proc readI8(c: var TtCursor): int32		50
+nim	readU16	harfnim/tt/program.html#readU16,TtCursor	proc readU16(c: var TtCursor): int		53
+nim	readI16	harfnim/tt/program.html#readI16,TtCursor	proc readI16(c: var TtCursor): int32		58
+nim	enterDef	harfnim/tt/program.html#enterDef,TtProgramState,TtDef,int	proc enterDef(s: var TtProgramState; def: TtDef; count: int)		62
+nim	leaveDef	harfnim/tt/program.html#leaveDef,TtProgramState	proc leaveDef(s: var TtProgramState)		72

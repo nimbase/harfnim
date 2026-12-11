@@ -91,11 +91,14 @@
 <li><a class="reference" href="#ArabicFin2" title="ArabicFin2 = 2'u8">ArabicFin2</a></li>
 <li><a class="reference" href="#ArabicFin3" title="ArabicFin3 = 3'u8">ArabicFin3</a></li>
 <li><a class="reference" href="#ArabicFina" title="ArabicFina = 1'u8">ArabicFina</a></li>
+<li><a class="reference" href="#ArabicHasStchFlag" title="ArabicHasStchFlag = 0x01000000'u32">ArabicHasStchFlag</a></li>
 <li><a class="reference" href="#ArabicInit" title="ArabicInit = 6'u8">ArabicInit</a></li>
 <li><a class="reference" href="#ArabicIsol" title="ArabicIsol = 0'u8">ArabicIsol</a></li>
 <li><a class="reference" href="#ArabicMed2" title="ArabicMed2 = 5'u8">ArabicMed2</a></li>
 <li><a class="reference" href="#ArabicMedi" title="ArabicMedi = 4'u8">ArabicMedi</a></li>
 <li><a class="reference" href="#ArabicNone" title="ArabicNone = 7'u8">ArabicNone</a></li>
+<li><a class="reference" href="#ArabicStretchFixed" title="ArabicStretchFixed = 8'u8">ArabicStretchFixed</a></li>
+<li><a class="reference" href="#ArabicStretchRepeating" title="ArabicStretchRepeating = 9'u8">ArabicStretchRepeating</a></li>
 <li><a class="reference" href="#ModifierCombiningMarks" title="ModifierCombiningMarks: array[14, uint32] = [0x00000654'u32, 0x00000655'u32,
     0x00000658'u32, 0x000006DC'u32, 0x000006E3'u32, 0x000006E7'u32,
     0x000006E8'u32, 0x000008CA'u32, 0x000008CB'u32, 0x000008CD'u32,
@@ -167,6 +170,10 @@
   <li><a class="reference" href="#applyFallbackSingle%2CBuffer%2Cseq%5BFallbackSingle%5D%2Cuint32" title="applyFallbackSingle(buf: var Buffer; mappings: seq[FallbackSingle]; mask: uint32)">applyFallbackSingle(buf: var Buffer; mappings: seq[FallbackSingle]; mask: uint32)</a></li>
 
 </ul>
+<ul class="simple nested-toc-section">applyStch
+  <li><a class="reference" href="#applyStch%2CShaperFont%2CBuffer" title="applyStch(sf: ShaperFont; buf: var Buffer)">applyStch(sf: ShaperFont; buf: var Buffer)</a></li>
+
+</ul>
 <ul class="simple nested-toc-section">arabicAction
   <li><a class="reference" href="#arabicAction%2CGlyphInfo" title="arabicAction(g: GlyphInfo): uint8">arabicAction(g: GlyphInfo): uint8</a></li>
 
@@ -191,6 +198,10 @@
   <li><a class="reference" href="#colForJoining%2CArabicJoining" title="colForJoining(j: ArabicJoining): int">colForJoining(j: ArabicJoining): int</a></li>
 
 </ul>
+<ul class="simple nested-toc-section">isStchAction
+  <li><a class="reference" href="#isStchAction%2Cuint8" title="isStchAction(a: uint8): bool">isStchAction(a: uint8): bool</a></li>
+
+</ul>
 <ul class="simple nested-toc-section">isWin1256Font
   <li><a class="reference" href="#isWin1256Font%2Cproc%28uint32%29" title="isWin1256Font(nominal: proc (cp: uint32): Option[GlyphId]): bool">isWin1256Font(nominal: proc (cp: uint32): Option[GlyphId]): bool</a></li>
 
@@ -205,6 +216,10 @@
 </ul>
 <ul class="simple nested-toc-section">mongolianVariationSelectors
   <li><a class="reference" href="#mongolianVariationSelectors%2CBuffer" title="mongolianVariationSelectors(buf: var Buffer)">mongolianVariationSelectors(buf: var Buffer)</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">recordStch
+  <li><a class="reference" href="#recordStch%2CBuffer%2Cbool" title="recordStch(buf: var Buffer; hasStch: bool)">recordStch(buf: var Buffer; hasStch: bool)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">reorderMarksArabic
@@ -250,13 +265,13 @@
     
     <div id="tocRoot"></div>
     
-    <p class="module-desc"><p>Arabic shaper: joining, masks, fallback, mark reordering.</p>
-<p>Ported from harfrust <tt class="docutils literal"><span class="pre"><span class="Identifier">ot</span><span class="Operator">/</span><span class="Identifier">shaper</span><span class="Operator">/</span><span class="Identifier">arabic</span><span class="Operator">.</span><span class="Identifier">rs</span></span></tt> + <tt class="docutils literal"><span class="pre"><span class="Identifier">arabic_fallback</span><span class="Operator">.</span><span class="Identifier">rs</span></span></tt> at a static-font scope. Syriac shares the joining machinery; Mongolian variation-selector propagation is included, as is the legacy Windows-1256 fixed-gid fallback. stch stretching and pre/post-context across buffer boundaries stay TODO.</p>
+    <p class="module-desc"><p>Arabic shaper: joining, masks, fallback, mark reordering, stch stretch.</p>
+<p>Ported from harfrust <tt class="docutils literal"><span class="pre"><span class="Identifier">ot</span><span class="Operator">/</span><span class="Identifier">shaper</span><span class="Operator">/</span><span class="Identifier">arabic</span><span class="Operator">.</span><span class="Identifier">rs</span></span></tt> + <tt class="docutils literal"><span class="pre"><span class="Identifier">arabic_fallback</span><span class="Operator">.</span><span class="Identifier">rs</span></span></tt> at a static-font scope. Syriac shares the joining machinery; Mongolian variation-selector propagation is included, as is the legacy Windows-1256 fixed-gid fallback. stch multiplications are recorded right after the stch feature and expanded into repeated tiles after positioning. Pre/post-context across buffer boundaries stays TODO.</p>
 </p>
     <div class="section" id="6">
   <h1><a class="toc-backref" href="#6">Imports</a></h1>
   <dl class="item">
-    <a class="reference external" href="../buffer.html">../buffer</a>, <a class="reference external" href="../direction.html">../direction</a>, <a class="reference external" href="../feature.html">../feature</a>, <a class="reference external" href="../tag.html">../tag</a>, <a class="reference external" href="../unicode.html">../unicode</a>, <a class="reference external" href="apply.html">apply</a>, <a class="reference external" href="arabic_table.html">arabic_table</a>, <a class="reference external" href="coverage.html">coverage</a>, <a class="reference external" href="gsub.html">gsub</a>
+    <a class="reference external" href="../buffer.html">../buffer</a>, <a class="reference external" href="../direction.html">../direction</a>, <a class="reference external" href="../feature.html">../feature</a>, <a class="reference external" href="../font.html">../font</a>, <a class="reference external" href="../tag.html">../tag</a>, <a class="reference external" href="../unicode.html">../unicode</a>, <a class="reference external" href="apply.html">apply</a>, <a class="reference external" href="arabic_table.html">arabic_table</a>, <a class="reference external" href="coverage.html">coverage</a>, <a class="reference external" href="gsub.html">gsub</a>
   </dl>
 </div>
 <div class="section" id="7">
@@ -333,6 +348,14 @@
     
   </dd>
 </div>
+<div id="ArabicHasStchFlag">
+  <dt><pre><a href="#ArabicHasStchFlag"><span class="Identifier">ArabicHasStchFlag</span></a> <span class="Other">=</span> <span class="DecNumber">0x01000000'u32</span></pre></dt>
+  <dd>
+    
+    Scratch flag marking recorded stch stretches, mirroring harfrust HB_BUFFER_SCRATCH_FLAG_ARABIC_HAS_STCH.
+    
+  </dd>
+</div>
 <div id="ArabicInit">
   <dt><pre><a href="#ArabicInit"><span class="Identifier">ArabicInit</span></a> <span class="Other">=</span> <span class="DecNumber">6'u8</span></pre></dt>
   <dd>
@@ -370,6 +393,22 @@
   <dd>
     
     No joining form.
+    
+  </dd>
+</div>
+<div id="ArabicStretchFixed">
+  <dt><pre><a href="#ArabicStretchFixed"><span class="Identifier">ArabicStretchFixed</span></a> <span class="Other">=</span> <span class="DecNumber">8'u8</span></pre></dt>
+  <dd>
+    
+    stch fixed tile.
+    
+  </dd>
+</div>
+<div id="ArabicStretchRepeating">
+  <dt><pre><a href="#ArabicStretchRepeating"><span class="Identifier">ArabicStretchRepeating</span></a> <span class="Other">=</span> <span class="DecNumber">9'u8</span></pre></dt>
+  <dd>
+    
+    stch repeating tile.
     
   </dd>
 </div>
@@ -514,9 +553,22 @@
 </div>
 
 </div>
+<div id="applyStch-procs-all">
+  <div id="applyStch,ShaperFont,Buffer">
+  <dt><pre><span class="Keyword">proc</span> <a href="#applyStch%2CShaperFont%2CBuffer"><span class="Identifier">applyStch</span></a><span class="Other">(</span><span class="Identifier">sf</span><span class="Other">:</span> <a href="../font.html#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">buf</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#Buffer"><span class="Identifier">Buffer</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Expands recorded stch runs into repeated tiles, mirroring harfrust postprocess_glyphs_arabic. No-op when stch multiplied nothing.
+    
+  </dd>
+</div>
+
+</div>
 <div id="arabicAction-procs-all">
   <div id="arabicAction,GlyphInfo">
-  <dt><pre><span class="Keyword">proc</span> <a href="#arabicAction%2CGlyphInfo"><span class="Identifier">arabicAction</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">uint8</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#arabicAction%2CGlyphInfo"><span class="Identifier">arabicAction</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">uint8</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Reads the Arabic joining action.
@@ -574,6 +626,17 @@
 </div>
 
 </div>
+<div id="isStchAction-procs-all">
+  <div id="isStchAction,uint8">
+  <dt><pre><span class="Keyword">proc</span> <a href="#isStchAction%2Cuint8"><span class="Identifier">isStchAction</span></a><span class="Other">(</span><span class="Identifier">a</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    True for stch stretch tiles.
+    
+  </dd>
+</div>
+
+</div>
 <div id="isWin1256Font-procs-all">
   <div id="isWin1256Font,proc(uint32)">
   <dt><pre><span class="Keyword">proc</span> <a href="#isWin1256Font%2Cproc%28uint32%29"><span class="Identifier">isWin1256Font</span></a><span class="Other">(</span><span class="Identifier">nominal</span><span class="Other">:</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">cp</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="../buffer.html#GlyphId"><span class="Identifier">GlyphId</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.
@@ -622,6 +685,18 @@
 </div>
 
 </div>
+<div id="recordStch-procs-all">
+  <div id="recordStch,Buffer,bool">
+  <dt><pre><span class="Keyword">proc</span> <a href="#recordStch%2CBuffer%2Cbool"><span class="Identifier">recordStch</span></a><span class="Other">(</span><span class="Identifier">buf</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#Buffer"><span class="Identifier">Buffer</span></a><span class="Other">;</span> <span class="Identifier">hasStch</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Marks glyphs multiplied by the stch feature for the justification pass. Call right after stch applied, mirroring harfrust record_stch.
+    
+  </dd>
+</div>
+
+</div>
 <div id="reorderMarksArabic-procs-all">
   <div id="reorderMarksArabic,Buffer,int,int">
   <dt><pre><span class="Keyword">proc</span> <a href="#reorderMarksArabic%2CBuffer%2Cint%2Cint"><span class="Identifier">reorderMarksArabic</span></a><span class="Other">(</span><span class="Identifier">buf</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#Buffer"><span class="Identifier">Buffer</span></a><span class="Other">;</span> <span class="Identifier">start</span><span class="Other">,</span> <span class="Identifier">stop</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span> {.
@@ -636,7 +711,7 @@
 </div>
 <div id="setArabicAction-procs-all">
   <div id="setArabicAction,GlyphInfo,uint8">
-  <dt><pre><span class="Keyword">proc</span> <a href="#setArabicAction%2CGlyphInfo%2Cuint8"><span class="Identifier">setArabicAction</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">;</span> <span class="Identifier">v</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#setArabicAction%2CGlyphInfo%2Cuint8"><span class="Identifier">setArabicAction</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">;</span> <span class="Identifier">v</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">)</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -711,7 +786,7 @@
 <div class="section" id="19">
   <h1><a class="toc-backref" href="#19">Exports</a></h1>
   <dl class="item">
-    <a href="arabic_table.html#ArabicJoiningBytes"><span class="Identifier">ArabicJoiningBytes</span></a>, <a href="arabic_table.html#Ligature3Table"><span class="Identifier">Ligature3Table</span></a>, <a href="arabic_table.html#LigatureMarkTable"><span class="Identifier">LigatureMarkTable</span></a>, <a href="arabic_table.html#LigatureTable"><span class="Identifier">LigatureTable</span></a>, <a href="arabic_table.html#ShapingEntry"><span class="Identifier">ShapingEntry</span></a>, <a href="arabic_table.html#ShapingTable"><span class="Identifier">ShapingTable</span></a>, <a href="arabic_table.html#arabicJoiningB4,openArray[uint8],int"><span class="Identifier">arabicJoiningB4</span></a>, <a href="arabic_table.html#arabicJoiningTypeRaw,int"><span class="Identifier">arabicJoiningTypeRaw</span></a>, <a href="gsub.html#AlternateSubst"><span class="Identifier">AlternateSubst</span></a>, <a href="gsub.html#ChainContextSubst"><span class="Identifier">ChainContextSubst</span></a>, <a href="gsub.html#ChainRule"><span class="Identifier">ChainRule</span></a>, <a href="coverage.html#ClassDef"><span class="Identifier">ClassDef</span></a>, <a href="coverage.html#ClassRange"><span class="Identifier">ClassRange</span></a>, <a href="gsub.html#ContextRule"><span class="Identifier">ContextRule</span></a>, <a href="gsub.html#ContextSubst"><span class="Identifier">ContextSubst</span></a>, <a href="coverage.html#Coverage"><span class="Identifier">Coverage</span></a>, <a href="coverage.html#CoverageRange"><span class="Identifier">CoverageRange</span></a>, <a href="gsub.html#GsubAlternateSubst"><span class="Identifier">GsubAlternateSubst</span></a>, <a href="gsub.html#GsubChainedContextSubst"><span class="Identifier">GsubChainedContextSubst</span></a>, <a href="gsub.html#GsubContextSubst"><span class="Identifier">GsubContextSubst</span></a>, <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a>, <a href="gsub.html#GsubExtensionSubst"><span class="Identifier">GsubExtensionSubst</span></a>, <a href="gsub.html#GsubLigatureSubst"><span class="Identifier">GsubLigatureSubst</span></a>, <a href="gsub.html#GsubLookupKind"><span class="Identifier">GsubLookupKind</span></a>, <a href="gsub.html#GsubMultipleSubst"><span class="Identifier">GsubMultipleSubst</span></a>, <a href="gsub.html#GsubReverseChainSubst"><span class="Identifier">GsubReverseChainSubst</span></a>, <a href="gsub.html#GsubSingleSubst"><span class="Identifier">GsubSingleSubst</span></a>, <a href="gsub.html#LangSys"><span class="Identifier">LangSys</span></a>, <a href="gsub.html#Ligature"><span class="Identifier">Ligature</span></a>, <a href="gsub.html#LigatureSubst"><span class="Identifier">LigatureSubst</span></a>, <a href="gsub.html#Lookup"><span class="Identifier">Lookup</span></a>, <a href="gsub.html#LookupEntry"><span class="Identifier">LookupEntry</span></a>, <a href="gsub.html#LookupIgnoreBaseGlyphs"><span class="Identifier">LookupIgnoreBaseGlyphs</span></a>, <a href="gsub.html#LookupIgnoreFlags"><span class="Identifier">LookupIgnoreFlags</span></a>, <a href="gsub.html#LookupIgnoreLigatures"><span class="Identifier">LookupIgnoreLigatures</span></a>, <a href="gsub.html#LookupIgnoreMarks"><span class="Identifier">LookupIgnoreMarks</span></a>, <a href="gsub.html#LookupMarkAttachmentTypeMask"><span class="Identifier">LookupMarkAttachmentTypeMask</span></a>, <a href="gsub.html#LookupRecord"><span class="Identifier">LookupRecord</span></a>, <a href="gsub.html#LookupRightToLeft"><span class="Identifier">LookupRightToLeft</span></a>, <a href="gsub.html#LookupUseMarkFilteringSet"><span class="Identifier">LookupUseMarkFilteringSet</span></a>, <a href="gsub.html#MaxContextLength"><span class="Identifier">MaxContextLength</span></a>, <a href="gsub.html#MaxNestingLevel"><span class="Identifier">MaxNestingLevel</span></a>, <a href="gsub.html#MultipleSubst"><span class="Identifier">MultipleSubst</span></a>, <a href="gsub.html#ReverseChainSubst"><span class="Identifier">ReverseChainSubst</span></a>, <a href="gsub.html#ScriptTable"><span class="Identifier">ScriptTable</span></a>, <a href="gsub.html#SingleSubst"><span class="Identifier">SingleSubst</span></a>, <a href="gsub.html#SingleSubstKind"><span class="Identifier">SingleSubstKind</span></a>, <a href="coverage.html#classOf,ClassDef,uint32"><span class="Identifier">classOf</span></a>, <a href="coverage.html#coverageIndex,Coverage,uint32"><span class="Identifier">coverageIndex</span></a>, <a href="coverage.html#coverageIndexRaw,Coverage,uint32"><span class="Identifier">coverageIndexRaw</span></a>, <a href="coverage.html#covers,Coverage,uint32"><span class="Identifier">covers</span></a>, <a href="gsub.html#emptyLookup"><span class="Identifier">emptyLookup</span></a>, <a href="gsub.html#getGsubLookup,GsubData,int"><span class="Identifier">getGsubLookup</span></a>, <a href="gsub.html#gsubLookupCount,GsubData"><span class="Identifier">gsubLookupCount</span></a>, <a href="coverage.html#noClassDef"><span class="Identifier">noClassDef</span></a>, <a href="coverage.html#noCoverage"><span class="Identifier">noCoverage</span></a>, <a href="gsub.html#parseChainContextSubst,openArray[uint8],int"><span class="Identifier">parseChainContextSubst</span></a>, <a href="coverage.html#parseClassDef,openArray[uint8],int"><span class="Identifier">parseClassDef</span></a>, <a href="gsub.html#parseContextSubst,openArray[uint8],int"><span class="Identifier">parseContextSubst</span></a>, <a href="coverage.html#parseCoverage,openArray[uint8],int"><span class="Identifier">parseCoverage</span></a>, <a href="gsub.html#parseFeatureList,openArray[uint8],int"><span class="Identifier">parseFeatureList</span></a>, <a href="gsub.html#parseGsub,SfntFont"><span class="Identifier">parseGsub</span></a>, <a href="gsub.html#parseGsubTable,openArray[uint8],int"><span class="Identifier">parseGsubTable</span></a>, <a href="gsub.html#parseLangSys,openArray[uint8],int"><span class="Identifier">parseLangSys</span></a>, <a href="gsub.html#parseScriptList,openArray[uint8],int"><span class="Identifier">parseScriptList</span></a>, <a href="gsub.html#parseScriptTable,openArray[uint8],int"><span class="Identifier">parseScriptTable</span></a>, <a href="gsub.html#parseSingleSubst,openArray[uint8],int"><span class="Identifier">parseSingleSubst</span></a>, <a href="gsub.html#singleSubstitute,SingleSubst,uint32,uint32"><span class="Identifier">singleSubstitute</span></a>
+    <a href="arabic_table.html#ArabicJoiningBytes"><span class="Identifier">ArabicJoiningBytes</span></a>, <a href="arabic_table.html#Ligature3Table"><span class="Identifier">Ligature3Table</span></a>, <a href="arabic_table.html#LigatureMarkTable"><span class="Identifier">LigatureMarkTable</span></a>, <a href="arabic_table.html#LigatureTable"><span class="Identifier">LigatureTable</span></a>, <a href="arabic_table.html#ShapingEntry"><span class="Identifier">ShapingEntry</span></a>, <a href="arabic_table.html#ShapingTable"><span class="Identifier">ShapingTable</span></a>, <a href="arabic_table.html#arabicJoiningB4,openArray[uint8],int"><span class="Identifier">arabicJoiningB4</span></a>, <a href="arabic_table.html#arabicJoiningTypeRaw,int"><span class="Identifier">arabicJoiningTypeRaw</span></a>, <a href="gsub.html#AlternateSubst"><span class="Identifier">AlternateSubst</span></a>, <a href="gsub.html#ChainContextSubst"><span class="Identifier">ChainContextSubst</span></a>, <a href="gsub.html#ChainRule"><span class="Identifier">ChainRule</span></a>, <a href="coverage.html#ClassDef"><span class="Identifier">ClassDef</span></a>, <a href="coverage.html#ClassRange"><span class="Identifier">ClassRange</span></a>, <a href="gsub.html#ContextRule"><span class="Identifier">ContextRule</span></a>, <a href="gsub.html#ContextSubst"><span class="Identifier">ContextSubst</span></a>, <a href="coverage.html#Coverage"><span class="Identifier">Coverage</span></a>, <a href="coverage.html#CoverageRange"><span class="Identifier">CoverageRange</span></a>, <a href="coverage.html#GlyphDigest"><span class="Identifier">GlyphDigest</span></a>, <a href="gsub.html#GsubAlternateSubst"><span class="Identifier">GsubAlternateSubst</span></a>, <a href="gsub.html#GsubChainedContextSubst"><span class="Identifier">GsubChainedContextSubst</span></a>, <a href="gsub.html#GsubContextSubst"><span class="Identifier">GsubContextSubst</span></a>, <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a>, <a href="gsub.html#GsubExtensionSubst"><span class="Identifier">GsubExtensionSubst</span></a>, <a href="gsub.html#GsubLigatureSubst"><span class="Identifier">GsubLigatureSubst</span></a>, <a href="gsub.html#GsubLookupKind"><span class="Identifier">GsubLookupKind</span></a>, <a href="gsub.html#GsubMultipleSubst"><span class="Identifier">GsubMultipleSubst</span></a>, <a href="gsub.html#GsubReverseChainSubst"><span class="Identifier">GsubReverseChainSubst</span></a>, <a href="gsub.html#GsubSingleSubst"><span class="Identifier">GsubSingleSubst</span></a>, <a href="coverage.html#InputFilter"><span class="Identifier">InputFilter</span></a>, <a href="gsub.html#LangSys"><span class="Identifier">LangSys</span></a>, <a href="gsub.html#Ligature"><span class="Identifier">Ligature</span></a>, <a href="gsub.html#LigatureSubst"><span class="Identifier">LigatureSubst</span></a>, <a href="gsub.html#Lookup"><span class="Identifier">Lookup</span></a>, <a href="gsub.html#LookupEntry"><span class="Identifier">LookupEntry</span></a>, <a href="gsub.html#LookupIgnoreBaseGlyphs"><span class="Identifier">LookupIgnoreBaseGlyphs</span></a>, <a href="gsub.html#LookupIgnoreFlags"><span class="Identifier">LookupIgnoreFlags</span></a>, <a href="gsub.html#LookupIgnoreLigatures"><span class="Identifier">LookupIgnoreLigatures</span></a>, <a href="gsub.html#LookupIgnoreMarks"><span class="Identifier">LookupIgnoreMarks</span></a>, <a href="gsub.html#LookupMarkAttachmentTypeMask"><span class="Identifier">LookupMarkAttachmentTypeMask</span></a>, <a href="gsub.html#LookupRecord"><span class="Identifier">LookupRecord</span></a>, <a href="gsub.html#LookupRightToLeft"><span class="Identifier">LookupRightToLeft</span></a>, <a href="gsub.html#LookupUseMarkFilteringSet"><span class="Identifier">LookupUseMarkFilteringSet</span></a>, <a href="gsub.html#MaxContextLength"><span class="Identifier">MaxContextLength</span></a>, <a href="gsub.html#MaxNestingLevel"><span class="Identifier">MaxNestingLevel</span></a>, <a href="gsub.html#MultipleSubst"><span class="Identifier">MultipleSubst</span></a>, <a href="gsub.html#ReverseChainSubst"><span class="Identifier">ReverseChainSubst</span></a>, <a href="gsub.html#ScriptTable"><span class="Identifier">ScriptTable</span></a>, <a href="gsub.html#SingleSubst"><span class="Identifier">SingleSubst</span></a>, <a href="gsub.html#SingleSubstKind"><span class="Identifier">SingleSubstKind</span></a>, <a href="coverage.html#addGlyph,GlyphDigest,uint32"><span class="Identifier">addGlyph</span></a>, <a href="coverage.html#addGlyphRange,GlyphDigest,uint32,uint32"><span class="Identifier">addGlyphRange</span></a>, <a href="coverage.html#addGlyphs,GlyphDigest,GlyphDigest"><span class="Identifier">addGlyphs</span></a>, <a href="coverage.html#buildInputFilter,L"><span class="Identifier">buildInputFilter</span></a>, <a href="gsub.html#cachedInputFilter,GsubData,int"><span class="Identifier">cachedInputFilter</span></a>, <a href="coverage.html#classOf,ClassDef,uint32"><span class="Identifier">classOf</span></a>, <a href="coverage.html#coverageIndex,Coverage,uint32"><span class="Identifier">coverageIndex</span></a>, <a href="coverage.html#coverageIndexRaw,Coverage,uint32"><span class="Identifier">coverageIndexRaw</span></a>, <a href="coverage.html#covers,Coverage,uint32"><span class="Identifier">covers</span></a>, <a href="gsub.html#emptyLookup"><span class="Identifier">emptyLookup</span></a>, <a href="gsub.html#entries.i,Lookup"><span class="Identifier">entries</span></a>, <a href="gsub.html#firstCoverages.i,Lookup"><span class="Identifier">firstCoverages</span></a>, <a href="gsub.html#getGsubLookup,GsubData,int"><span class="Identifier">getGsubLookup</span></a>, <a href="gsub.html#gsubLookup,GsubData,int"><span class="Identifier">gsubLookup</span></a>, <a href="gsub.html#gsubLookupCount,GsubData"><span class="Identifier">gsubLookupCount</span></a>, <a href="coverage.html#mayCover,InputFilter,uint32"><span class="Identifier">mayCover</span></a>, <a href="coverage.html#mayCover,InputFilter,GlyphDigest"><span class="Identifier">mayCover</span></a>, <a href="coverage.html#mayHave,GlyphDigest,uint32"><span class="Identifier">mayHave</span></a>, <a href="coverage.html#mayIntersect,GlyphDigest,GlyphDigest"><span class="Identifier">mayIntersect</span></a>, <a href="coverage.html#noClassDef"><span class="Identifier">noClassDef</span></a>, <a href="coverage.html#noCoverage"><span class="Identifier">noCoverage</span></a>, <a href="gsub.html#parseChainContextSubst,openArray[uint8],int"><span class="Identifier">parseChainContextSubst</span></a>, <a href="coverage.html#parseClassDef,openArray[uint8],int"><span class="Identifier">parseClassDef</span></a>, <a href="gsub.html#parseContextSubst,openArray[uint8],int"><span class="Identifier">parseContextSubst</span></a>, <a href="coverage.html#parseCoverage,openArray[uint8],int"><span class="Identifier">parseCoverage</span></a>, <a href="gsub.html#parseFeatureList,openArray[uint8],int"><span class="Identifier">parseFeatureList</span></a>, <a href="gsub.html#parseGsub,SfntFont"><span class="Identifier">parseGsub</span></a>, <a href="gsub.html#parseGsubTable,openArray[uint8],int"><span class="Identifier">parseGsubTable</span></a>, <a href="gsub.html#parseLangSys,openArray[uint8],int"><span class="Identifier">parseLangSys</span></a>, <a href="gsub.html#parseScriptList,openArray[uint8],int"><span class="Identifier">parseScriptList</span></a>, <a href="gsub.html#parseScriptTable,openArray[uint8],int"><span class="Identifier">parseScriptTable</span></a>, <a href="gsub.html#parseSingleSubst,openArray[uint8],int"><span class="Identifier">parseSingleSubst</span></a>, <a href="gsub.html#singleSubstitute,SingleSubst,uint32,uint32"><span class="Identifier">singleSubstitute</span></a>, <a href="coverage.html#unfilteredInput"><span class="Identifier">unfilteredInput</span></a>
   </dl>
 </div>
 
@@ -721,7 +796,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-20 16:50:38 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:15:26 UTC</small>
       </div>
     </div>
   </div>

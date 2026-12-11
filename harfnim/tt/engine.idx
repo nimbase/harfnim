@@ -1,0 +1,13 @@
+nimTitle	engine	harfnim/tt/engine.html	module harfnim/tt/engine		0
+nim	maxRunInstructions	harfnim/tt/engine.html#maxRunInstructions	const maxRunInstructions		31
+nim	TtEngine	harfnim/tt/engine.html#TtEngine	object TtEngine		36
+nim	newEngine	harfnim/tt/engine.html#newEngine,TtInstance,seq[uint8],seq[uint8],seq[uint8],int,seq[int32]	proc newEngine(inst: TtInstance; fontCode, cvCode, glyphCode: seq[uint8];\n          axisCount = 0; coords: seq[int32] = @[]): TtEngine		53
+nim	setGlyphZone	harfnim/tt/engine.html#setGlyphZone,TtEngine,TtZone	proc setGlyphZone(e: var TtEngine; z: TtZone)		74
+nim	setPedantic	harfnim/tt/engine.html#setPedantic,TtEngine,bool	proc setPedantic(e: var TtEngine; pedantic: bool)		79
+nim	loopLimit	harfnim/tt/engine.html#loopLimit,TtEngine	proc loopLimit(e: TtEngine): int		83
+nim	reset	harfnim/tt/engine.html#reset,TtEngine,TtProgram,bool	proc reset(e: var TtEngine; prog: TtProgram; pedantic: bool)		111
+nim	decodeAt	harfnim/tt/engine.html#decodeAt,openArray[uint8],int,int,int	proc decodeAt(code: openArray[uint8]; pc, insPc, prog: int): tuple[op, nextPc: int,\n    ops: seq[int32]]		165
+nim	inBounds	harfnim/tt/engine.html#inBounds,TtEngine,openArray[]	proc inBounds(e: TtEngine; pairs: openArray[(int, int)]): bool		218
+nim	movePoint	harfnim/tt/engine.html#movePoint,TtEngine,int,int,int32	proc movePoint(e: var TtEngine; zp, ix: int; dist: int32)		227
+nim	run	harfnim/tt/engine.html#run,TtEngine	proc run(e: var TtEngine)		1530
+nim	runProgram	harfnim/tt/engine.html#runProgram,TtEngine,TtProgram,bool	proc runProgram(e: var TtEngine; prog: TtProgram; pedantic: bool)		1546

@@ -41,11 +41,15 @@ nim	isConsonant	harfnim/ot/indic.html#isConsonant,GlyphInfo	proc isConsonant(g: 
 nim	isHalant	harfnim/ot/indic.html#isHalant,GlyphInfo	proc isHalant(g: GlyphInfo): bool		189
 nim	ligatedAndDidntMultiply	harfnim/ot/indic.html#ligatedAndDidntMultiply,GlyphInfo	proc ligatedAndDidntMultiply(g: GlyphInfo): bool		193
 nim	IndicShapePlan	harfnim/ot/indic.html#IndicShapePlan	object IndicShapePlan		198
-nim	newIndicShapePlan	harfnim/ot/indic.html#newIndicShapePlan,GsubData,Tag,Tag,Option[Script]	proc newIndicShapePlan(gsub: GsubData; scriptTag, langTag: Tag;\n                  script: Option[Script]): IndicShapePlan		230
-nim	indicDecompose	harfnim/ot/indic.html#indicDecompose,uint32	proc indicDecompose(ab: uint32): Option[tuple[a, b: uint32]]		422
-nim	indicCompose	harfnim/ot/indic.html#indicCompose,uint32,uint32	proc indicCompose(a, b: uint32): Option[uint32]		430
-nim	setupIndicProperties	harfnim/ot/indic.html#setupIndicProperties,Buffer	proc setupIndicProperties(buf: var Buffer)		439
-nim	setupSyllablesIndic	harfnim/ot/indic.html#setupSyllablesIndic,Buffer	proc setupSyllablesIndic(buf: var Buffer)		447
-nim	initialReorderingIndic	harfnim/ot/indic.html#initialReorderingIndic,Buffer,ShaperFont,GsubData,IndicShapePlan	proc initialReorderingIndic(buf: var Buffer; sf: ShaperFont; gsub: GsubData;\n                       plan: IndicShapePlan): bool		782
-nim	finalReorderingIndic	harfnim/ot/indic.html#finalReorderingIndic,Buffer,ShaperFont,IndicShapePlan	proc finalReorderingIndic(buf: var Buffer; sf: ShaperFont; plan: IndicShapePlan): bool		1003
-nim	applyIndicGsub	harfnim/ot/indic.html#applyIndicGsub,Buffer,ShaperFont,GsubData,Tag,Tag,openArray[Feature],IndicShapePlan	proc applyIndicGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;\n               scriptTag, langTag: Tag; userFeatures: openArray[Feature];\n               plan: var IndicShapePlan)		1036
+nim	newIndicShapePlan	harfnim/ot/indic.html#newIndicShapePlan,GsubData,Tag,LayoutFeatures,Option[Script]	proc newIndicShapePlan(gsub: GsubData; scriptTag: Tag; resolved: LayoutFeatures;\n                  script: Option[Script]): IndicShapePlan		222
+nim	newIndicShapePlan	harfnim/ot/indic.html#newIndicShapePlan,GsubData,Tag,Tag,Option[Script]	proc newIndicShapePlan(gsub: GsubData; scriptTag, langTag: Tag;\n                  script: Option[Script]): IndicShapePlan		250
+nim	indicDecompose	harfnim/ot/indic.html#indicDecompose,uint32	proc indicDecompose(ab: uint32): Option[tuple[a, b: uint32]]		405
+nim	indicCompose	harfnim/ot/indic.html#indicCompose,uint32,uint32	proc indicCompose(a, b: uint32): Option[uint32]		413
+nim	setupIndicProperties	harfnim/ot/indic.html#setupIndicProperties,Buffer	proc setupIndicProperties(buf: var Buffer)		422
+nim	setupSyllablesIndic	harfnim/ot/indic.html#setupSyllablesIndic,Buffer	proc setupSyllablesIndic(buf: var Buffer)		430
+nim	initialReorderingIndic	harfnim/ot/indic.html#initialReorderingIndic,Buffer,ShaperFont,GsubData,IndicShapePlan	proc initialReorderingIndic(buf: var Buffer; sf: ShaperFont; gsub: GsubData;\n                       plan: IndicShapePlan): bool		765
+nim	finalReorderingIndic	harfnim/ot/indic.html#finalReorderingIndic,Buffer,ShaperFont,IndicShapePlan	proc finalReorderingIndic(buf: var Buffer; sf: ShaperFont; plan: IndicShapePlan): bool		986
+nim	applyIndicGsub	harfnim/ot/indic.html#applyIndicGsub,Buffer,ShaperFont,GsubData,LayoutFeatures,openArray[Feature],IndicShapePlan	proc applyIndicGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;\n               resolved: LayoutFeatures; userFeatures: openArray[Feature];\n               plan: var IndicShapePlan)		1019
+nim	applyIndicGsub	harfnim/ot/indic.html#applyIndicGsub,Buffer,ShaperFont,GsubData,Tag,Tag,openArray[Feature],IndicShapePlan	proc applyIndicGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;\n               scriptTag, langTag: Tag; userFeatures: openArray[Feature];\n               plan: var IndicShapePlan)		1068
+nimgrp	applyindicgsub	harfnim/ot/indic.html#applyIndicGsub-procs-all	proc		1019
+nimgrp	newindicshapeplan	harfnim/ot/indic.html#newIndicShapePlan-procs-all	proc		222

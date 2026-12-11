@@ -1,9 +1,26 @@
 nimTitle	feature	harfnim/feature.html	module harfnim/feature		0
-nim	Feature	harfnim/feature.html#Feature	object Feature		5
-nim	GlobalStart	harfnim/feature.html#GlobalStart	const GlobalStart		17
-nim	GlobalEnd	harfnim/feature.html#GlobalEnd	const GlobalEnd		19
-nim	newFeature	harfnim/feature.html#newFeature,Tag,uint32,uint32,uint32	proc newFeature(t: Tag; value: uint32; first, last: uint32): Feature		22
-nim	globalFeature	harfnim/feature.html#globalFeature,Tag,uint32	proc globalFeature(t: Tag; value: uint32 = 1): Feature		26
-nim	isGlobal	harfnim/feature.html#isGlobal,Feature	proc isGlobal(f: Feature): bool		30
-nim	`==`	harfnim/feature.html#==,Feature,Feature	proc `==`(a, b: Feature): bool		34
-nim	parseFeature	harfnim/feature.html#parseFeature,string	proc parseFeature(s: string): Feature		115
+nim	dfAbvm	harfnim/feature.html#dfAbvm	DefaultFeature.dfAbvm		5
+nim	dfBlwm	harfnim/feature.html#dfBlwm	DefaultFeature.dfBlwm		5
+nim	dfCalt	harfnim/feature.html#dfCalt	DefaultFeature.dfCalt		5
+nim	dfCcmp	harfnim/feature.html#dfCcmp	DefaultFeature.dfCcmp		5
+nim	dfClig	harfnim/feature.html#dfClig	DefaultFeature.dfClig		5
+nim	dfCurs	harfnim/feature.html#dfCurs	DefaultFeature.dfCurs		5
+nim	dfDist	harfnim/feature.html#dfDist	DefaultFeature.dfDist		5
+nim	dfKern	harfnim/feature.html#dfKern	DefaultFeature.dfKern		5
+nim	dfLiga	harfnim/feature.html#dfLiga	DefaultFeature.dfLiga		5
+nim	dfLocl	harfnim/feature.html#dfLocl	DefaultFeature.dfLocl		5
+nim	dfMark	harfnim/feature.html#dfMark	DefaultFeature.dfMark		5
+nim	dfMkmk	harfnim/feature.html#dfMkmk	DefaultFeature.dfMkmk		5
+nim	dfRlig	harfnim/feature.html#dfRlig	DefaultFeature.dfRlig		5
+nim	dfRclt	harfnim/feature.html#dfRclt	DefaultFeature.dfRclt		5
+nim	DefaultFeature	harfnim/feature.html#DefaultFeature	enum DefaultFeature		5
+nim	Feature	harfnim/feature.html#Feature	object Feature		12
+nim	DefaultFeatureTags	harfnim/feature.html#DefaultFeatureTags	const DefaultFeatureTags		24
+nim	GlobalStart	harfnim/feature.html#GlobalStart	const GlobalStart		28
+nim	GlobalEnd	harfnim/feature.html#GlobalEnd	const GlobalEnd		30
+nim	newFeature	harfnim/feature.html#newFeature,Tag,uint32,uint32,uint32	proc newFeature(t: Tag; value: uint32; first, last: uint32): Feature		33
+nim	globalFeature	harfnim/feature.html#globalFeature,Tag,uint32	proc globalFeature(t: Tag; value: uint32 = 1): Feature		37
+nim	withDefaultFeatures	harfnim/feature.html#withDefaultFeatures,openArray[Feature]	proc withDefaultFeatures(features: openArray[Feature]): seq[Feature]		41
+nim	isGlobal	harfnim/feature.html#isGlobal,Feature	proc isGlobal(f: Feature): bool		53
+nim	`==`	harfnim/feature.html#==,Feature,Feature	proc `==`(a, b: Feature): bool		57
+nim	parseFeature	harfnim/feature.html#parseFeature,string	proc parseFeature(s: string): Feature		138

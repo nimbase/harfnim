@@ -97,7 +97,12 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">applyKhmerGsub
-  <li><a class="reference" href="#applyKhmerGsub%2CBuffer%2CShaperFont%2CGsubData%2CTag%2CTag%2CopenArray%5BFeature%5D%2CKhmerShapePlan" title="applyKhmerGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;
+  <li><a class="reference" href="#applyKhmerGsub%2CBuffer%2CShaperFont%2CGsubData%2CLayoutFeatures%2CopenArray%5BFeature%5D%2CKhmerShapePlan" title="applyKhmerGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;
+               resolved: LayoutFeatures; userFeatures: openArray[Feature];
+               plan: var KhmerShapePlan)">applyKhmerGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;
+               resolved: LayoutFeatures; userFeatures: openArray[Feature];
+               plan: var KhmerShapePlan)</a></li>
+<li><a class="reference" href="#applyKhmerGsub%2CBuffer%2CShaperFont%2CGsubData%2CTag%2CTag%2CopenArray%5BFeature%5D%2CKhmerShapePlan" title="applyKhmerGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;
                scriptTag, langTag: Tag; userFeatures: openArray[Feature];
                plan: var KhmerShapePlan)">applyKhmerGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;
                scriptTag, langTag: Tag; userFeatures: openArray[Feature];
@@ -118,6 +123,7 @@
 </ul>
 <ul class="simple nested-toc-section">newKhmerShapePlan
   <li><a class="reference" href="#newKhmerShapePlan%2CGsubData%2CTag%2CTag" title="newKhmerShapePlan(gsub: GsubData; scriptTag, langTag: Tag): KhmerShapePlan">newKhmerShapePlan(gsub: GsubData; scriptTag, langTag: Tag): KhmerShapePlan</a></li>
+<li><a class="reference" href="#newKhmerShapePlan%2CLayoutFeatures" title="newKhmerShapePlan(resolved: LayoutFeatures): KhmerShapePlan">newKhmerShapePlan(resolved: LayoutFeatures): KhmerShapePlan</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">reorderKhmer
@@ -245,10 +251,10 @@
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
     <div id="applyKhmerGsub-procs-all">
-  <div id="applyKhmerGsub,Buffer,ShaperFont,GsubData,Tag,Tag,openArray[Feature],KhmerShapePlan">
-  <dt><pre><span class="Keyword">proc</span> <a href="#applyKhmerGsub%2CBuffer%2CShaperFont%2CGsubData%2CTag%2CTag%2CopenArray%5BFeature%5D%2CKhmerShapePlan"><span class="Identifier">applyKhmerGsub</span></a><span class="Other">(</span><span class="Identifier">buf</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#Buffer"><span class="Identifier">Buffer</span></a><span class="Other">;</span> <span class="Identifier">sf</span><span class="Other">:</span> <a href="../font.html#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span>
-                    <span class="Identifier">scriptTag</span><span class="Other">,</span> <span class="Identifier">langTag</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">;</span> <span class="Identifier">userFeatures</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="../feature.html#Feature"><span class="Identifier">Feature</span></a><span class="Other">]</span><span class="Other">;</span>
-                    <span class="Identifier">plan</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#KhmerShapePlan"><span class="Identifier">KhmerShapePlan</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">FontError</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="applyKhmerGsub,Buffer,ShaperFont,GsubData,LayoutFeatures,openArray[Feature],KhmerShapePlan">
+  <dt><pre><span class="Keyword">proc</span> <a href="#applyKhmerGsub%2CBuffer%2CShaperFont%2CGsubData%2CLayoutFeatures%2CopenArray%5BFeature%5D%2CKhmerShapePlan"><span class="Identifier">applyKhmerGsub</span></a><span class="Other">(</span><span class="Identifier">buf</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#Buffer"><span class="Identifier">Buffer</span></a><span class="Other">;</span> <span class="Identifier">sf</span><span class="Other">:</span> <a href="../font.html#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span>
+                    <span class="Identifier">resolved</span><span class="Other">:</span> <a href="featuremap.html#LayoutFeatures"><span class="Identifier">LayoutFeatures</span></a><span class="Other">;</span> <span class="Identifier">userFeatures</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="../feature.html#Feature"><span class="Identifier">Feature</span></a><span class="Other">]</span><span class="Other">;</span>
+                    <span class="Identifier">plan</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#KhmerShapePlan"><span class="Identifier">KhmerShapePlan</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -256,11 +262,23 @@
     
   </dd>
 </div>
+<div id="applyKhmerGsub,Buffer,ShaperFont,GsubData,Tag,Tag,openArray[Feature],KhmerShapePlan">
+  <dt><pre><span class="Keyword">proc</span> <a href="#applyKhmerGsub%2CBuffer%2CShaperFont%2CGsubData%2CTag%2CTag%2CopenArray%5BFeature%5D%2CKhmerShapePlan"><span class="Identifier">applyKhmerGsub</span></a><span class="Other">(</span><span class="Identifier">buf</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#Buffer"><span class="Identifier">Buffer</span></a><span class="Other">;</span> <span class="Identifier">sf</span><span class="Other">:</span> <a href="../font.html#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span>
+                    <span class="Identifier">scriptTag</span><span class="Other">,</span> <span class="Identifier">langTag</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">;</span> <span class="Identifier">userFeatures</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="../feature.html#Feature"><span class="Identifier">Feature</span></a><span class="Other">]</span><span class="Other">;</span>
+                    <span class="Identifier">plan</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#KhmerShapePlan"><span class="Identifier">KhmerShapePlan</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
 
 </div>
 <div id="khmerCategory-procs-all">
   <div id="khmerCategory,GlyphInfo">
-  <dt><pre><span class="Keyword">proc</span> <a href="#khmerCategory%2CGlyphInfo"><span class="Identifier">khmerCategory</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">uint8</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#khmerCategory%2CGlyphInfo"><span class="Identifier">khmerCategory</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">uint8</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Syllabic category attached during setup (same var slot as Indic).
@@ -296,7 +314,16 @@
 <div id="newKhmerShapePlan-procs-all">
   <div id="newKhmerShapePlan,GsubData,Tag,Tag">
   <dt><pre><span class="Keyword">proc</span> <a href="#newKhmerShapePlan%2CGsubData%2CTag%2CTag"><span class="Identifier">newKhmerShapePlan</span></a><span class="Other">(</span><span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span> <span class="Identifier">scriptTag</span><span class="Other">,</span> <span class="Identifier">langTag</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">)</span><span class="Other">:</span> <a href="#KhmerShapePlan"><span class="Identifier">KhmerShapePlan</span></a> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
+<div id="newKhmerShapePlan,LayoutFeatures">
+  <dt><pre><span class="Keyword">proc</span> <a href="#newKhmerShapePlan%2CLayoutFeatures"><span class="Identifier">newKhmerShapePlan</span></a><span class="Other">(</span><span class="Identifier">resolved</span><span class="Other">:</span> <a href="featuremap.html#LayoutFeatures"><span class="Identifier">LayoutFeatures</span></a><span class="Other">)</span><span class="Other">:</span> <a href="#KhmerShapePlan"><span class="Identifier">KhmerShapePlan</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Builds per-shape state: feature lookups resolved once plus mask bits for the five per-position basic features.
@@ -308,7 +335,7 @@
 <div id="reorderKhmer-procs-all">
   <div id="reorderKhmer,Buffer,ShaperFont,KhmerShapePlan">
   <dt><pre><span class="Keyword">proc</span> <a href="#reorderKhmer%2CBuffer%2CShaperFont%2CKhmerShapePlan"><span class="Identifier">reorderKhmer</span></a><span class="Other">(</span><span class="Identifier">buf</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#Buffer"><span class="Identifier">Buffer</span></a><span class="Other">;</span> <span class="Identifier">sf</span><span class="Other">:</span> <a href="../font.html#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">plan</span><span class="Other">:</span> <a href="#KhmerShapePlan"><span class="Identifier">KhmerShapePlan</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     GSUB-pause callback: dotted-circle insertion for broken syllables, then per-syllable Coeng/Ro and left-matra reordering.
@@ -319,8 +346,8 @@
 </div>
 <div id="setKhmerCategory-procs-all">
   <div id="setKhmerCategory,GlyphInfo,uint8">
-  <dt><pre><span class="Keyword">proc</span> <a href="#setKhmerCategory%2CGlyphInfo%2Cuint8"><span class="Identifier">setKhmerCategory</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">;</span> <span class="Identifier">v</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#setKhmerCategory%2CGlyphInfo%2Cuint8"><span class="Identifier">setKhmerCategory</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">;</span> <span class="Identifier">v</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">)</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Writes the Khmer category byte.
@@ -368,7 +395,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-20 16:50:39 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:15:26 UTC</small>
       </div>
     </div>
   </div>

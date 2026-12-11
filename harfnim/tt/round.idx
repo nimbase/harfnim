@@ -1,0 +1,13 @@
+nimTitle	round	harfnim/tt/round.html	module harfnim/tt/round		0
+nim	rmGrid	harfnim/tt/round.html#rmGrid	TtRoundMode.rmGrid		10
+nim	rmHalfGrid	harfnim/tt/round.html#rmHalfGrid	TtRoundMode.rmHalfGrid		10
+nim	rmDoubleGrid	harfnim/tt/round.html#rmDoubleGrid	TtRoundMode.rmDoubleGrid		10
+nim	rmDownToGrid	harfnim/tt/round.html#rmDownToGrid	TtRoundMode.rmDownToGrid		10
+nim	rmUpToGrid	harfnim/tt/round.html#rmUpToGrid	TtRoundMode.rmUpToGrid		10
+nim	rmOff	harfnim/tt/round.html#rmOff	TtRoundMode.rmOff		10
+nim	rmSuper	harfnim/tt/round.html#rmSuper	TtRoundMode.rmSuper		10
+nim	rmSuper45	harfnim/tt/round.html#rmSuper45	TtRoundMode.rmSuper45		10
+nim	TtRoundMode	harfnim/tt/round.html#TtRoundMode	enum TtRoundMode		10
+nim	TtRoundState	harfnim/tt/round.html#TtRoundState	object TtRoundState		20
+nim	defaultRoundState	harfnim/tt/round.html#defaultRoundState	proc defaultRoundState(): TtRoundState		26
+nim	roundDist	harfnim/tt/round.html#roundDist,TtRoundState,int32	proc roundDist(s: TtRoundState; d: int32): int32		29

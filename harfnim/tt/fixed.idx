@@ -1,0 +1,16 @@
+nimTitle	fixed	harfnim/tt/fixed.html	module harfnim/tt/fixed		0
+nim	wadd	harfnim/tt/fixed.html#wadd,int32,int32	proc wadd(a, b: int32): int32		14
+nim	wsub	harfnim/tt/fixed.html#wsub,int32,int32	proc wsub(a, b: int32): int32		17
+nim	wneg	harfnim/tt/fixed.html#wneg,int32	proc wneg(a: int32): int32		20
+nim	wmul	harfnim/tt/fixed.html#wmul,int32,int32	proc wmul(a, b: int32): int32		23
+nim	wdiv	harfnim/tt/fixed.html#wdiv,int32,int32	proc wdiv(a, b: int32): int32		26
+nim	ttFloor	harfnim/tt/fixed.html#ttFloor,int32	proc ttFloor(x: int32): int32		33
+nim	ttRound	harfnim/tt/fixed.html#ttRound,int32	proc ttRound(x: int32): int32		36
+nim	ttCeil	harfnim/tt/fixed.html#ttCeil,int32	proc ttCeil(x: int32): int32		39
+nim	roundPad	harfnim/tt/fixed.html#roundPad,int32,int32	proc roundPad(x, n: int32): int32		42
+nim	mulFix	harfnim/tt/fixed.html#mulFix,int32,int32	proc mulFix(a, b: int32): int32		50
+nim	mulDiv	harfnim/tt/fixed.html#mulDiv,int32,int32,int32	proc mulDiv(a, b, c: int32): int32		57
+nim	mulDivNoRound	harfnim/tt/fixed.html#mulDivNoRound,int32,int32,int32	proc mulDivNoRound(a, b, c: int32): int32		68
+nim	mul14	harfnim/tt/fixed.html#mul14,int32,int32	proc mul14(a, b: int32): int32		91
+nim	dot14	harfnim/tt/fixed.html#dot14,int32,int32,int32,int32	proc dot14(ax, ay, bx, by: int32): int32		97
+nim	normalize14	harfnim/tt/fixed.html#normalize14,int32,int32	proc normalize14(x, y: int32): tuple[x, y: int32]		103

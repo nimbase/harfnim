@@ -2,6 +2,11 @@ nimTitle	gvar	harfnim/gvar.html	module harfnim/gvar		0
 nim	GvarTable	harfnim/gvar.html#GvarTable	object GvarTable		32
 nim	GvarContext	harfnim/gvar.html#GvarContext	object GvarContext		47
 nim	noGvarContext	harfnim/gvar.html#noGvarContext	proc noGvarContext(): GvarContext		54
-nim	hasData	harfnim/gvar.html#hasData,GvarContext	proc hasData(c: GvarContext): bool		58
-nim	parseGvar	harfnim/gvar.html#parseGvar,seq[uint8],int,int	proc parseGvar(bytes: seq[uint8]; off, len: int): GvarTable		121
-nim	applyGvarDeltas	harfnim/gvar.html#applyGvarDeltas,GvarContext,int,int,openArray[int],seq[int32],seq[int32]	proc applyGvarDeltas(ctx: GvarContext; gid, numPoints: int; ends: openArray[int];\n                xs, ys: var seq[int32]): bool		313
+nim	hasData	harfnim/gvar.html#hasData,GvarTable,openArray[float32]	proc hasData(table: GvarTable; coords: openArray[float32]): bool		58
+nim	hasData	harfnim/gvar.html#hasData,GvarContext	proc hasData(c: GvarContext): bool		62
+nim	parseGvarHeader	harfnim/gvar.html#parseGvarHeader,seq[uint8],int,int	proc parseGvarHeader(bytes: seq[uint8]; off, len: int): GvarTable		125
+nim	parseGvar	harfnim/gvar.html#parseGvar,seq[uint8],int,int	proc parseGvar(bytes: seq[uint8]; off, len: int): GvarTable		175
+nim	applyGvarDeltas	harfnim/gvar.html#applyGvarDeltas,GvarTable,seq[uint8],openArray[float32],int,int,openArray[int],seq[int32],seq[int32]	proc applyGvarDeltas(g: GvarTable; bytes: seq[uint8]; coords: openArray[float32];\n                gid, numPoints: int; ends: openArray[int];\n                xs, ys: var seq[int32]): bool		318
+nim	applyGvarDeltas	harfnim/gvar.html#applyGvarDeltas,GvarContext,int,int,openArray[int],seq[int32],seq[int32]	proc applyGvarDeltas(ctx: GvarContext; gid, numPoints: int; ends: openArray[int];\n                xs, ys: var seq[int32]): bool		502
+nimgrp	applygvardeltas	harfnim/gvar.html#applyGvarDeltas-procs-all	proc		318
+nimgrp	hasdata	harfnim/gvar.html#hasData-procs-all	proc		58

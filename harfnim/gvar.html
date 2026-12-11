@@ -89,10 +89,16 @@
   <li><a class="reference" href="#applyGvarDeltas%2CGvarContext%2Cint%2Cint%2CopenArray%5Bint%5D%2Cseq%5Bint32%5D%2Cseq%5Bint32%5D" title="applyGvarDeltas(ctx: GvarContext; gid, numPoints: int; ends: openArray[int];
                 xs, ys: var seq[int32]): bool">applyGvarDeltas(ctx: GvarContext; gid, numPoints: int; ends: openArray[int];
                 xs, ys: var seq[int32]): bool</a></li>
+<li><a class="reference" href="#applyGvarDeltas%2CGvarTable%2Cseq%5Buint8%5D%2CopenArray%5Bfloat32%5D%2Cint%2Cint%2CopenArray%5Bint%5D%2Cseq%5Bint32%5D%2Cseq%5Bint32%5D" title="applyGvarDeltas(g: GvarTable; bytes: seq[uint8]; coords: openArray[float32];
+                gid, numPoints: int; ends: openArray[int];
+                xs, ys: var seq[int32]): bool">applyGvarDeltas(g: GvarTable; bytes: seq[uint8]; coords: openArray[float32];
+                gid, numPoints: int; ends: openArray[int];
+                xs, ys: var seq[int32]): bool</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">hasData
   <li><a class="reference" href="#hasData%2CGvarContext" title="hasData(c: GvarContext): bool">hasData(c: GvarContext): bool</a></li>
+<li><a class="reference" href="#hasData%2CGvarTable%2CopenArray%5Bfloat32%5D" title="hasData(table: GvarTable; coords: openArray[float32]): bool">hasData(table: GvarTable; coords: openArray[float32]): bool</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">noGvarContext
@@ -101,6 +107,10 @@
 </ul>
 <ul class="simple nested-toc-section">parseGvar
   <li><a class="reference" href="#parseGvar%2Cseq%5Buint8%5D%2Cint%2Cint" title="parseGvar(bytes: seq[uint8]; off, len: int): GvarTable">parseGvar(bytes: seq[uint8]; off, len: int): GvarTable</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">parseGvarHeader
+  <li><a class="reference" href="#parseGvarHeader%2Cseq%5Buint8%5D%2Cint%2Cint" title="parseGvarHeader(bytes: seq[uint8]; off, len: int): GvarTable">parseGvarHeader(bytes: seq[uint8]; off, len: int): GvarTable</a></li>
 
 </ul>
 
@@ -165,6 +175,17 @@
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
+    Adds gvar deltas using the owning context's variation bytes.
+    
+  </dd>
+</div>
+<div id="applyGvarDeltas,GvarTable,seq[uint8],openArray[float32],int,int,openArray[int],seq[int32],seq[int32]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#applyGvarDeltas%2CGvarTable%2Cseq%5Buint8%5D%2CopenArray%5Bfloat32%5D%2Cint%2Cint%2CopenArray%5Bint%5D%2Cseq%5Bint32%5D%2Cseq%5Bint32%5D"><span class="Identifier">applyGvarDeltas</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="#GvarTable"><span class="Identifier">GvarTable</span></a><span class="Other">;</span> <span class="Identifier">bytes</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">uint8</span><span class="Other">]</span><span class="Other">;</span>
+                     <span class="Identifier">coords</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Identifier">float32</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">gid</span><span class="Other">,</span> <span class="Identifier">numPoints</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">;</span>
+                     <span class="Identifier">ends</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Identifier">int</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">xs</span><span class="Other">,</span> <span class="Identifier">ys</span><span class="Other">:</span> <span class="Keyword">var</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">int32</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
     Adds gvar deltas for <tt class="docutils literal"><span class="pre"><span class="Identifier">gid</span></span></tt> to the flat outline points in place. Contours are delimited by <tt class="docutils literal"><span class="pre"><span class="Identifier">ends</span></span></tt> (last index per contour) for IUP interpolation of untouched points. Returns false on malformed data, leaving <tt class="docutils literal"><span class="pre"><span class="Identifier">xs</span></span></tt>/<tt class="docutils literal"><span class="pre"><span class="Identifier">ys</span></span></tt> untouched; empty or missing variation data is a successful no-op.
     
   </dd>
@@ -173,7 +194,16 @@
 </div>
 <div id="hasData-procs-all">
   <div id="hasData,GvarContext">
-  <dt><pre><span class="Keyword">proc</span> <a href="#hasData%2CGvarContext"><span class="Identifier">hasData</span></a><span class="Other">(</span><span class="Identifier">c</span><span class="Other">:</span> <a href="#GvarContext"><span class="Identifier">GvarContext</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#hasData%2CGvarContext"><span class="Identifier">hasData</span></a><span class="Other">(</span><span class="Identifier">c</span><span class="Other">:</span> <a href="#GvarContext"><span class="Identifier">GvarContext</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    True when tuning data and coordinates are present.
+    
+  </dd>
+</div>
+<div id="hasData,GvarTable,openArray[float32]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#hasData%2CGvarTable%2CopenArray%5Bfloat32%5D"><span class="Identifier">hasData</span></a><span class="Other">(</span><span class="Identifier">table</span><span class="Other">:</span> <a href="#GvarTable"><span class="Identifier">GvarTable</span></a><span class="Other">;</span> <span class="Identifier">coords</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Identifier">float32</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     True when tuning data and coordinates are present.
@@ -184,7 +214,7 @@
 </div>
 <div id="noGvarContext-procs-all">
   <div id="noGvarContext">
-  <dt><pre><span class="Keyword">proc</span> <a href="#noGvarContext"><span class="Identifier">noGvarContext</span></a><span class="Other">(</span><span class="Other">)</span><span class="Other">:</span> <a href="#GvarContext"><span class="Identifier">GvarContext</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#noGvarContext"><span class="Identifier">noGvarContext</span></a><span class="Other">(</span><span class="Other">)</span><span class="Other">:</span> <a href="#GvarContext"><span class="Identifier">GvarContext</span></a> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Returns the empty gvar context.
@@ -195,11 +225,23 @@
 </div>
 <div id="parseGvar-procs-all">
   <div id="parseGvar,seq[uint8],int,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#parseGvar%2Cseq%5Buint8%5D%2Cint%2Cint"><span class="Identifier">parseGvar</span></a><span class="Other">(</span><span class="Identifier">bytes</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">uint8</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">off</span><span class="Other">,</span> <span class="Identifier">len</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <a href="#GvarTable"><span class="Identifier">GvarTable</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#parseGvar%2Cseq%5Buint8%5D%2Cint%2Cint"><span class="Identifier">parseGvar</span></a><span class="Other">(</span><span class="Identifier">bytes</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">uint8</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">off</span><span class="Other">,</span> <span class="Identifier">len</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <a href="#GvarTable"><span class="Identifier">GvarTable</span></a> {.<span class="Identifier">inline</span><span class="Other">,</span>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Parses the gvar table and retains an owned copy of its input.
+    
+  </dd>
+</div>
+
+</div>
+<div id="parseGvarHeader-procs-all">
+  <div id="parseGvarHeader,seq[uint8],int,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#parseGvarHeader%2Cseq%5Buint8%5D%2Cint%2Cint"><span class="Identifier">parseGvarHeader</span></a><span class="Other">(</span><span class="Identifier">bytes</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">uint8</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">off</span><span class="Other">,</span> <span class="Identifier">len</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <a href="#GvarTable"><span class="Identifier">GvarTable</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
-    Parses the <tt class="docutils literal"><span class="pre"><span class="Identifier">gvar</span></span></tt> header, shared tuples, and per-glyph offsets. Malformed headers yield <tt class="docutils literal"><span class="pre"><span class="Identifier">ok</span> <span class="Operator">==</span> <span class="Identifier">false</span></span></tt> (contained).
+    Parses the header, shared tuples, and per-glyph offsets. Leaves the raw bytes with the caller. Malformed headers yield <tt class="docutils literal"><span class="pre"><span class="Identifier">ok</span> <span class="Operator">==</span> <span class="Identifier">false</span></span></tt>.
     
   </dd>
 </div>
@@ -215,7 +257,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-20 16:50:37 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:15:25 UTC</small>
       </div>
     </div>
   </div>

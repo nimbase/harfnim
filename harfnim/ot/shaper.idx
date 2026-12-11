@@ -12,6 +12,7 @@ nim	ShaperKind	harfnim/ot/shaper.html#ShaperKind	enum ShaperKind		17
 nim	gsubScriptTagFor	harfnim/ot/shaper.html#gsubScriptTagFor,GsubData,Tag	proc gsubScriptTagFor(gsub: GsubData; scriptTag: Tag): Option[Tag]		28
 nim	newTagFor	harfnim/ot/shaper.html#newTagFor,Script	proc newTagFor(script: Script): Option[Tag]		40
 nim	preferredScriptTags	harfnim/ot/shaper.html#preferredScriptTags,Script,Tag	proc preferredScriptTags(script: Script; oldTag: Tag): seq[Tag]		67
-nim	chooseGsubScript	harfnim/ot/shaper.html#chooseGsubScript,GsubData,Option[Script],Tag	proc chooseGsubScript(gsub: GsubData; script: Option[Script]; oldTag: Tag): Tag		81
-nim	categorizeShaper	harfnim/ot/shaper.html#categorizeShaper,Option[Script],bool,Option[Tag]	proc categorizeShaper(script: Option[Script]; isHorizontal: bool;\n                 gsubScript: Option[Tag] = none(Tag)): ShaperKind		105
-nim	gposHasMark	harfnim/ot/shaper.html#gposHasMark,GposData,Tag,Tag	proc gposHasMark(gpos: GposData; scriptTag, langTag: Tag): bool		192
+nim	chooseGsubScript	harfnim/ot/shaper.html#chooseGsubScript,GsubData,Option[Script],Tag	proc chooseGsubScript(gsub: GsubData; script: Option[Script]; oldTag: Tag): Tag		94
+nim	chooseGposScript	harfnim/ot/shaper.html#chooseGposScript,GposData,Option[Script],Tag	proc chooseGposScript(gpos: GposData; script: Option[Script]; oldTag: Tag): Tag		99
+nim	categorizeShaper	harfnim/ot/shaper.html#categorizeShaper,Option[Script],bool,Option[Tag]	proc categorizeShaper(script: Option[Script]; isHorizontal: bool;\n                 gsubScript: Option[Tag] = none(Tag)): ShaperKind		112
+nim	gposHasMark	harfnim/ot/shaper.html#gposHasMark,GposData,Tag,Tag	proc gposHasMark(gpos: GposData; scriptTag, langTag: Tag): bool		199

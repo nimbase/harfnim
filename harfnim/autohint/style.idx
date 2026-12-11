@@ -1,0 +1,14 @@
+nimTitle	style	harfnim/autohint/style.html	module harfnim/autohint/style		0
+nim	BlueZoneKind	harfnim/autohint/style.html#BlueZoneKind	type BlueZoneKind		8
+nim	bzNone	harfnim/autohint/style.html#bzNone	const bzNone		11
+nim	bzTop	harfnim/autohint/style.html#bzTop	const bzTop		12
+nim	bzSubTop	harfnim/autohint/style.html#bzSubTop	const bzSubTop		13
+nim	bzNeutral	harfnim/autohint/style.html#bzNeutral	const bzNeutral		14
+nim	bzAdjustment	harfnim/autohint/style.html#bzAdjustment	const bzAdjustment		15
+nim	bzXHeight	harfnim/autohint/style.html#bzXHeight	const bzXHeight		16
+nim	bzLong	harfnim/autohint/style.html#bzLong	const bzLong		17
+nim	hasZone	harfnim/autohint/style.html#hasZone,BlueZoneKind,BlueZoneKind	proc hasZone(z, f: BlueZoneKind): bool		19
+nim	isTopLike	harfnim/autohint/style.html#isTopLike,BlueZoneKind	proc isTopLike(z: BlueZoneKind): bool		20
+nim	latinStdChars	harfnim/autohint/style.html#latinStdChars	const latinStdChars		23
+nim	LatinBlue	harfnim/autohint/style.html#LatinBlue	tuple LatinBlue		25
+nim	latinBlues	harfnim/autohint/style.html#latinBlues	const latinBlues		27

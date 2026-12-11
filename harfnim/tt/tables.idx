@@ -1,0 +1,14 @@
+nimTitle	tables	harfnim/tt/tables.html	module harfnim/tt/tables		0
+nim	MaxpLimits	harfnim/tt/tables.html#MaxpLimits	object MaxpLimits		14
+nim	GaspRange	harfnim/tt/tables.html#GaspRange	object GaspRange		34
+nim	BytecodeTables	harfnim/tt/tables.html#BytecodeTables	object BytecodeTables		39
+nim	gaspGridfit	harfnim/tt/tables.html#gaspGridfit	const gaspGridfit		52
+nim	gaspDogray	harfnim/tt/tables.html#gaspDogray	const gaspDogray		54
+nim	gaspSymmetricGridfit	harfnim/tt/tables.html#gaspSymmetricGridfit	const gaspSymmetricGridfit		56
+nim	gaspSymmetricSmoothing	harfnim/tt/tables.html#gaspSymmetricSmoothing	const gaspSymmetricSmoothing		58
+nim	parseMaxpLimits	harfnim/tt/tables.html#parseMaxpLimits,openArray[uint8]	proc parseMaxpLimits(bytes: openArray[uint8]): tuple[ok: bool, lim: MaxpLimits]		64
+nim	parseGasp	harfnim/tt/tables.html#parseGasp,openArray[uint8]	proc parseGasp(bytes: openArray[uint8]): tuple[ok: bool, ranges: seq[GaspRange]]		92
+nim	parseCvt	harfnim/tt/tables.html#parseCvt,openArray[uint8]	proc parseCvt(bytes: openArray[uint8]): tuple[ok: bool, cvt: seq[int16]]		106
+nim	loadBytecodeTables	harfnim/tt/tables.html#loadBytecodeTables,ShaperFont	proc loadBytecodeTables(f: ShaperFont): tuple[ok: bool, t: BytecodeTables]		117
+nim	preferInterpreter	harfnim/tt/tables.html#preferInterpreter,BytecodeTables	proc preferInterpreter(t: BytecodeTables): bool		151
+nim	gaspBehavior	harfnim/tt/tables.html#gaspBehavior,BytecodeTables,int	proc gaspBehavior(t: BytecodeTables; ppem: int): uint16		157

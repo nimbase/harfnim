@@ -1,0 +1,16 @@
+nimTitle	hinted	harfnim/hinted.html	module harfnim/hinted		0
+nim	clearThreadHintCaches	harfnim/hinted.html#clearThreadHintCaches	proc clearThreadHintCaches()		22
+nim	heAuto	harfnim/hinted.html#heAuto	HintEngine.heAuto		29
+nim	heInterpreter	harfnim/hinted.html#heInterpreter	HintEngine.heInterpreter		29
+nim	heAutohint	harfnim/hinted.html#heAutohint	HintEngine.heAutohint		29
+nim	heNone	harfnim/hinted.html#heNone	HintEngine.heNone		29
+nim	HintEngine	harfnim/hinted.html#HintEngine	enum HintEngine		29
+nim	hoMissing	harfnim/hinted.html#hoMissing	HintOutcome.hoMissing		36
+nim	hoUnhinted	harfnim/hinted.html#hoUnhinted	HintOutcome.hoUnhinted		36
+nim	hoInterpreter	harfnim/hinted.html#hoInterpreter	HintOutcome.hoInterpreter		36
+nim	hoAutohint	harfnim/hinted.html#hoAutohint	HintOutcome.hoAutohint		36
+nim	HintOutcome	harfnim/hinted.html#HintOutcome	enum HintOutcome		36
+nim	maxHintPpem	harfnim/hinted.html#maxHintPpem	const maxHintPpem		43
+nim	drawn	harfnim/hinted.html#drawn,HintOutcome	proc drawn(o: HintOutcome): bool		48
+nim	emitTrueTypeContour	harfnim/hinted.html#emitTrueTypeContour,openArray[tuple[int32,int32,bool]],proc(DrawOp)	proc emitTrueTypeContour(pts: openArray[tuple[x, y: int32, onCurve: bool]];\n                    cb: proc (op: DrawOp) {.closure.})		55
+nim	drawHintedGlyph	harfnim/hinted.html#drawHintedGlyph,ShaperFont,GlyphId,float64,proc(DrawOp)	proc drawHintedGlyph(f: ShaperFont; gid: GlyphId; ppem: float64;\n                cb: proc (op: DrawOp) {.closure.};\n                target = smoothTarget(smLight); engine = heAuto): HintOutcome		162

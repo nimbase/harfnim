@@ -1,0 +1,15 @@
+nimTitle	store	harfnim/tt/store.html	module harfnim/tt/store		0
+nim	TtStorage	harfnim/tt/store.html#TtStorage	object TtStorage		12
+nim	TtCvt	harfnim/tt/store.html#TtCvt	object TtCvt		15
+nim	newStorage	harfnim/tt/store.html#newStorage,int	proc newStorage(cap: int): TtStorage		19
+nim	len	harfnim/tt/store.html#len,TtStorage	proc len(s: TtStorage): int		22
+nim	get	harfnim/tt/store.html#get,TtStorage,int	proc get(s: TtStorage; ix: int): int32		24
+nim	set	harfnim/tt/store.html#set,TtStorage,int,int32	proc set(s: var TtStorage; ix: int; v: int32)		29
+nim	newCvt	harfnim/tt/store.html#newCvt,int	proc newCvt(cap: int): TtCvt		34
+nim	len	harfnim/tt/store.html#len,TtCvt	proc len(c: TtCvt): int		37
+nim	get	harfnim/tt/store.html#get,TtCvt,int	proc get(c: TtCvt; ix: int): int32		39
+nim	set	harfnim/tt/store.html#set,TtCvt,int,int32	proc set(c: var TtCvt; ix: int; v: int32)		44
+nim	scaleCvt	harfnim/tt/store.html#scaleCvt,openArray[int16],int32	proc scaleCvt(raw: openArray[int16]; scale: int32): seq[int32]		49
+nimgrp	get	harfnim/tt/store.html#get-procs-all	proc		24
+nimgrp	len	harfnim/tt/store.html#len-procs-all	proc		22
+nimgrp	set	harfnim/tt/store.html#set-procs-all	proc		29

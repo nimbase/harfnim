@@ -67,6 +67,7 @@
       <li><a class="reference" href="#DeltaSetIndexMap" title="DeltaSetIndexMap = object
   ok*: bool                  ## True when parsing succeeded.
   entries*: seq[uint32]      ## Packed outer and inner indexes.">DeltaSetIndexMap</a></li>
+<li><a class="reference" href="#MvarRecord" title="MvarRecord = tuple[tag: uint32, outer, inner: uint16]">MvarRecord</a></li>
 <li><a class="reference" href="#VarData" title="VarData = object
   regionIndexes*: seq[int]   ## Region indexes.
   deltas*: seq[seq[int32]]   ## Delta rows.">VarData</a></li>
@@ -129,7 +130,7 @@
     
     <div id="tocRoot"></div>
     
-    <p class="module-desc"><p>Item variation store and delta-set index maps (HVAR/VVAR).</p>
+    <p class="module-desc"><p>Item variation store and delta-set index maps (HVAR/VVAR/MVAR).</p>
 <p>Parses the shared <tt class="docutils literal"><span class="pre"><span class="Identifier">ItemVariationStore</span></span></tt> (regions + delta sets) and the per-glyph <tt class="docutils literal"><span class="pre"><span class="Identifier">DeltaSetIndexMap</span></span></tt>s that HVAR/VVAR use for advance adjustments, and evaluates deltas at normalized coordinates. Malformed data yields <tt class="docutils literal"><span class="pre"><span class="Identifier">ok</span> <span class="Operator">==</span> <span class="Identifier">false</span></span></tt> (contained); the font then behaves as static. Only advance maps are consumed for now (LSB/RSB/TSB/BSB side-bearing maps are a follow-up).</p>
 </p>
     <div class="section" id="7">
@@ -142,6 +143,14 @@
   <dd>
     
     Delta set index mapping.
+    
+  </dd>
+</div>
+<div id="MvarRecord">
+  <dt><pre><a href="#MvarRecord"><span class="Identifier">MvarRecord</span></a> <span class="Other">=</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">tag</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">,</span> <span class="Identifier">outer</span><span class="Other">,</span> <span class="Identifier">inner</span><span class="Other">:</span> <span class="Identifier">uint16</span><span class="Other">]</span></pre></dt>
+  <dd>
+    
+    One MVAR value record: metric tag plus delta-set indexes.
     
   </dd>
 </div>
@@ -209,8 +218,8 @@
 </div>
 <div id="mapVarIndex-procs-all">
   <div id="mapVarIndex,DeltaSetIndexMap,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#mapVarIndex%2CDeltaSetIndexMap%2Cint"><span class="Identifier">mapVarIndex</span></a><span class="Other">(</span><span class="Identifier">m</span><span class="Other">:</span> <a href="#DeltaSetIndexMap"><span class="Identifier">DeltaSetIndexMap</span></a><span class="Other">;</span> <span class="Identifier">gid</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">uint32</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#mapVarIndex%2CDeltaSetIndexMap%2Cint"><span class="Identifier">mapVarIndex</span></a><span class="Other">(</span><span class="Identifier">m</span><span class="Other">:</span> <a href="#DeltaSetIndexMap"><span class="Identifier">DeltaSetIndexMap</span></a><span class="Other">;</span> <span class="Identifier">gid</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">uint32</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Glyph id to packed variation index; out-of-range glyphs and malformed maps yield the no-variation sentinel.
@@ -234,7 +243,7 @@
 <div id="parseItemVariationStore-procs-all">
   <div id="parseItemVariationStore,seq[uint8],int,int">
   <dt><pre><span class="Keyword">proc</span> <a href="#parseItemVariationStore%2Cseq%5Buint8%5D%2Cint%2Cint"><span class="Identifier">parseItemVariationStore</span></a><span class="Other">(</span><span class="Identifier">bytes</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">uint8</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">off</span><span class="Other">,</span> <span class="Identifier">len</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <a href="#VarStore"><span class="Identifier">VarStore</span></a> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Parses an item variation store, yielding empty on bad input.
@@ -245,8 +254,8 @@
 </div>
 <div id="parseVarStore-procs-all">
   <div id="parseVarStore,seq[uint8],int,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#parseVarStore%2Cseq%5Buint8%5D%2Cint%2Cint"><span class="Identifier">parseVarStore</span></a><span class="Other">(</span><span class="Identifier">bytes</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">uint8</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">off</span><span class="Other">,</span> <span class="Identifier">len</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <a href="#VarStore"><span class="Identifier">VarStore</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#parseVarStore%2Cseq%5Buint8%5D%2Cint%2Cint"><span class="Identifier">parseVarStore</span></a><span class="Other">(</span><span class="Identifier">bytes</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">uint8</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">off</span><span class="Other">,</span> <span class="Identifier">len</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <a href="#VarStore"><span class="Identifier">VarStore</span></a> {.<span class="Identifier">inline</span><span class="Other">,</span>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Parses a variation store, yielding empty on bad input.
@@ -277,7 +286,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-20 16:50:37 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:15:25 UTC</small>
       </div>
     </div>
   </div>

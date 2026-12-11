@@ -1,0 +1,27 @@
+nimTitle	session	harfnim/tt/session.html	module harfnim/tt/session		0
+nim	tsNone	harfnim/tt/session.html#tsNone	TtStatus.tsNone		43
+nim	tsOff	harfnim/tt/session.html#tsOff	TtStatus.tsOff		43
+nim	tsOk	harfnim/tt/session.html#tsOk	TtStatus.tsOk		43
+nim	TtStatus	harfnim/tt/session.html#TtStatus	enum TtStatus		43
+nim	tdIgnore	harfnim/tt/session.html#tdIgnore	TtDropout.tdIgnore		50
+nim	tdSimpleWithStubs	harfnim/tt/session.html#tdSimpleWithStubs	TtDropout.tdSimpleWithStubs		50
+nim	tdSimple	harfnim/tt/session.html#tdSimple	TtDropout.tdSimple		50
+nim	tdSmartWithStubs	harfnim/tt/session.html#tdSmartWithStubs	TtDropout.tdSmartWithStubs		50
+nim	tdSmart	harfnim/tt/session.html#tdSmart	TtDropout.tdSmart		50
+nim	TtDropout	harfnim/tt/session.html#TtDropout	enum TtDropout		50
+nim	TtHintResult	harfnim/tt/session.html#TtHintResult	object TtHintResult		57
+nim	TtSession	harfnim/tt/session.html#TtSession	type TtSession		63
+nim	clearThreadTtCaches	harfnim/tt/session.html#clearThreadTtCaches	proc clearThreadTtCaches()		90
+nim	cachedTables	harfnim/tt/session.html#cachedTables,ShaperFont	proc cachedTables(f: ShaperFont): tuple[ok: bool, t: BytecodeTables]		104
+nim	dropoutFromScan	harfnim/tt/session.html#dropoutFromScan,bool,int32	proc dropoutFromScan(scanControl: bool; scanType: int32): TtDropout		124
+nim	glyphProgram	harfnim/tt/session.html#glyphProgram,SfntFont,uint32	proc glyphProgram(f: SfntFont; gid: uint32): tuple[composite: bool, code: seq[uint8]]		136
+nim	toGlyphOutline	harfnim/tt/session.html#toGlyphOutline,seq[TTContour]	proc toGlyphOutline(cs: seq[TTContour]): GlyphOutline		162
+nim	TtComp	harfnim/tt/session.html#TtComp	object TtComp		173
+nim	parseComposite	harfnim/tt/session.html#parseComposite,SfntFont,uint32	proc parseComposite(f: SfntFont; gid: uint32): tuple[ok: bool, comps: seq[TtComp],\n    code: seq[uint8]]		183
+nim	runGlyphProg	harfnim/tt/session.html#runGlyphProg,TtSession,seq[uint8],TtZone,bool	proc runGlyphProg(sess: TtSession; code: seq[uint8]; zone: TtZone; isComposite: bool): tuple[\n    zone: TtZone, dropout: TtDropout]		290
+nim	extractContours	harfnim/tt/session.html#extractContours,TtZone	proc extractContours(gz: TtZone): seq[HintedContour]		316
+nim	hintSimple	harfnim/tt/session.html#hintSimple,TtSession,uint32,seq[uint8]	proc hintSimple(sess: TtSession; gid: uint32; code: seq[uint8]): tuple[ok: bool,\n    contours: seq[HintedContour], dropout: TtDropout]		336
+nim	hintComposite	harfnim/tt/session.html#hintComposite,TtSession,uint32,seq[TtComp],seq[uint8],int	proc hintComposite(sess: TtSession; gid: uint32; comps: seq[TtComp];\n              code: seq[uint8]; depth: int = 0): TtHintResult		376
+nim	reconfigure	harfnim/tt/session.html#reconfigure,ShaperFont,BytecodeTables,int32,int32,Target	proc reconfigure(f: ShaperFont; t: BytecodeTables; ppem, xScale: int32;\n            target: Target): TtSession		544
+nim	getSession	harfnim/tt/session.html#getSession,ShaperFont,BytecodeTables,float64,Target	proc getSession(f: ShaperFont; t: BytecodeTables; ppem: float64; target: Target): TtSession		576
+nim	hintGlyphTT	harfnim/tt/session.html#hintGlyphTT,ShaperFont,uint32,float64,Target	proc hintGlyphTT(f: ShaperFont; gid: uint32; ppem: float64; t: Target): TtHintResult		589

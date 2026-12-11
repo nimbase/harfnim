@@ -1,0 +1,19 @@
+nimTitle	zone	harfnim/tt/zone.html	module harfnim/tt/zone		0
+nim	phantomCount	harfnim/tt/zone.html#phantomCount	const phantomCount		18
+nim	zpTwilight	harfnim/tt/zone.html#zpTwilight	const zpTwilight		19
+nim	zpGlyph	harfnim/tt/zone.html#zpGlyph	const zpGlyph		20
+nim	TtPoint	harfnim/tt/zone.html#TtPoint	object TtPoint		23
+nim	TtZone	harfnim/tt/zone.html#TtZone	object TtZone		33
+nim	pointCount	harfnim/tt/zone.html#pointCount,TtZone	proc pointCount(z: TtZone): int		38
+nim	contourStart	harfnim/tt/zone.html#contourStart,TtZone,int	proc contourStart(z: TtZone; ci: int): int		40
+nim	contourEnd	harfnim/tt/zone.html#contourEnd,TtZone,int	proc contourEnd(z: TtZone; ci: int): int		43
+nim	checkPoint	harfnim/tt/zone.html#checkPoint,TtZone,int	proc checkPoint(z: TtZone; ix: int)		46
+nim	touch	harfnim/tt/zone.html#touch,TtZone,int,TtAxis	proc touch(z: var TtZone; ix: int; axis: TtAxis)		52
+nim	untouch	harfnim/tt/zone.html#untouch,TtZone,int,TtAxis	proc untouch(z: var TtZone; ix: int; axis: TtAxis)		61
+nim	isTouched	harfnim/tt/zone.html#isTouched,TtZone,int,TtAxis	proc isTouched(z: TtZone; ix: int; axis: TtAxis): bool		70
+nim	buildZone	harfnim/tt/zone.html#buildZone,GlyphOutline,int32,int32,int32,int32,int32,int32	proc buildZone(glyph: GlyphOutline; xScale, yScale: int32;\n          lsb, advance, tsb, vadvance: int32): TtZone		77
+nim	flipOnCurve	harfnim/tt/zone.html#flipOnCurve,TtZone,int	proc flipOnCurve(z: var TtZone; ix: int)		114
+nim	setOnCurve	harfnim/tt/zone.html#setOnCurve,TtZone,int,int,bool	proc setOnCurve(z: var TtZone; lo, hi: int; on: bool)		119
+nim	iupShift	harfnim/tt/zone.html#iupShift,TtZone,TtAxis,int,int,int	proc iupShift(z: var TtZone; axis: TtAxis; p1, p2, rf: int)		130
+nim	iupInterpolate	harfnim/tt/zone.html#iupInterpolate,TtZone,TtAxis,int,int,int,int	proc iupInterpolate(z: var TtZone; axis: TtAxis; p1, p2, r1, r2: int)		149
+nim	iupContour	harfnim/tt/zone.html#iupContour,TtZone,int,TtAxis	proc iupContour(z: var TtZone; ci: int; axis: TtAxis)		187

@@ -1,0 +1,24 @@
+nimTitle	topo	harfnim/autohint/topo.html	module harfnim/autohint/topo		0
+nim	dimHorizontal	harfnim/autohint/topo.html#dimHorizontal	Dimension.dimHorizontal		12
+nim	dimVertical	harfnim/autohint/topo.html#dimVertical	Dimension.dimVertical		12
+nim	Dimension	harfnim/autohint/topo.html#Dimension	enum Dimension		12
+nim	TopoFlags	harfnim/autohint/topo.html#TopoFlags	type TopoFlags		16
+nim	tfNormal	harfnim/autohint/topo.html#tfNormal	const tfNormal		19
+nim	tfRound	harfnim/autohint/topo.html#tfRound	const tfRound		20
+nim	tfSerif	harfnim/autohint/topo.html#tfSerif	const tfSerif		21
+nim	tfDone	harfnim/autohint/topo.html#tfDone	const tfDone		22
+nim	tfNeutral	harfnim/autohint/topo.html#tfNeutral	const tfNeutral		23
+nim	Segment	harfnim/autohint/topo.html#Segment	object Segment		26
+nim	Edge	harfnim/autohint/topo.html#Edge	object Edge		42
+nim	Axis	harfnim/autohint/topo.html#Axis	object Axis		57
+nim	hasLink	harfnim/autohint/topo.html#hasLink,Segment	proc hasLink(s: Segment): bool		63
+nim	hasSerif	harfnim/autohint/topo.html#hasSerif,Segment	proc hasSerif(s: Segment): bool		64
+nim	hasEdge	harfnim/autohint/topo.html#hasEdge,Segment	proc hasEdge(s: Segment): bool		65
+nim	hasLinkE	harfnim/autohint/topo.html#hasLinkE,Edge	proc hasLinkE(e: Edge): bool		66
+nim	hasSerifE	harfnim/autohint/topo.html#hasSerifE,Edge	proc hasSerifE(e: Edge): bool		67
+nim	resetAxis	harfnim/autohint/topo.html#resetAxis,Axis,Dimension,Orientation	proc resetAxis(a: var Axis; dim: Dimension; o: Orientation)		69
+nim	insertEdge	harfnim/autohint/topo.html#insertEdge,Axis,Edge,bool	proc insertEdge(a: var Axis; e: Edge; topToBottom: bool)		78
+nim	appendSegToEdge	harfnim/autohint/topo.html#appendSegToEdge,Axis,int,int	proc appendSegToEdge(a: var Axis; segIx, edgeIx: int)		94
+nim	computeSegments	harfnim/autohint/topo.html#computeSegments,AhOutline,Axis	proc computeSegments(o: var AhOutline; a: var Axis): bool		133
+nim	linkSegments	harfnim/autohint/topo.html#linkSegments,AhOutline,Axis,int32	proc linkSegments(o: AhOutline; a: var Axis; maxWidth: int32)		244
+nim	assignUVs	harfnim/autohint/topo.html#assignUVs,AhOutline,Dimension	proc assignUVs(o: var AhOutline; dim: Dimension)		295

@@ -1,0 +1,8 @@
+nimTitle	plan	harfnim/ot/plan.html	module harfnim/ot/plan		0
+nim	substitution	harfnim/ot/plan.html#substitution	LayoutKind.substitution		9
+nim	positioning	harfnim/ot/plan.html#positioning	LayoutKind.positioning		9
+nim	LayoutKind	harfnim/ot/plan.html#LayoutKind	enum LayoutKind		9
+nim	LayoutTags	harfnim/ot/plan.html#LayoutTags	type LayoutTags		11
+nim	CompiledLayout	harfnim/ot/plan.html#CompiledLayout	type CompiledLayout		12
+nim	matches	harfnim/ot/plan.html#matches,CompiledLayout,Option[GsubData],Option[GposData],LayoutTags,openArray[Feature]	proc matches(plan: CompiledLayout; gsub: Option[GsubData]; gpos: Option[GposData];\n        tags: LayoutTags; features: openArray[Feature]): bool		21
+nim	compileLayout	harfnim/ot/plan.html#compileLayout,Option[GsubData],Option[GposData],LayoutTags,openArray[Feature]	proc compileLayout(gsub: Option[GsubData]; gpos: Option[GposData]; tags: LayoutTags;\n              features: openArray[Feature]): CompiledLayout		26

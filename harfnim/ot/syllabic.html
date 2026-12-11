@@ -147,7 +147,7 @@
                          <span class="Identifier">brokenType</span><span class="Other">,</span> <span class="Identifier">dottedCategory</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">;</span>
                          <span class="Identifier">rephaCategory</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><span class="Identifier">uint8</span><span class="Other">]</span><span class="Other">;</span>
                          <span class="Identifier">dottedPosition</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><span class="Identifier">uint8</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Inserts a dotted circle into every broken syllable (<tt class="docutils literal"><span class="pre"><span class="Identifier">syllable</span> <span class="Operator">&amp;</span> <span class="HexNumber">0x0F</span> <span class="Operator">==</span> <span class="Identifier">brokenType</span></span></tt>). The circle takes the current glyph's mask, cluster, and syllable, plus <tt class="docutils literal"><span class="pre"><span class="Identifier">dottedCategory</span></span></tt> (and <tt class="docutils literal"><span class="pre"><span class="Identifier">dottedPosition</span></span></tt> when given). When the broken syllable starts with a repha, the circle goes after it. Returns false when skipped or when the font lacks U+25CC.
@@ -178,7 +178,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-20 16:50:39 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:15:26 UTC</small>
       </div>
     </div>
   </div>

@@ -84,6 +84,10 @@
                  gsubScript: Option[Tag] = none(Tag)): ShaperKind</a></li>
 
 </ul>
+<ul class="simple nested-toc-section">chooseGposScript
+  <li><a class="reference" href="#chooseGposScript%2CGposData%2COption%5BScript%5D%2CTag" title="chooseGposScript(gpos: GposData; script: Option[Script]; oldTag: Tag): Tag">chooseGposScript(gpos: GposData; script: Option[Script]; oldTag: Tag): Tag</a></li>
+
+</ul>
 <ul class="simple nested-toc-section">chooseGsubScript
   <li><a class="reference" href="#chooseGsubScript%2CGsubData%2COption%5BScript%5D%2CTag" title="chooseGsubScript(gsub: GsubData; script: Option[Script]; oldTag: Tag): Tag">chooseGsubScript(gsub: GsubData; script: Option[Script]; oldTag: Tag): Tag</a></li>
 
@@ -157,13 +161,25 @@
 </div>
 
 </div>
+<div id="chooseGposScript-procs-all">
+  <div id="chooseGposScript,GposData,Option[Script],Tag">
+  <dt><pre><span class="Keyword">proc</span> <a href="#chooseGposScript%2CGposData%2COption%5BScript%5D%2CTag"><span class="Identifier">chooseGposScript</span></a><span class="Other">(</span><span class="Identifier">gpos</span><span class="Other">:</span> <a href="gpos.html#GposData"><span class="Identifier">GposData</span></a><span class="Other">;</span> <span class="Identifier">script</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="../script.html#Script"><span class="Identifier">Script</span></a><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">oldTag</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">)</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Resolves GPOS independently; the table can contain different scripts.
+    
+  </dd>
+</div>
+
+</div>
 <div id="chooseGsubScript-procs-all">
   <div id="chooseGsubScript,GsubData,Option[Script],Tag">
   <dt><pre><span class="Keyword">proc</span> <a href="#chooseGsubScript%2CGsubData%2COption%5BScript%5D%2CTag"><span class="Identifier">chooseGsubScript</span></a><span class="Other">(</span><span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span> <span class="Identifier">script</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="../script.html#Script"><span class="Identifier">Script</span></a><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">oldTag</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">)</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a> {.
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
-    Resolves the shaping script tag against the font: the first preferred tag present in GSUB, else DFLT when present, else the old tag (preserving the previous no-table behaviour).
+    Resolves the preferred script tag against the GSUB table.
     
   </dd>
 </div>
@@ -171,8 +187,8 @@
 </div>
 <div id="gposHasMark-procs-all">
   <div id="gposHasMark,GposData,Tag,Tag">
-  <dt><pre><span class="Keyword">proc</span> <a href="#gposHasMark%2CGposData%2CTag%2CTag"><span class="Identifier">gposHasMark</span></a><span class="Other">(</span><span class="Identifier">gpos</span><span class="Other">:</span> <a href="gpos.html#GposData"><span class="Identifier">GposData</span></a><span class="Other">;</span> <span class="Identifier">scriptTag</span><span class="Other">,</span> <span class="Identifier">langTag</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#gposHasMark%2CGposData%2CTag%2CTag"><span class="Identifier">gposHasMark</span></a><span class="Other">(</span><span class="Identifier">gpos</span><span class="Other">:</span> <a href="gpos.html#GposData"><span class="Identifier">GposData</span></a><span class="Other">;</span> <span class="Identifier">scriptTag</span><span class="Other">,</span> <span class="Identifier">langTag</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Whether the <tt class="docutils literal"><span class="pre"><span class="Identifier">mark</span></span></tt> feature resolves to lookups for the script. Mirrors harfrust <tt class="docutils literal"><span class="pre"><span class="Identifier">plan</span><span class="Operator">.</span><span class="Identifier">has_gpos_mark</span></span></tt> (used to gate Hebrew presentation-form composition).
@@ -226,7 +242,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-20 16:50:39 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:15:26 UTC</small>
       </div>
     </div>
   </div>

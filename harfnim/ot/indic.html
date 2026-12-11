@@ -173,7 +173,12 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">applyIndicGsub
-  <li><a class="reference" href="#applyIndicGsub%2CBuffer%2CShaperFont%2CGsubData%2CTag%2CTag%2CopenArray%5BFeature%5D%2CIndicShapePlan" title="applyIndicGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;
+  <li><a class="reference" href="#applyIndicGsub%2CBuffer%2CShaperFont%2CGsubData%2CLayoutFeatures%2CopenArray%5BFeature%5D%2CIndicShapePlan" title="applyIndicGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;
+               resolved: LayoutFeatures; userFeatures: openArray[Feature];
+               plan: var IndicShapePlan)">applyIndicGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;
+               resolved: LayoutFeatures; userFeatures: openArray[Feature];
+               plan: var IndicShapePlan)</a></li>
+<li><a class="reference" href="#applyIndicGsub%2CBuffer%2CShaperFont%2CGsubData%2CTag%2CTag%2CopenArray%5BFeature%5D%2CIndicShapePlan" title="applyIndicGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;
                scriptTag, langTag: Tag; userFeatures: openArray[Feature];
                plan: var IndicShapePlan)">applyIndicGsub(buf: var Buffer; sf: ShaperFont; gsub: GsubData;
                scriptTag, langTag: Tag; userFeatures: openArray[Feature];
@@ -229,6 +234,9 @@
 <ul class="simple nested-toc-section">newIndicShapePlan
   <li><a class="reference" href="#newIndicShapePlan%2CGsubData%2CTag%2CTag%2COption%5BScript%5D" title="newIndicShapePlan(gsub: GsubData; scriptTag, langTag: Tag;
                   script: Option[Script]): IndicShapePlan">newIndicShapePlan(gsub: GsubData; scriptTag, langTag: Tag;
+                  script: Option[Script]): IndicShapePlan</a></li>
+<li><a class="reference" href="#newIndicShapePlan%2CGsubData%2CTag%2CLayoutFeatures%2COption%5BScript%5D" title="newIndicShapePlan(gsub: GsubData; scriptTag: Tag; resolved: LayoutFeatures;
+                  script: Option[Script]): IndicShapePlan">newIndicShapePlan(gsub: GsubData; scriptTag: Tag; resolved: LayoutFeatures;
                   script: Option[Script]): IndicShapePlan</a></li>
 
 </ul>
@@ -544,10 +552,10 @@
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
     <div id="applyIndicGsub-procs-all">
-  <div id="applyIndicGsub,Buffer,ShaperFont,GsubData,Tag,Tag,openArray[Feature],IndicShapePlan">
-  <dt><pre><span class="Keyword">proc</span> <a href="#applyIndicGsub%2CBuffer%2CShaperFont%2CGsubData%2CTag%2CTag%2CopenArray%5BFeature%5D%2CIndicShapePlan"><span class="Identifier">applyIndicGsub</span></a><span class="Other">(</span><span class="Identifier">buf</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#Buffer"><span class="Identifier">Buffer</span></a><span class="Other">;</span> <span class="Identifier">sf</span><span class="Other">:</span> <a href="../font.html#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span>
-                    <span class="Identifier">scriptTag</span><span class="Other">,</span> <span class="Identifier">langTag</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">;</span> <span class="Identifier">userFeatures</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="../feature.html#Feature"><span class="Identifier">Feature</span></a><span class="Other">]</span><span class="Other">;</span>
-                    <span class="Identifier">plan</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#IndicShapePlan"><span class="Identifier">IndicShapePlan</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">FontError</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="applyIndicGsub,Buffer,ShaperFont,GsubData,LayoutFeatures,openArray[Feature],IndicShapePlan">
+  <dt><pre><span class="Keyword">proc</span> <a href="#applyIndicGsub%2CBuffer%2CShaperFont%2CGsubData%2CLayoutFeatures%2CopenArray%5BFeature%5D%2CIndicShapePlan"><span class="Identifier">applyIndicGsub</span></a><span class="Other">(</span><span class="Identifier">buf</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#Buffer"><span class="Identifier">Buffer</span></a><span class="Other">;</span> <span class="Identifier">sf</span><span class="Other">:</span> <a href="../font.html#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span>
+                    <span class="Identifier">resolved</span><span class="Other">:</span> <a href="featuremap.html#LayoutFeatures"><span class="Identifier">LayoutFeatures</span></a><span class="Other">;</span> <span class="Identifier">userFeatures</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="../feature.html#Feature"><span class="Identifier">Feature</span></a><span class="Other">]</span><span class="Other">;</span>
+                    <span class="Identifier">plan</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#IndicShapePlan"><span class="Identifier">IndicShapePlan</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -555,11 +563,22 @@
     
   </dd>
 </div>
+<div id="applyIndicGsub,Buffer,ShaperFont,GsubData,Tag,Tag,openArray[Feature],IndicShapePlan">
+  <dt><pre><span class="Keyword">proc</span> <a href="#applyIndicGsub%2CBuffer%2CShaperFont%2CGsubData%2CTag%2CTag%2CopenArray%5BFeature%5D%2CIndicShapePlan"><span class="Identifier">applyIndicGsub</span></a><span class="Other">(</span><span class="Identifier">buf</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#Buffer"><span class="Identifier">Buffer</span></a><span class="Other">;</span> <span class="Identifier">sf</span><span class="Other">:</span> <a href="../font.html#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span>
+                    <span class="Identifier">scriptTag</span><span class="Other">,</span> <span class="Identifier">langTag</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">;</span> <span class="Identifier">userFeatures</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="../feature.html#Feature"><span class="Identifier">Feature</span></a><span class="Other">]</span><span class="Other">;</span>
+                    <span class="Identifier">plan</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#IndicShapePlan"><span class="Identifier">IndicShapePlan</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
 
 </div>
 <div id="catFlag-procs-all">
   <div id="catFlag,uint8">
-  <dt><pre><span class="Keyword">proc</span> <a href="#catFlag%2Cuint8"><span class="Identifier">catFlag</span></a><span class="Other">(</span><span class="Identifier">c</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">uint32</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#catFlag%2Cuint8"><span class="Identifier">catFlag</span></a><span class="Other">(</span><span class="Identifier">c</span><span class="Other">:</span> <span class="Identifier">uint8</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">uint32</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Single category bit, zero past 31.
@@ -571,7 +590,7 @@
 <div id="finalReorderingIndic-procs-all">
   <div id="finalReorderingIndic,Buffer,ShaperFont,IndicShapePlan">
   <dt><pre><span class="Keyword">proc</span> <a href="#finalReorderingIndic%2CBuffer%2CShaperFont%2CIndicShapePlan"><span class="Identifier">finalReorderingIndic</span></a><span class="Other">(</span><span class="Identifier">buf</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#Buffer"><span class="Identifier">Buffer</span></a><span class="Other">;</span> <span class="Identifier">sf</span><span class="Other">:</span> <a href="../font.html#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">plan</span><span class="Other">:</span> <a href="#IndicShapePlan"><span class="Identifier">IndicShapePlan</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     GSUB-pause callback: per-syllable final reordering.
@@ -619,8 +638,8 @@
 <div id="initialReorderingIndic-procs-all">
   <div id="initialReorderingIndic,Buffer,ShaperFont,GsubData,IndicShapePlan">
   <dt><pre><span class="Keyword">proc</span> <a href="#initialReorderingIndic%2CBuffer%2CShaperFont%2CGsubData%2CIndicShapePlan"><span class="Identifier">initialReorderingIndic</span></a><span class="Other">(</span><span class="Identifier">buf</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="../buffer.html#Buffer"><span class="Identifier">Buffer</span></a><span class="Other">;</span> <span class="Identifier">sf</span><span class="Other">:</span> <a href="../font.html#ShaperFont"><span class="Identifier">ShaperFont</span></a><span class="Other">;</span> <span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span>
-                            <span class="Identifier">plan</span><span class="Other">:</span> <a href="#IndicShapePlan"><span class="Identifier">IndicShapePlan</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">FontError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+                            <span class="Identifier">plan</span><span class="Other">:</span> <a href="#IndicShapePlan"><span class="Identifier">IndicShapePlan</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     GSUB-pause callback: consonant-position refinement, dotted-circle insertion for broken syllables, then per-syllable initial reordering.
@@ -631,7 +650,7 @@
 </div>
 <div id="isConsonant-procs-all">
   <div id="isConsonant,GlyphInfo">
-  <dt><pre><span class="Keyword">proc</span> <a href="#isConsonant%2CGlyphInfo"><span class="Identifier">isConsonant</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#isConsonant%2CGlyphInfo"><span class="Identifier">isConsonant</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     True for consonant glyphs, ignoring ligated ones.
@@ -642,7 +661,7 @@
 </div>
 <div id="isHalant-procs-all">
   <div id="isHalant,GlyphInfo">
-  <dt><pre><span class="Keyword">proc</span> <a href="#isHalant%2CGlyphInfo"><span class="Identifier">isHalant</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#isHalant%2CGlyphInfo"><span class="Identifier">isHalant</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     True for halant glyphs, ignoring ligated ones.
@@ -653,7 +672,7 @@
 </div>
 <div id="isJoiner-procs-all">
   <div id="isJoiner,GlyphInfo">
-  <dt><pre><span class="Keyword">proc</span> <a href="#isJoiner%2CGlyphInfo"><span class="Identifier">isJoiner</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#isJoiner%2CGlyphInfo"><span class="Identifier">isJoiner</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     True for joiner glyphs, ignoring ligated ones.
@@ -664,7 +683,7 @@
 </div>
 <div id="isOneOf-procs-all">
   <div id="isOneOf,GlyphInfo,uint32">
-  <dt><pre><span class="Keyword">proc</span> <a href="#isOneOf%2CGlyphInfo%2Cuint32"><span class="Identifier">isOneOf</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">;</span> <span class="Identifier">flags</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#isOneOf%2CGlyphInfo%2Cuint32"><span class="Identifier">isOneOf</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">;</span> <span class="Identifier">flags</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -676,7 +695,7 @@
 </div>
 <div id="ligatedAndDidntMultiply-procs-all">
   <div id="ligatedAndDidntMultiply,GlyphInfo">
-  <dt><pre><span class="Keyword">proc</span> <a href="#ligatedAndDidntMultiply%2CGlyphInfo"><span class="Identifier">ligatedAndDidntMultiply</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#ligatedAndDidntMultiply%2CGlyphInfo"><span class="Identifier">ligatedAndDidntMultiply</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="../buffer.html#GlyphInfo"><span class="Identifier">GlyphInfo</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -689,6 +708,16 @@
 <div id="newIndicShapePlan-procs-all">
   <div id="newIndicShapePlan,GsubData,Tag,Tag,Option[Script]">
   <dt><pre><span class="Keyword">proc</span> <a href="#newIndicShapePlan%2CGsubData%2CTag%2CTag%2COption%5BScript%5D"><span class="Identifier">newIndicShapePlan</span></a><span class="Other">(</span><span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span> <span class="Identifier">scriptTag</span><span class="Other">,</span> <span class="Identifier">langTag</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">;</span>
+                       <span class="Identifier">script</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="../script.html#Script"><span class="Identifier">Script</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <a href="#IndicShapePlan"><span class="Identifier">IndicShapePlan</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
+<div id="newIndicShapePlan,GsubData,Tag,LayoutFeatures,Option[Script]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#newIndicShapePlan%2CGsubData%2CTag%2CLayoutFeatures%2COption%5BScript%5D"><span class="Identifier">newIndicShapePlan</span></a><span class="Other">(</span><span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span> <span class="Identifier">scriptTag</span><span class="Other">:</span> <a href="../tag.html#Tag"><span class="Identifier">Tag</span></a><span class="Other">;</span> <span class="Identifier">resolved</span><span class="Other">:</span> <a href="featuremap.html#LayoutFeatures"><span class="Identifier">LayoutFeatures</span></a><span class="Other">;</span>
                        <span class="Identifier">script</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="../script.html#Script"><span class="Identifier">Script</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <a href="#IndicShapePlan"><span class="Identifier">IndicShapePlan</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
@@ -738,7 +767,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-11-20 16:50:39 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:15:26 UTC</small>
       </div>
     </div>
   </div>

@@ -1,0 +1,18 @@
+nimTitle	graphics	harfnim/tt/graphics.html	module harfnim/tt/graphics		0
+nim	axBoth	harfnim/tt/graphics.html#axBoth	TtAxis.axBoth		19
+nim	axX	harfnim/tt/graphics.html#axX	TtAxis.axX		19
+nim	axY	harfnim/tt/graphics.html#axY	TtAxis.axY		19
+nim	TtAxis	harfnim/tt/graphics.html#TtAxis	enum TtAxis		19
+nim	TtVec	harfnim/tt/graphics.html#TtVec	tuple TtVec		24
+nim	TtRetained	harfnim/tt/graphics.html#TtRetained	object TtRetained		27
+nim	TtGraphics	harfnim/tt/graphics.html#TtGraphics	object TtGraphics		47
+nim	defaultRetained	harfnim/tt/graphics.html#defaultRetained,int32,int32,Target	proc defaultRetained(scale, ppem: int32; t: Target): TtRetained		73
+nim	updateProjectionState	harfnim/tt/graphics.html#updateProjectionState,TtGraphics	proc updateProjectionState(g: var TtGraphics)		79
+nim	defaultGraphics	harfnim/tt/graphics.html#defaultGraphics,int32,int32,Target	proc defaultGraphics(scale, ppem: int32; t: Target): TtGraphics		114
+nim	unscaledToPixels	harfnim/tt/graphics.html#unscaledToPixels,TtGraphics	proc unscaledToPixels(g: TtGraphics): int32		129
+nim	reset	harfnim/tt/graphics.html#reset,TtGraphics	proc reset(g: var TtGraphics)		138
+nim	resetRetained	harfnim/tt/graphics.html#resetRetained,TtGraphics	proc resetRetained(g: var TtGraphics)		163
+nim	project	harfnim/tt/graphics.html#project,TtGraphics,tuple[int32,int32],tuple[int32,int32]	proc project(g: TtGraphics; v1, v2: tuple[x, y: int32]): int32		168
+nim	dualProject	harfnim/tt/graphics.html#dualProject,TtGraphics,tuple[int32,int32],tuple[int32,int32]	proc dualProject(g: TtGraphics; v1, v2: tuple[x, y: int32]): int32		176
+nim	dualProjectUnscaled	harfnim/tt/graphics.html#dualProjectUnscaled,TtGraphics,tuple[int32,int32],tuple[int32,int32]	proc dualProjectUnscaled(g: TtGraphics; v1, v2: tuple[x, y: int32]): int32		183
+nim	roundDist	harfnim/tt/graphics.html#roundDist,TtGraphics,int32	proc roundDist(g: TtGraphics; d: int32): int32		191

@@ -1,0 +1,3 @@
+nimTitle	language	harfnim/ot/language.html	module harfnim/ot/language		0
+nim	LanguageTags	harfnim/ot/language.html#LanguageTags	type LanguageTags		9
+nim	openTypeLanguageTags	harfnim/ot/language.html#openTypeLanguageTags,Language	proc openTypeLanguageTags(language: Language): LanguageTags		79

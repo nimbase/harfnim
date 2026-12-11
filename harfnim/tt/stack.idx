@@ -1,0 +1,26 @@
+nimTitle	stack	harfnim/tt/stack.html	module harfnim/tt/stack		0
+nim	ValueStack	harfnim/tt/stack.html#ValueStack	object ValueStack		10
+nim	newValueStack	harfnim/tt/stack.html#newValueStack,int,bool	proc newValueStack(cap: int; pedantic: bool): ValueStack		17
+nim	depth	harfnim/tt/stack.html#depth,ValueStack	proc depth(s: ValueStack): int		20
+nim	push	harfnim/tt/stack.html#push,ValueStack,int32	proc push(s: var ValueStack; v: int32)		22
+nim	peek	harfnim/tt/stack.html#peek,ValueStack	proc peek(s: ValueStack): tuple[has: bool, v: int32]		28
+nim	pop	harfnim/tt/stack.html#pop,ValueStack	proc pop(s: var ValueStack): int32		31
+nim	clear	harfnim/tt/stack.html#clear,ValueStack	proc clear(s: var ValueStack)		40
+nim	dup	harfnim/tt/stack.html#dup,ValueStack	proc dup(s: var ValueStack)		43
+nim	swap	harfnim/tt/stack.html#swap,ValueStack	proc swap(s: var ValueStack)		52
+nim	copyIndex	harfnim/tt/stack.html#copyIndex,ValueStack	proc copyIndex(s: var ValueStack)		58
+nim	moveIndex	harfnim/tt/stack.html#moveIndex,ValueStack	proc moveIndex(s: var ValueStack)		69
+nim	popUsize	harfnim/tt/stack.html#popUsize,ValueStack	proc popUsize(s: var ValueStack): int		87
+nim	popCountChecked	harfnim/tt/stack.html#popCountChecked,ValueStack	proc popCountChecked(s: var ValueStack): int		92
+nim	applyUnary	harfnim/tt/stack.html#applyUnary,ValueStack,proc(int32)	proc applyUnary(s: var ValueStack; op: proc (a: int32): int32)		100
+nim	applyBinary	harfnim/tt/stack.html#applyBinary,ValueStack,proc(int32,int32)	proc applyBinary(s: var ValueStack; op: proc (a, b: int32): int32)		106
+nim	pushOps	harfnim/tt/stack.html#pushOps,ValueStack,openArray[int32]	proc pushOps(s: var ValueStack; ops: openArray[int32])		112
+nim	roll	harfnim/tt/stack.html#roll,ValueStack	proc roll(s: var ValueStack)		122
+nim	maxCallDepth	harfnim/tt/stack.html#maxCallDepth	const maxCallDepth		130
+nim	CallRecord	harfnim/tt/stack.html#CallRecord	object CallRecord		133
+nim	CallStack	harfnim/tt/stack.html#CallStack	object CallStack		142
+nim	clear	harfnim/tt/stack.html#clear,CallStack	proc clear(s: var CallStack)		146
+nim	pushCall	harfnim/tt/stack.html#pushCall,CallStack,CallRecord	proc pushCall(s: var CallStack; r: CallRecord)		149
+nim	peekCall	harfnim/tt/stack.html#peekCall,CallStack	proc peekCall(s: CallStack): tuple[has: bool, r: CallRecord]		155
+nim	popCall	harfnim/tt/stack.html#popCall,CallStack	proc popCall(s: var CallStack): CallRecord		159
+nimgrp	clear	harfnim/tt/stack.html#clear-procs-all	proc		40

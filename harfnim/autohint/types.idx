@@ -1,0 +1,38 @@
+nimTitle	types	harfnim/autohint/types.html	module harfnim/autohint/types		0
+nim	smNormal	harfnim/autohint/types.html#smNormal	SmoothMode.smNormal		9
+nim	smLight	harfnim/autohint/types.html#smLight	SmoothMode.smLight		9
+nim	smLcd	harfnim/autohint/types.html#smLcd	SmoothMode.smLcd		9
+nim	smVerticalLcd	harfnim/autohint/types.html#smVerticalLcd	SmoothMode.smVerticalLcd		9
+nim	smFull	harfnim/autohint/types.html#smFull	SmoothMode.smFull		9
+nim	SmoothMode	harfnim/autohint/types.html#SmoothMode	enum SmoothMode		9
+nim	htMono	harfnim/autohint/types.html#htMono	HintTarget.htMono		16
+nim	htSmooth	harfnim/autohint/types.html#htSmooth	HintTarget.htSmooth		16
+nim	HintTarget	harfnim/autohint/types.html#HintTarget	enum HintTarget		16
+nim	Target	harfnim/autohint/types.html#Target	object Target		20
+nim	monoTarget	harfnim/autohint/types.html#monoTarget	proc monoTarget(): Target		29
+nim	smoothTarget	harfnim/autohint/types.html#smoothTarget	proc smoothTarget(mode = smNormal; symmetric = true; preserve = false): Target		32
+nim	isSmooth	harfnim/autohint/types.html#isSmooth,Target	proc isSmooth(t: Target): bool		37
+nim	isMonoT	harfnim/autohint/types.html#isMonoT,Target	proc isMonoT(t: Target): bool		38
+nim	isLight	harfnim/autohint/types.html#isLight,Target	proc isLight(t: Target): bool		39
+nim	isFull	harfnim/autohint/types.html#isFull,Target	proc isFull(t: Target): bool		41
+nim	isLcd	harfnim/autohint/types.html#isLcd,Target	proc isLcd(t: Target): bool		43
+nim	isVerticalLcd	harfnim/autohint/types.html#isVerticalLcd,Target	proc isVerticalLcd(t: Target): bool		45
+nim	preserveLinear	harfnim/autohint/types.html#preserveLinear,Target	proc preserveLinear(t: Target): bool		47
+nim	symmetric	harfnim/autohint/types.html#symmetric,Target	proc symmetric(t: Target): bool		49
+nim	sfHorizontalSnap	harfnim/autohint/types.html#sfHorizontalSnap	const sfHorizontalSnap		53
+nim	sfVerticalSnap	harfnim/autohint/types.html#sfVerticalSnap	const sfVerticalSnap		54
+nim	sfStemAdjust	harfnim/autohint/types.html#sfStemAdjust	const sfStemAdjust		55
+nim	sfMono	harfnim/autohint/types.html#sfMono	const sfMono		56
+nim	sfNoHorizontal	harfnim/autohint/types.html#sfNoHorizontal	const sfNoHorizontal		57
+nim	sfNoVertical	harfnim/autohint/types.html#sfNoVertical	const sfNoVertical		58
+nim	sfNoAdvance	harfnim/autohint/types.html#sfNoAdvance	const sfNoAdvance		59
+nim	HintScaleFlags	harfnim/autohint/types.html#HintScaleFlags	type HintScaleFlags		62
+nim	HintScale	harfnim/autohint/types.html#HintScale	object HintScale		63
+nim	hasFlag	harfnim/autohint/types.html#hasFlag,HintScale,uint32	proc hasFlag(s: HintScale; f: uint32): bool		72
+nim	fixedMul	harfnim/autohint/types.html#fixedMul,int32,int32	proc fixedMul(a, b: int32): int32		74
+nim	fixedDiv	harfnim/autohint/types.html#fixedDiv,int32,int32	proc fixedDiv(a, b: int32): int32		79
+nim	fixedMulDiv	harfnim/autohint/types.html#fixedMulDiv,int32,int32,int32	proc fixedMulDiv(a, b, c: int32): int32		88
+nim	pixRound	harfnim/autohint/types.html#pixRound,int32	proc pixRound(a: int32): int32		98
+nim	pixFloor	harfnim/autohint/types.html#pixFloor,int32	proc pixFloor(a: int32): int32		101
+nim	derivedConstant	harfnim/autohint/types.html#derivedConstant,int32,int32	proc derivedConstant(upem, v: int32): int32		104
+nim	newScale	harfnim/autohint/types.html#newScale,float32,int32,bool,Target	proc newScale(size: float32; upem: int32; isItalic: bool; t: Target): HintScale		107

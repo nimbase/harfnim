@@ -1,0 +1,20 @@
+nimTitle	metrics	harfnim/autohint/metrics.html	module harfnim/autohint/metrics		0
+nim	WidthMetrics	harfnim/autohint/metrics.html#WidthMetrics	object WidthMetrics		17
+nim	ScaledWidth	harfnim/autohint/metrics.html#ScaledWidth	object ScaledWidth		22
+nim	BlueZonesU	harfnim/autohint/metrics.html#BlueZonesU	type BlueZonesU		26
+nim	UnscaledBlue	harfnim/autohint/metrics.html#UnscaledBlue	object UnscaledBlue		28
+nim	ScaledBlue	harfnim/autohint/metrics.html#ScaledBlue	object ScaledBlue		35
+nim	UnscaledAxisMetrics	harfnim/autohint/metrics.html#UnscaledAxisMetrics	object UnscaledAxisMetrics		43
+nim	ScaledAxisMetrics	harfnim/autohint/metrics.html#ScaledAxisMetrics	object ScaledAxisMetrics		49
+nim	UnscaledStyleMetrics	harfnim/autohint/metrics.html#UnscaledStyleMetrics	object UnscaledStyleMetrics		57
+nim	ScaledStyleMetrics	harfnim/autohint/metrics.html#ScaledStyleMetrics	object ScaledStyleMetrics		61
+nim	maxWidth	harfnim/autohint/metrics.html#maxWidth,UnscaledAxisMetrics	proc maxWidth(a: UnscaledAxisMetrics): int32		65
+nim	sortQuantizeWidths	harfnim/autohint/metrics.html#sortQuantizeWidths,seq[int32],int32	proc sortQuantizeWidths(w: var seq[int32]; thresh: int32)		68
+nim	outlineOf	harfnim/autohint/metrics.html#outlineOf,ShaperFont,uint32	proc outlineOf(f: ShaperFont; cp: uint32): tuple[ok: bool, o: GlyphOutline]		113
+nim	computeWidths	harfnim/autohint/metrics.html#computeWidths,ShaperFont,int32	proc computeWidths(f: ShaperFont; upem: int32): tuple[\n    h, v: tuple[m: WidthMetrics, w: seq[int32]]]		122
+nim	computeDefaultBlues	harfnim/autohint/metrics.html#computeDefaultBlues,ShaperFont,int32	proc computeDefaultBlues(f: ShaperFont; upem: int32): seq[UnscaledBlue]		215
+nim	computeUnscaled	harfnim/autohint/metrics.html#computeUnscaled,ShaperFont	proc computeUnscaled(f: ShaperFont): UnscaledStyleMetrics		408
+nim	scaleAxis	harfnim/autohint/metrics.html#scaleAxis,Dimension,seq[int32],WidthMetrics,seq[UnscaledBlue],HintScale	proc scaleAxis(dim: Dimension; widths: seq[int32]; wm: WidthMetrics;\n          blues: seq[UnscaledBlue]; s: var HintScale): ScaledAxisMetrics		437
+nim	scaleStyle	harfnim/autohint/metrics.html#scaleStyle,UnscaledStyleMetrics,HintScale	proc scaleStyle(u: UnscaledStyleMetrics; s: HintScale): ScaledStyleMetrics		487
+nim	computeEdges	harfnim/autohint/metrics.html#computeEdges,Axis,ScaledAxisMetrics,bool,int32	proc computeEdges(a: var Axis; m: ScaledAxisMetrics; topToBottom: bool; yScale: int32)		514
+nim	computeBlueEdges	harfnim/autohint/metrics.html#computeBlueEdges,Axis,HintScale,seq[UnscaledBlue],seq[ScaledBlue]	proc computeBlueEdges(a: var Axis; s: HintScale; ublues: seq[UnscaledBlue];\n                 sblues: seq[ScaledBlue])		621

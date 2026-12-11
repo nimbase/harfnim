@@ -5,4 +5,6 @@ nim	bdAuto	harfnim/bidi.html#bdAuto	BaseDirection.bdAuto		17
 nim	BaseDirection	harfnim/bidi.html#BaseDirection	enum BaseDirection		17
 nim	VisualRun	harfnim/bidi.html#VisualRun	object VisualRun		26
 nim	VisualText	harfnim/bidi.html#VisualText	object VisualText		37
-nim	visualRuns	harfnim/bidi.html#visualRuns,string,BaseDirection	proc visualRuns(text: string; base: BaseDirection): VisualText		631
+nim	BidiLevels	harfnim/bidi.html#BidiLevels	object BidiLevels		46
+nim	bidiLevels	harfnim/bidi.html#bidiLevels,openArray[uint32]	proc bidiLevels(codepoints: openArray[uint32]; base = bdAuto): BidiLevels		644
+nim	visualRuns	harfnim/bidi.html#visualRuns,string,BaseDirection	proc visualRuns(text: string; base: BaseDirection): VisualText		668
