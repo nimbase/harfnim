@@ -328,6 +328,23 @@ test "cmap prefers full unicode subtable":
   check f.mapUnicode(0x41u32) == none(GlyphId)
   check f.mapUnicode(0x1F600u32) == some(newGlyphId(5))
 
+test "legacy Unicode cmaps work in a collection without Windows records":
+  # Some Helvetica Neue faces provide just a Unicode 1.1 format 4 cmap.
+  let first = buildFont(buildCmap(@[(0u16, 3u16, buildCmapFormat4())]))
+  for encoding in [1u16, 2u16]:
+    let second = buildFont(buildCmap(@[(0u16, encoding, buildCmapFormat4())]))
+    let face = parseFont(buildTtc(@[first, second]), 1)
+    check not face.isSymbol
+    check face.mapUnicode(0x41u32) == some(newGlyphId(1))
+
+test "Unicode platform full repertoire format 13 takes priority over BMP":
+  var map13 = buildCmapFormat12()
+  map13[1] = 13u8
+  map13[23] = 1u8 # U+1F600 and U+1F601 map to the same glyph.
+  let cmap = buildCmap(@[(0u16, 1u16, buildCmapFormat4()), (0u16, 6u16, map13)])
+  let face = parseFont(buildFont(cmap))
+  check face.mapUnicode(0x1F601u32) == some(newGlyphId(5))
+
 test "hmtx advances":
   let cmap = buildCmap(@[(3u16, 1u16, buildCmapFormat4())])
   let f = parseFont(buildFont(cmap))

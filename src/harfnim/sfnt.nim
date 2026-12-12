@@ -255,8 +255,18 @@ proc parseCmapSelection(
     let relative = u32be(bytes, base + 4)
     if uint64(relative) <= uint64(cmapLen - 2):
       recs.add((u16be(bytes, base), u16be(bytes, base + 2), cmapOff + int(relative)))
-  const pref: array[6, tuple[p, e: uint16]] = [
-    (3u16, 10u16), (0u16, 4u16), (3u16, 1u16), (0u16, 3u16), (0u16, 0u16), (3u16, 0u16)
+  # Prefer full-repertoire records, then BMP and older Unicode encodings.
+  # Platform 0 encoding 5 is a variation supplement, handled separately.
+  const pref: array[9, tuple[p, e: uint16]] = [
+    (3u16, 10u16),
+    (0u16, 6u16),
+    (0u16, 4u16),
+    (3u16, 1u16),
+    (0u16, 3u16),
+    (0u16, 2u16),
+    (0u16, 1u16),
+    (0u16, 0u16),
+    (3u16, 0u16),
   ]
   for (p, e) in pref:
     for r in recs:
