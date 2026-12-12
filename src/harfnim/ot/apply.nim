@@ -1780,8 +1780,8 @@ proc applyPosLookups*(buf: var Buffer, gpos: GposData,
     store, coords)
 
 # --------------------------------------------------------------------------
-# Legacy `kern` table (mirrors harfrust aat/kern.rs machine_kern for
-# format 0; single walk per subtable, kern value split across the pair).
+# Apple `kerx` and legacy `kern` use a single walk per subtable and
+# split the kern value across the pair.
 # --------------------------------------------------------------------------
 
 const KernWalkMask* = 0x80000000u32
@@ -1802,9 +1802,7 @@ proc applyKernTable*(buf: var Buffer, kern: KernData, mask: uint32,
   for sub in kern.subtables:
     if sub.crossStream:
       continue # TODO: cross-stream attachment
-    if horiz != sub.horizontal:
-      continue
-    if sub.pairs.len == 0:
+    if horiz != sub.horizontal or sub.isEmpty:
       continue
     let limit = min(buf.len, min(buf.info.len, buf.pos.len))
     buf.idx = 0

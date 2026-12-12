@@ -62,10 +62,13 @@ The raw index avoids `Option` overhead in per glyph matching.
 * `applyGsubFeatures` and `applyGposFeatures` resolve once per shape,
   then look up each feature directly.
 
-## Legacy kern
+## TrueType and Apple kerning
 
-`src/harfnim/ot/kern.nim`: format 0 tables in MS and Apple layouts,
-single walk per subtable, cross stream entries skipped.
+`src/harfnim/ot/kern.nim` reads static pairs and class matrices from
+[Apple `kerx` tables](https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6kerx.html)
+(formats 0 and 2). If no supported subtable is available, the shaper
+falls back to `kern` format 0 in either the Microsoft or Apple layout.
+Cross-stream adjustments, state machines and tuple variations are skipped.
 
 ## Conventions
 

@@ -233,13 +233,39 @@ proc buildGposKern(first, second: uint16, kern: int16): seq[uint8] =
   for b in sub:
     result.add(b)
 
-proc fontWith(kern, gpos: seq[uint8]): seq[uint8] =
+proc kerxTable(subtables: varargs[seq[uint8]]): seq[uint8] =
+  result.putU32(0x00020000u32)
+  result.putU32(uint32(subtables.len))
+  for sub in subtables:
+    result.add(sub)
+
+proc kerxPair(value: int16): seq[uint8] =
+  for field in [34u32, 0, 0, 1, 6, 0, 0]: # format 0, one pair
+    result.putU32(field)
+  result.putU16(1)
+  result.putU16(2)
+  result.putI16(value)
+
+proc kerxClasses(value: int16): seq[uint8] =
+  # Format 2, two rows of two FUnit values, reached by byte offsets.
+  for field in [72u32, 2, 0, 4, 28, 46, 64]:
+    result.putU32(field)
+  # Each lookup is a format 2 segment, as in Helvetica Light.
+  for (glyph, offset) in [(1u16, 4u16), (2u16, 2u16)]:
+    for field in [2u16, 6, 1, 6, 0, 0, glyph, glyph, offset]:
+      result.putU16(field)
+  for field in [0i16, 0, 0, value]:
+    result.putI16(field)
+
+proc fontWith(kern, gpos: seq[uint8], kerx: seq[uint8] = @[]): seq[uint8] =
   let cmap = buildCmap(@[(0x41u16, 1u16), (0x42u16, 2u16)])
   var tables = baseTables(cmap)
   if kern.len > 0:
     tables.add(("kern", kern))
   if gpos.len > 0:
     tables.add(("GPOS", gpos))
+  if kerx.len > 0:
+    tables.add(("kerx", kerx))
   buildFontRaw(tables)
 
 proc shapeAB(fontBytes: seq[uint8],
@@ -312,6 +338,40 @@ test "apple kern table applies":
   check pos[0].xAdv == 550i32
   check pos[1].xAdv == 550i32
   check pos[1].xOff == -50i32
+
+test "AAT kerx adds pair and class adjustments without duplicating kern":
+  let legacy = buildKernApple(@[(1u16, 2u16, -100i16)])
+  let extended = kerxTable(kerxPair(-30), kerxClasses(-18))
+  let font = fontWith(legacy, @[], extended)
+  let (_, pos) = shapeAB(font, @[kernFeat()])
+  check pos[0].xAdv == 576
+  check pos[1].xAdv == 576
+  check pos[1].xOff == -24
+  check shapeAB(font, @[]).pos[0].xAdv == 600
+
+test "kerx offsets and pair counts stay inside their own subtable":
+  var truncated = kerxPair(-100)
+  truncated.putU32At(12, high(uint32))
+  var invalidClasses = kerxClasses(-200)
+  invalidClasses.putU32At(24, high(uint32))
+  var badRow = kerxClasses(-300)
+  badRow.putU16At(44, 0xFFFCu16)
+  let table = kerxTable(truncated, invalidClasses, badRow, kerxPair(-20))
+  let (_, pos) = shapeAB(fontWith(@[], @[], table), @[kernFeat()])
+  check pos[0].xAdv == 590
+  check pos[1].xOff == -10
+
+test "unsupported kerx subtables leave legacy kerning available":
+  let legacy = buildKernApple(@[(1u16, 2u16, -100i16)])
+  var crossStream = kerxPair(-20)
+  crossStream.putU32At(4, 0x40000000u32)
+  var vectors = kerxPair(-50)
+  vectors.putU32At(8, 1)
+  var table = kerxTable(crossStream, vectors)
+  table.putU32At(0, 0x00040000u32)
+  let (_, pos) = shapeAB(fontWith(legacy, @[], table), @[kernFeat()])
+  check pos[0].xAdv == 550
+  check pos[1].xOff == -50
 
 test "cross-stream kern subtable is skipped":
   let kern = buildKernMs(@[(1u16, 2u16, -100i16)], coverage = 5u8)
