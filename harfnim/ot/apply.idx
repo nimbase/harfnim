@@ -28,7 +28,7 @@ nim	applyPosLookups	harfnim/ot/apply.html#applyPosLookups,Buffer,GposData,openAr
 nim	applyPosLookups	harfnim/ot/apply.html#applyPosLookups,Buffer,GposData,openArray[uint16],uint32,Scale,VarStore,seq[float32]	proc applyPosLookups(buf: var Buffer; gpos: GposData;\n                lookupIndices: openArray[uint16]; mask: uint32; scale: Scale;\n                store: VarStore = VarStore(); coords: seq[float32] = @[])		1775
 nim	KernWalkMask	harfnim/ot/apply.html#KernWalkMask	const KernWalkMask		1787
 nim	applyKernTable	harfnim/ot/apply.html#applyKernTable,Buffer,KernData,uint32,Scale	proc applyKernTable(buf: var Buffer; kern: KernData; mask: uint32; scale: Scale)		1789
-nim	mapGlyphsFast	harfnim/ot/apply.html#mapGlyphsFast,Buffer	proc mapGlyphsFast(buf: var Buffer)		1853
+nim	mapGlyphsFast	harfnim/ot/apply.html#mapGlyphsFast,Buffer	proc mapGlyphsFast(buf: var Buffer)		1851
 nimgrp	applyposlookups	harfnim/ot/apply.html#applyPosLookups-procs-all	proc		1747
 nimgrp	applysubstlookup	harfnim/ot/apply.html#applySubstLookup-procs-all	proc		788
 nimgrp	lookupprops	harfnim/ot/apply.html#lookupProps-procs-all	proc		49

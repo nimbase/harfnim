@@ -150,6 +150,10 @@
                   subFlags: uint32; ranges: openArray[AatRange]): bool</a></li>
 
 </ul>
+<ul class="simple nested-toc-section">classValueAt
+  <li><a class="reference" href="#classValueAt%2CMorxClassTable%2Cuint32%2Cuint32" title="classValueAt(t: MorxClassTable; gid: uint32; numGlyphs: uint32): Option[uint16]">classValueAt(t: MorxClassTable; gid: uint32; numGlyphs: uint32): Option[uint16]</a></li>
+
+</ul>
 <ul class="simple nested-toc-section">compileAatMap
   <li><a class="reference" href="#compileAatMap%2Cseq%5BMorxChain%5D%2Cseq%5BFeatEntry%5D%2CopenArray%5BFeature%5D" title="compileAatMap(chains: seq[MorxChain]; feat: seq[FeatEntry];
               features: openArray[Feature]): AatMap">compileAatMap(chains: seq[MorxChain]; feat: seq[FeatEntry];
@@ -158,6 +162,10 @@
 </ul>
 <ul class="simple nested-toc-section">glyphClass
   <li><a class="reference" href="#glyphClass%2CMorxStateTable%2Cuint32%2Cuint32" title="glyphClass(t: MorxStateTable; gid: uint32; numGlyphs: uint32): uint16">glyphClass(t: MorxStateTable; gid: uint32; numGlyphs: uint32): uint16</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">parseAatLookup
+  <li><a class="reference" href="#parseAatLookup%2CopenArray%5Buint8%5D" title="parseAatLookup(bytes: openArray[uint8]): Option[MorxClassTable]">parseAatLookup(bytes: openArray[uint8]): Option[MorxClassTable]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">parseFeat
@@ -458,6 +466,18 @@
 </div>
 
 </div>
+<div id="classValueAt-procs-all">
+  <div id="classValueAt,MorxClassTable,uint32,uint32">
+  <dt><pre><span class="Keyword">proc</span> <a href="#classValueAt%2CMorxClassTable%2Cuint32%2Cuint32"><span class="Identifier">classValueAt</span></a><span class="Other">(</span><span class="Identifier">t</span><span class="Other">:</span> <a href="#MorxClassTable"><span class="Identifier">MorxClassTable</span></a><span class="Other">;</span> <span class="Identifier">gid</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">;</span> <span class="Identifier">numGlyphs</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span>
+    <span class="Identifier">uint16</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Looks up one glyph, none when the glyph is unmapped.
+    
+  </dd>
+</div>
+
+</div>
 <div id="compileAatMap-procs-all">
   <div id="compileAatMap,seq[MorxChain],seq[FeatEntry],openArray[Feature]">
   <dt><pre><span class="Keyword">proc</span> <a href="#compileAatMap%2Cseq%5BMorxChain%5D%2Cseq%5BFeatEntry%5D%2CopenArray%5BFeature%5D"><span class="Identifier">compileAatMap</span></a><span class="Other">(</span><span class="Identifier">chains</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#MorxChain"><span class="Identifier">MorxChain</span></a><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">feat</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#FeatEntry"><span class="Identifier">FeatEntry</span></a><span class="Other">]</span><span class="Other">;</span>
@@ -478,6 +498,18 @@
   <dd>
     
     Maps a glyph to its class. Glyph 0xFFFF is always the deleted class; unmapped glyphs are out of bounds.
+    
+  </dd>
+</div>
+
+</div>
+<div id="parseAatLookup-procs-all">
+  <div id="parseAatLookup,openArray[uint8]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#parseAatLookup%2CopenArray%5Buint8%5D"><span class="Identifier">parseAatLookup</span></a><span class="Other">(</span><span class="Identifier">bytes</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Identifier">uint8</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="#MorxClassTable"><span class="Identifier">MorxClassTable</span></a><span class="Other">]</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Parses a standalone AAT lookup, bounded to its own bytes.
     
   </dd>
 </div>
@@ -541,7 +573,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-11 18:15:26 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-16 14:26:28 UTC</small>
       </div>
     </div>
   </div>
