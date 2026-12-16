@@ -162,7 +162,7 @@ proc preparedFor*(
     font.layout.compiled = result
 
 proc cachedKern*(f: ShaperFont): lent Option[KernData] =
-  ## Like `cachedGsub` for the legacy `kern` table (parsed only when a
+  ## Like `cachedGsub` for `kerx` or `kern` (parsed only when a
   ## kern feature is requested and GPOS supplied no kern for the script).
   ## Borrowed from the shared cache, so shaping does not copy kern pairs.
   if f.layout == nil:

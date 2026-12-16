@@ -855,7 +855,7 @@ proc shapePrepared(sf: ShaperFont, buf: var Buffer, plan: CompiledLayout) =
     let steps {.cursor.} = if useArabic: plan.arabicPositioning else: plan.steps[positioning]
     buf.applyGposFeatures(gposOpt.get, pos, steps, sf.scale,
       sf.font.gdefVarStore, sf.varCoords)
-  # Legacy `kern` table, mirroring harfrust position_by_plan: it runs
+  # Apply `kerx` or legacy `kern`, mirroring harfrust position_by_plan,
   # after GPOS when kerning was requested but GPOS supplied no kern
   # feature for the script.
   let kernTag = if buf.direction.isHorizontal(): tagFromStr("kern")
@@ -878,8 +878,8 @@ proc shapePrepared(sf: ShaperFont, buf: var Buffer, plan: CompiledLayout) =
             hasCrossKern = true
         buf.applyKernTable(kernOpt.get, KernWalkMask, sf.scale)
         kernRan = true
-  # Fallback mark positioning runs only when neither GPOS nor legacy
-  # kern positioning applied, mirroring harfrust position_by_plan
+  # Fallback mark positioning runs only when neither GPOS nor kerning
+  # tables applied, mirroring harfrust position_by_plan
   # (adjust_mark_positioning_when_zeroing). The Thai, Indic, Khmer,
   # Myanmar, and USE shapers (like the other syllabic shapers) opt out
   # of fallback positioning.

@@ -20,7 +20,8 @@ Pure Nim shaping without C bindings.
 * Three round normalizer with font callbacks
 * Font parsing: TTF, OTF, TTC, cmap 0/4/6/10/12/13, hmtx/vmtx, glyf outlines, CFF/Type 2 charstrings
 * GSUB substitutions: single, multiple, alternate, ligature, contextual, chained, extension, reverse chain (including 24-bit beyond-64K formats 3/4)
-* GPOS positioning: single, pair kern, mark to base, mark to ligature, mark to mark, cursive, contextual, chained, plus legacy kern table (including 24-bit formats)
+* GPOS positioning: single, pair kern, mark to base, mark to ligature, mark to mark, cursive, contextual, chained (including 24-bit formats)
+* TrueType `kern` and Apple `kerx` pair kerning, plus `kerx` class kerning
 * Arabic joining, presentation form fallback, mark reordering, RTL reversal
 * Scaled advances, extents, anchor attachment, fallback mark positioning
 * Cached glyph outlines with draw-callback iteration (move/line/quadratic/cubic/close)
@@ -105,6 +106,7 @@ them with `clue task examples` (see `examples/README.md`).
 * [x] Wide 24-bit formats (Coverage/ClassDef 3/4, GSUB/GPOS 3/4, contextual 4/5/6)
 * [x] Arabic joining, fallback, RTL
 * [x] Legacy kern table (format 0, MS and Apple layouts)
+* [x] Apple kerx table (static pairs and classes, formats 0 and 2)
 * [x] hr-shape CLI and conformance harness
 * [x] glyf outlines (simple + composite) with draw callbacks and extents fallback
 * [x] CFF / Type 2 charstrings (subrs, flex, CID FDSelect, seac) with bounded outline cache

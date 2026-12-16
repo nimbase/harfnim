@@ -1,15 +1,15 @@
-## Legacy `kern` table (TrueType kerning), ported from harfrust
-## `aat/kern.rs` at static-font scope.
+## TrueType `kern` and Apple extended `kerx` kerning.
 ##
 ## Supports format 0 pair kerning in both the MS (table version 0) and
-## Apple (table version 1) layouts. State-machine (format 1),
-## class-based (formats 2/3), cross-stream, and tuple-variation
-## subtables are skipped with TODO. Wide (24-bit) formats are deferred.
+## Apple (table version 1) layouts, plus static `kerx` pairs (format 0)
+## and class matrices (format 2). State-machine, cross-stream, and
+## tuple-variation subtables are skipped.
 
 import std/[algorithm, options]
 
 import ../buildmode
 import ../sfnt
+from ../aat/morx import MorxClassTable, parseAatLookup, classValueAt
 
 export sfnt
 
@@ -17,8 +17,13 @@ type
   KernPair* = tuple[left, right: uint16, value: int32]
     ## One kerning pair with its adjustment.
 
+  KernClasses = ref object
+    rowWidth: int
+    left, right: MorxClassTable
+    values: seq[int16]
+
   KernSubtable* = object
-    ## Format 0 kerning subtable.
+    ## Pair or class kerning subtable.
     horizontal*: bool
     ## True for horizontal text.
     crossStream*: bool
@@ -29,15 +34,19 @@ type
     leftStart: seq[uint32]
     ## Pairs whose left glyph is `leftFirst + k` start at `leftStart[k]`
     ## and end at `leftStart[k + 1]`; empty when the span is too wide.
+    classes: KernClasses
+    ## Format 2 byte-offset lookups and their row-major matrix.
 
   KernData* = object
-    ## Parsed kern table.
+    ## Parsed kerx or kern table.
     subtables*: seq[KernSubtable]
-    ## Format 0 subtables.
+    ## Subtables in file order.
 
 const
   TagKern = 0x6B65726Eu32
     # kern table tag.
+  TagKerx = 0x6B657278u32
+    # kerx table tag.
   MaxKernLeftSpan = 16384
     # Widest left glyph range given a per-glyph start index.
 
@@ -84,13 +93,30 @@ proc kernSubtable(horizontal, cross: bool,
       inc i
     result.leftStart[k] = uint32(i)
 
+proc isEmpty*(sub: KernSubtable): bool {.inline.} =
+  ## True when there are neither pairs nor a class matrix to walk.
+  sub.pairs.len == 0 and sub.classes == nil
+
 when uncheckedShaping:
   # Wrapping signed overflow, not C undefined behavior, in position math.
   {.localPassC: "-fwrapv".}
   {.push checks: off.}
 proc kernValueAt*(sub: KernSubtable, left, right: uint32): int32 =
-  ## Binary searches the pair value; zero on miss.
-  if left > 0xFFFFu32 or right > 0xFFFFu32 or sub.pairs.len == 0:
+  ## Looks up a pair in a class matrix or sorted pair array, zero on miss.
+  if left > 0xFFFFu32 or right > 0xFFFFu32:
+    return 0i32
+  if sub.classes != nil:
+    let c = sub.classes
+    # AAT lookups hold byte offsets. Unmapped glyphs use class zero.
+    let row = int(c.left.classValueAt(left, 0x10000u32).get(0u16))
+    let col = int(c.right.classValueAt(right, 0x10000u32).get(0u16))
+    if row mod c.rowWidth != 0 or col >= c.rowWidth or col mod 2 != 0:
+      return 0i32
+    let index = (row + col) div 2
+    if index < c.values.len:
+      return int32(c.values[index])
+    return 0i32
+  if sub.pairs.len == 0:
     return 0i32
   # Pairs sort by (left, right); a packed key keeps that order.
   let key = (left shl 16) or right
@@ -193,8 +219,85 @@ proc parseKernTable*(bytes: openArray[uint8], off: int): KernData =
         discard
       pos += length
 
+proc parseKerxClasses(bytes: openArray[uint8]): KernClasses =
+  # All three offsets are relative to the start of this format 2 subtable.
+  let width = readU32(bytes, 12)
+  let left = readU32(bytes, 16)
+  let right = readU32(bytes, 20)
+  let matrix = readU32(bytes, 24)
+  let offsets = [left, right, matrix]
+  for offset in offsets:
+    if offset < 28 or uint64(offset) >= uint64(bytes.len):
+      return
+  if width < 2 or width mod 2 != 0 or matrix == left or matrix == right:
+    return
+
+  let length = bytes.len
+  proc limit(start: uint32): int =
+    # Lookups have no length field and may occur in either order.
+    result = length
+    for offset in offsets:
+      if offset > start:
+        result = min(result, int(offset))
+
+  let size = limit(matrix) - int(matrix)
+  if uint64(width) > uint64(size):
+    return
+  let rows = parseAatLookup(bytes.toOpenArray(int(left), limit(left) - 1))
+  let cols = parseAatLookup(bytes.toOpenArray(int(right), limit(right) - 1))
+  if rows.isNone or cols.isNone:
+    return
+  result = KernClasses(rowWidth: int(width), left: rows.get, right: cols.get)
+  # Ignore any trailing padding or incomplete row.
+  result.values.setLen((size div int(width)) * int(width) div 2)
+  for i in 0 ..< result.values.len:
+    result.values[i] = readI16(bytes, int(matrix) + i * 2)
+
+proc parseKerxTable(bytes: openArray[uint8]): KernData =
+  # Versions 3 and 4 retain the version 2 pair and class layouts.
+  if bytes.len < 8:
+    return
+  let version = readU16(bytes, 0)
+  let count = readU32(bytes, 4)
+  if version notin 2u16 .. 4u16 or uint64(count) > uint64((bytes.len - 8) div 12):
+    return
+  var pos = 8
+  for i in 0 ..< int(count):
+    if bytes.len - pos < 12:
+      break
+    let length = readU32(bytes, pos)
+    if length < 12 or uint64(length) > uint64(bytes.len - pos):
+      break
+    let start = pos
+    pos += int(length)
+    let flags = bytes[start + 4]
+    let horizontal = (flags and 0x80) == 0
+    if length < 28 or (flags and 0x60) != 0 or
+        (version == 4 and readU32(bytes, start + 8) != 0):
+      continue # Short, cross-stream or tuple-variation data.
+    case bytes[start + 7]
+    of 0:
+      let n = readU32(bytes, start + 12)
+      if n > 0 and n <= (length - 28) div 6:
+        let pairs = parseKernPairs(bytes, start + 28, int(n), pos)
+        result.subtables.add(kernSubtable(horizontal, false, pairs))
+    of 2:
+      let classes = parseKerxClasses(bytes.toOpenArray(start, pos - 1))
+      if classes != nil:
+        result.subtables.add(KernSubtable(horizontal: horizontal, classes: classes))
+    else:
+      discard
+
 proc parseKern*(f: SfntFont): Option[KernData] =
-  ## Parses the kern table, none when absent or malformed.
+  ## Prefers supported Apple `kerx` subtables. Fonts may duplicate their
+  ## adjustments in `kern` for older shapers, so never apply both.
+  let kerx = f.tableData(TagKerx)
+  if kerx.ok and kerx.len >= 8 and kerx.offset >= 0 and
+      kerx.len <= f.bytes.len - kerx.offset:
+    let data =
+      parseKerxTable(f.bytes.toOpenArray(kerx.offset, kerx.offset + kerx.len - 1))
+    if data.subtables.len > 0:
+      return some(data)
   let (ok, off, len) = f.tableData(TagKern)
   if not ok or len < 4:
     return none(KernData)

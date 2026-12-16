@@ -18,7 +18,7 @@ with a flat layout plus an `ot/` subdirectory.
    recategorization.
 7. GSUB application: default, Arabic, Hangul, or Indic staged path.
 8. Default ignorable hiding, position init, base advances.
-9. GPOS application (mark, cursive, pair, contextual), legacy `kern`,
+9. GPOS application (mark, cursive, pair, contextual), `kerx` or `kern`,
    mark zeroing, fallback mark positioning for scripts that allow it.
 10. Direction reversal for RTL and buffer cleanup.
 
@@ -50,7 +50,7 @@ OpenType (`src/harfnim/ot/`):
 * `apply.nim`: substitution and positioning application.
 * `map.nim`: script and language resolution, feature application.
 * `maskbits.nim`: shared feature mask allocator.
-* `kern.nim`: legacy `kern` table.
+* `kern.nim`: Apple `kerx` and legacy `kern` tables.
 * `shaper.nim`: shaper kinds and dispatch, `gposHasMark`.
 * `arabic.nim`, `arabic_table.nim`: joining and fallback forms.
 * `hebrew.nim`, `hangul.nim`, `thai.nim`: dedicated shapers.

@@ -48,7 +48,7 @@ when uncheckedShaping:
   # Wrapping signed overflow, not C undefined behavior, in position math.
   {.localPassC: "-fwrapv".}
   {.push checks: off.}
-proc classValueAt(t: MorxClassTable, gid: uint32, numGlyphs: uint32): Option[uint16] =
+proc classValueAt*(t: MorxClassTable, gid: uint32, numGlyphs: uint32): Option[uint16] =
   ## Looks up one glyph, none when the glyph is unmapped.
   if t.dense.len > 0:
     let k = gid - t.denseFirst
@@ -270,6 +270,13 @@ proc parseLookup(
     discard
   if result.ok:
     result.t.densify()
+
+proc parseAatLookup*(bytes: openArray[uint8]): Option[MorxClassTable] =
+  ## Parses a standalone AAT lookup, bounded to its own bytes.
+  var r = MorxReader(bytes: @bytes, len: bytes.len)
+  let lookup = r.parseLookup(0, bytes.len)
+  if lookup.ok:
+    return some(lookup.t)
 
 type
   MorxEntry* = tuple[newState, flags, p0, p1: uint16]
