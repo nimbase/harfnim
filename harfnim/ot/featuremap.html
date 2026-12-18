@@ -69,7 +69,7 @@
     <ul class="simple simple-toc-section">
       <li><a class="reference" href="#FeatureStep" title="FeatureStep = object
   mask*, value*, first*, past*: uint32">FeatureStep</a></li>
-<li><a class="reference" href="#LayoutFeatures" title="LayoutFeatures = ref object">LayoutFeatures</a></li>
+<li><a class="reference" href="#LayoutFeatures" title="LayoutFeatures = object">LayoutFeatures</a></li>
 <li><a class="reference" href="#LookupGroup" title="LookupGroup = object">LookupGroup</a></li>
 
     </ul>
@@ -96,6 +96,10 @@
 </ul>
 <ul class="simple nested-toc-section">isEmpty
   <li><a class="reference" href="#isEmpty%2CLookupGroup" title="isEmpty(group: LookupGroup): bool">isEmpty(group: LookupGroup): bool</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">isNil
+  <li><a class="reference" href="#isNil%2CLayoutFeatures" title="isNil(features: LayoutFeatures): bool">isNil(features: LayoutFeatures): bool</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">lookupGroup
@@ -135,7 +139,7 @@
     <div class="section" id="6">
   <h1><a class="toc-backref" href="#6">Imports</a></h1>
   <dl class="item">
-    <a class="reference external" href="../buildmode.html">../buildmode</a>, <a class="reference external" href="../feature.html">../feature</a>, <a class="reference external" href="../tag.html">../tag</a>, <a class="reference external" href="gpos.html">gpos</a>, <a class="reference external" href="maskbits.html">maskbits</a>
+    <a class="reference external" href="../buildmode.html">../buildmode</a>, <a class="reference external" href="../feature.html">../feature</a>, <a class="reference external" href="../oncecell.html">../oncecell</a>, <a class="reference external" href="../tag.html">../tag</a>, <a class="reference external" href="gpos.html">gpos</a>, <a class="reference external" href="maskbits.html">maskbits</a>
   </dl>
 </div>
 <div class="section" id="7">
@@ -151,10 +155,10 @@
   </dd>
 </div>
 <div id="LayoutFeatures">
-  <dt><pre><a href="#LayoutFeatures"><span class="Identifier">LayoutFeatures</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span></pre></dt>
+  <dt><pre><a href="#LayoutFeatures"><span class="Identifier">LayoutFeatures</span></a> <span class="Other">=</span> <span class="Keyword">object</span></pre></dt>
   <dd>
     
-    
+    Features of one resolved language system, grouped for lookup. Copies are O(1) and share the groups. A default value has no features.
     
   </dd>
 </div>
@@ -162,7 +166,7 @@
   <dt><pre><a href="#LookupGroup"><span class="Identifier">LookupGroup</span></a> <span class="Other">=</span> <span class="Keyword">object</span></pre></dt>
   <dd>
     
-    
+    The lookups of one feature. The group retains the resolved features.
     
   </dd>
 </div>
@@ -174,7 +178,7 @@
   <dl class="item">
     <div id="collectFeatures-procs-all">
   <div id="collectFeatures,GposData,Option[LangSys]">
-  <dt><pre><span class="Keyword">func</span> <a href="#collectFeatures%2CGposData%2COption%5BLangSys%5D"><span class="Identifier">collectFeatures</span></a><span class="Other">(</span><span class="Identifier">gpos</span><span class="Other">:</span> <a href="gpos.html#GposData"><span class="Identifier">GposData</span></a><span class="Other">;</span> <span class="Identifier">language</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="gsub.html#LangSys"><span class="Identifier">LangSys</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <a href="#LayoutFeatures"><span class="Identifier">LayoutFeatures</span></a> {.
+  <dt><pre><span class="Keyword">proc</span> <a href="#collectFeatures%2CGposData%2COption%5BLangSys%5D"><span class="Identifier">collectFeatures</span></a><span class="Other">(</span><span class="Identifier">gpos</span><span class="Other">:</span> <a href="gpos.html#GposData"><span class="Identifier">GposData</span></a><span class="Other">;</span> <span class="Identifier">language</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="gsub.html#LangSys"><span class="Identifier">LangSys</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <a href="#LayoutFeatures"><span class="Identifier">LayoutFeatures</span></a> {.
     <span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -183,7 +187,7 @@
   </dd>
 </div>
 <div id="collectFeatures,GsubData,Option[LangSys]">
-  <dt><pre><span class="Keyword">func</span> <a href="#collectFeatures%2CGsubData%2COption%5BLangSys%5D"><span class="Identifier">collectFeatures</span></a><span class="Other">(</span><span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span> <span class="Identifier">language</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="gsub.html#LangSys"><span class="Identifier">LangSys</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <a href="#LayoutFeatures"><span class="Identifier">LayoutFeatures</span></a> {.
+  <dt><pre><span class="Keyword">proc</span> <a href="#collectFeatures%2CGsubData%2COption%5BLangSys%5D"><span class="Identifier">collectFeatures</span></a><span class="Other">(</span><span class="Identifier">gsub</span><span class="Other">:</span> <a href="gsub.html#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span> <span class="Identifier">language</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="gsub.html#LangSys"><span class="Identifier">LangSys</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <a href="#LayoutFeatures"><span class="Identifier">LayoutFeatures</span></a> {.
     <span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -224,6 +228,18 @@
   <dd>
     
     
+    
+  </dd>
+</div>
+
+</div>
+<div id="isNil-procs-all">
+  <div id="isNil,LayoutFeatures">
+  <dt><pre><span class="Keyword">func</span> <a href="#isNil%2CLayoutFeatures"><span class="Identifier">isNil</span></a><span class="Other">(</span><span class="Identifier">features</span><span class="Other">:</span> <a href="#LayoutFeatures"><span class="Identifier">LayoutFeatures</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    True when no language system was resolved.
     
   </dd>
 </div>
@@ -290,7 +306,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-16 14:26:28 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-18 11:26:38 UTC</small>
       </div>
     </div>
   </div>

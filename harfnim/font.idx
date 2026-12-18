@@ -1,29 +1,35 @@
 nimTitle	font	harfnim/font.html	module harfnim/font		0
-nim	LayoutTables	harfnim/font.html#LayoutTables	type LayoutTables		33
-nim	ShaperFont	harfnim/font.html#ShaperFont	type ShaperFont		60
-nim	newShaperFont	harfnim/font.html#newShaperFont,SfntFont	proc newShaperFont(font: SfntFont): ShaperFont		112
-nim	glyphClasses	harfnim/font.html#glyphClasses,ShaperFont	proc glyphClasses(f: ShaperFont): lent Option[ClassDef]		125
-nim	cachedGsub	harfnim/font.html#cachedGsub,ShaperFont	proc cachedGsub(f: ShaperFont): Option[GsubData]		129
-nim	cachedGpos	harfnim/font.html#cachedGpos,ShaperFont	proc cachedGpos(f: ShaperFont): Option[GposData]		139
-nim	preparedFor	harfnim/font.html#preparedFor,ShaperFont,LayoutTags,openArray[Feature],CompiledLayout	proc preparedFor(font: ShaperFont; tags: LayoutTags; features: openArray[Feature];\n            preferred: CompiledLayout = nil): CompiledLayout		148
-nim	cachedKern	harfnim/font.html#cachedKern,ShaperFont	proc cachedKern(f: ShaperFont): lent Option[KernData]		164
-nim	cachedMorx	harfnim/font.html#cachedMorx,ShaperFont	proc cachedMorx(f: ShaperFont): lent Option[MorxTable]		179
-nim	cachedFeat	harfnim/font.html#cachedFeat,ShaperFont	proc cachedFeat(f: ShaperFont): lent Option[seq[FeatEntry]]		194
-nim	setScale	harfnim/font.html#setScale,ShaperFont,int32	proc setScale(f: var ShaperFont; scale: int32)		205
-nim	setScaleSeparate	harfnim/font.html#setScaleSeparate,ShaperFont,int32,int32	proc setScaleSeparate(f: var ShaperFont; xScale, yScale: int32)		209
-nim	setVariations	harfnim/font.html#setVariations,ShaperFont,openArray[tuple[uint32,float32]]	proc setVariations(f: var ShaperFont;\n              vars: openArray[tuple[tag: uint32, value: float32]])		213
-nim	normalizedCoords	harfnim/font.html#normalizedCoords,ShaperFont	proc normalizedCoords(f: ShaperFont): seq[float32]		224
-nim	nominalGlyph	harfnim/font.html#nominalGlyph,ShaperFont,uint32	proc nominalGlyph(f: ShaperFont; cp: uint32): Option[GlyphId]		228
-nim	nominalGlyphs	harfnim/font.html#nominalGlyphs,ShaperFont,seq[GlyphInfo],int,int	proc nominalGlyphs(f: ShaperFont; infos: var seq[GlyphInfo]; first, last: int): int		232
-nim	variationGlyph	harfnim/font.html#variationGlyph,ShaperFont,uint32,uint32	proc variationGlyph(f: ShaperFont; base, selector: uint32): Option[GlyphId]		244
-nim	hAdvance	harfnim/font.html#hAdvance,ShaperFont,GlyphId	proc hAdvance(f: ShaperFont; gid: GlyphId): int32		250
-nim	vAdvance	harfnim/font.html#vAdvance,ShaperFont,GlyphId	proc vAdvance(f: ShaperFont; gid: GlyphId): int32		255
-nim	hMetrics	harfnim/font.html#hMetrics,ShaperFont	proc hMetrics(f: ShaperFont): tuple[ascender, descender, lineGap: int32]		264
-nim	vMetrics	harfnim/font.html#vMetrics,ShaperFont	proc vMetrics(f: ShaperFont): tuple[ascender, descender, lineGap: int32]		273
-nim	drawGlyph	harfnim/font.html#drawGlyph,ShaperFont,GlyphId,proc(DrawOp)	proc drawGlyph(f: ShaperFont; gid: GlyphId; cb: proc (op: DrawOp) {.closure.}): bool		283
-nim	glyphOutline	harfnim/font.html#glyphOutline,ShaperFont,GlyphId	proc glyphOutline(f: ShaperFont; gid: GlyphId): Option[GlyphOutline]		312
-nim	glyphBoundsComputedCached	harfnim/font.html#glyphBoundsComputedCached,ShaperFont,GlyphId	proc glyphBoundsComputedCached(f: ShaperFont; gid: GlyphId): Option[\n    tuple[xMin, yMin, xMax, yMax: int32]]		330
-nim	isVaried	harfnim/font.html#isVaried,ShaperFont	proc isVaried(f: ShaperFont): bool		339
-nim	glyphExtents	harfnim/font.html#glyphExtents,ShaperFont,GlyphId	proc glyphExtents(f: ShaperFont; gid: GlyphId): Option[GlyphExtents]		346
-nim	hasGlyph	harfnim/font.html#hasGlyph,ShaperFont,uint32	proc hasGlyph(f: ShaperFont; cp: uint32): bool		374
-nim	normalizeContextFor	harfnim/font.html#normalizeContextFor,ShaperFont	proc normalizeContextFor(f: ShaperFont): NormalizeContext		378
+nim	ShaperFont	harfnim/font.html#ShaperFont	object ShaperFont		59
+nim	isNil	harfnim/font.html#isNil,ShaperFont	proc isNil(f: ShaperFont): bool		97
+nim	font	harfnim/font.html#font,ShaperFont	proc font(f: ShaperFont): lent SfntFont		101
+nim	ttTag	harfnim/font.html#ttTag,ShaperFont	proc ttTag(f: ShaperFont): int		105
+nim	varCoords	harfnim/font.html#varCoords,ShaperFont	proc varCoords(f: ShaperFont): lent seq[float32]		111
+nim	newShaperFont	harfnim/font.html#newShaperFont,SfntFont	proc newShaperFont(font: SfntFont): ShaperFont		136
+nim	glyphClasses	harfnim/font.html#glyphClasses,ShaperFont	proc glyphClasses(f: ShaperFont): lent Option[ClassDef]		152
+nim	cachedGsub	harfnim/font.html#cachedGsub,ShaperFont	proc cachedGsub(f: ShaperFont): lent Option[GsubData]		156
+nim	cachedGpos	harfnim/font.html#cachedGpos,ShaperFont	proc cachedGpos(f: ShaperFont): lent Option[GposData]		162
+nim	preparedFor	harfnim/font.html#preparedFor,ShaperFont,LayoutTags,openArray[Feature],CompiledLayout	proc preparedFor(font: ShaperFont; tags: LayoutTags; features: openArray[Feature];\n            preferred: CompiledLayout = default(CompiledLayout)): CompiledLayout		166
+nim	cachedKern	harfnim/font.html#cachedKern,ShaperFont	proc cachedKern(f: ShaperFont): lent Option[KernData]		182
+nim	cachedMorx	harfnim/font.html#cachedMorx,ShaperFont	proc cachedMorx(f: ShaperFont): lent Option[MorxTable]		204
+nim	cachedFeat	harfnim/font.html#cachedFeat,ShaperFont	proc cachedFeat(f: ShaperFont): lent Option[seq[FeatEntry]]		209
+nim	setScale	harfnim/font.html#setScale,ShaperFont,int32	proc setScale(f: var ShaperFont; scale: int32)		213
+nim	setScaleSeparate	harfnim/font.html#setScaleSeparate,ShaperFont,int32,int32	proc setScaleSeparate(f: var ShaperFont; xScale, yScale: int32)		217
+nim	setNormalizedCoords	harfnim/font.html#setNormalizedCoords,ShaperFont,openArray[float32]	proc setNormalizedCoords(f: var ShaperFont; coords: openArray[float32])		225
+nim	setVariations	harfnim/font.html#setVariations,ShaperFont,openArray[tuple[uint32,float32]]	proc setVariations(f: var ShaperFont;\n              vars: openArray[tuple[tag: uint32, value: float32]])		230
+nim	normalizedCoords	harfnim/font.html#normalizedCoords,ShaperFont	proc normalizedCoords(f: ShaperFont): seq[float32]		239
+nim	nominalGlyph	harfnim/font.html#nominalGlyph,ShaperFont,uint32	proc nominalGlyph(f: ShaperFont; cp: uint32): Option[GlyphId]		243
+nim	nominalGlyphs	harfnim/font.html#nominalGlyphs,ShaperFont,seq[GlyphInfo],int,int	proc nominalGlyphs(f: ShaperFont; infos: var seq[GlyphInfo]; first, last: int): int		247
+nim	variationGlyph	harfnim/font.html#variationGlyph,ShaperFont,uint32,uint32	proc variationGlyph(f: ShaperFont; base, selector: uint32): Option[GlyphId]		259
+nim	hAdvance	harfnim/font.html#hAdvance,ShaperFont,GlyphId	proc hAdvance(f: ShaperFont; gid: GlyphId): int32		265
+nim	vAdvance	harfnim/font.html#vAdvance,ShaperFont,GlyphId	proc vAdvance(f: ShaperFont; gid: GlyphId): int32		270
+nim	hMetrics	harfnim/font.html#hMetrics,ShaperFont	proc hMetrics(f: ShaperFont): tuple[ascender, descender, lineGap: int32]		279
+nim	vMetrics	harfnim/font.html#vMetrics,ShaperFont	proc vMetrics(f: ShaperFont): tuple[ascender, descender, lineGap: int32]		288
+nim	clearThreadOutlineCaches	harfnim/font.html#clearThreadOutlineCaches	proc clearThreadOutlineCaches()		303
+nim	hasCachedOutline	harfnim/font.html#hasCachedOutline,ShaperFont,GlyphId	proc hasCachedOutline(f: ShaperFont; gid: GlyphId): bool		318
+nim	drawGlyph	harfnim/font.html#drawGlyph,ShaperFont,GlyphId,proc(DrawOp)	proc drawGlyph(f: ShaperFont; gid: GlyphId; cb: proc (op: DrawOp) {.closure.}): bool		340
+nim	glyphOutline	harfnim/font.html#glyphOutline,ShaperFont,GlyphId	proc glyphOutline(f: ShaperFont; gid: GlyphId): Option[GlyphOutline]		356
+nim	glyphBoundsComputedCached	harfnim/font.html#glyphBoundsComputedCached,ShaperFont,GlyphId	proc glyphBoundsComputedCached(f: ShaperFont; gid: GlyphId): Option[\n    tuple[xMin, yMin, xMax, yMax: int32]]		364
+nim	isVaried	harfnim/font.html#isVaried,ShaperFont	proc isVaried(f: ShaperFont): bool		373
+nim	glyphExtents	harfnim/font.html#glyphExtents,ShaperFont,GlyphId	proc glyphExtents(f: ShaperFont; gid: GlyphId): Option[GlyphExtents]		380
+nim	hasGlyph	harfnim/font.html#hasGlyph,ShaperFont,uint32	proc hasGlyph(f: ShaperFont; cp: uint32): bool		408
+nim	normalizeContextFor	harfnim/font.html#normalizeContextFor,ShaperFont	proc normalizeContextFor(f: ShaperFont): NormalizeContext		412

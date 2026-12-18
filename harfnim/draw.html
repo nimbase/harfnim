@@ -228,7 +228,7 @@
   <span class="Identifier">maxItems</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>             <span class="Comment">## Maximum entries before eviction.</span></pre></dt>
   <dd>
     
-    Lazily filled per-glyph outlines in font units, shared by copies of the owning ShaperFont. Failures are cached as none so repeated queries on malformed data do not re-decode. Bounded FIFO: the oldest entry is evicted once <tt class="docutils literal"><span class="pre"><span class="Identifier">maxItems</span></span></tt> is exceeded, so CJK-sized fonts cannot grow the table without limit.
+    Lazily filled per-glyph outlines in font units. Copies of a shaper at the same variation location share these on the same thread. Failures are cached as none so repeated queries on malformed data do not re-decode. Bounded FIFO: the oldest entry is evicted once <tt class="docutils literal"><span class="pre"><span class="Identifier">maxItems</span></span></tt> is exceeded, so CJK-sized fonts cannot grow the table without limit.
     
   </dd>
 </div>
@@ -387,7 +387,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-16 14:26:27 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-18 11:26:37 UTC</small>
       </div>
     </div>
   </div>

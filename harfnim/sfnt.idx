@@ -1,51 +1,73 @@
 nimTitle	sfnt	harfnim/sfnt.html	module harfnim/sfnt		0
-nim	FontError	harfnim/sfnt.html#FontError	object FontError		12
-nim	TableEntry	harfnim/sfnt.html#TableEntry	object TableEntry		14
-nim	NameEntry	harfnim/sfnt.html#NameEntry	object NameEntry		21
-nim	FvarAxis	harfnim/sfnt.html#FvarAxis	object FvarAxis		32
-nim	AvarSegment	harfnim/sfnt.html#AvarSegment	tuple AvarSegment		45
-nim	SfntFont	harfnim/sfnt.html#SfntFont	type SfntFont		58
-nim	LocaCache	harfnim/sfnt.html#LocaCache	type LocaCache		116
-nim	readU16	harfnim/sfnt.html#readU16,openArray[uint8],int	proc readU16(bytes: openArray[uint8]; off: int): uint16		161
-nim	readI16	harfnim/sfnt.html#readI16,openArray[uint8],int	proc readI16(bytes: openArray[uint8]; off: int): int16		173
-nim	readU32	harfnim/sfnt.html#readU32,openArray[uint8],int	proc readU32(bytes: openArray[uint8]; off: int): uint32		177
-nim	readU24	harfnim/sfnt.html#readU24,openArray[uint8],int	proc readU24(bytes: openArray[uint8]; off: int): uint32		183
-nim	readI24	harfnim/sfnt.html#readI24,openArray[uint8],int	proc readI24(bytes: openArray[uint8]; off: int): int32		190
-nim	readOffset24	harfnim/sfnt.html#readOffset24,openArray[uint8],int	proc readOffset24(bytes: openArray[uint8]; off: int): int		198
-nim	readOffset32	harfnim/sfnt.html#readOffset32,openArray[uint8],int	proc readOffset32(bytes: openArray[uint8]; off: int): int		202
-nim	hasTable	harfnim/sfnt.html#hasTable,SfntFont,uint32	proc hasTable(f: SfntFont; tag: uint32): bool		232
-nim	tableData	harfnim/sfnt.html#tableData,SfntFont,uint32	proc tableData(f: SfntFont; tag: uint32): tuple[ok: bool, offset, len: int]		236
-nim	decodeNameBytes	harfnim/sfnt.html#decodeNameBytes,NameEntry	proc decodeNameBytes(e: NameEntry): string		449
-nim	fixedToFloat	harfnim/sfnt.html#fixedToFloat,int32	proc fixedToFloat(v: int32): float32		463
-nim	f2dot14ToFloat	harfnim/sfnt.html#f2dot14ToFloat,int16	proc f2dot14ToFloat(v: int16): float32		467
-nim	parseFvarAxes	harfnim/sfnt.html#parseFvarAxes,seq[uint8],int,int	proc parseFvarAxes(bytes: seq[uint8]; tableOff, tableLen: int): seq[FvarAxis]		471
-nim	parseAvarMaps	harfnim/sfnt.html#parseAvarMaps,seq[uint8],int,int,int	proc parseAvarMaps(bytes: seq[uint8]; tableOff, tableLen, axisCount: int): seq[\n    seq[AvarSegment]]		502
-nim	normalizeAxisValue	harfnim/sfnt.html#normalizeAxisValue,FvarAxis,float32	proc normalizeAxisValue(axis: FvarAxis; userValue: float32): float32		531
-nim	applyAvarMap	harfnim/sfnt.html#applyAvarMap,seq[AvarSegment],float32	proc applyAvarMap(segments: seq[AvarSegment]; v: float32): float32		551
-nim	parseFont	harfnim/sfnt.html#parseFont,openArray[uint8],int	proc parseFont(data: openArray[uint8]; faceIndex: int = 0): SfntFont		850
-nim	parseFontString	harfnim/sfnt.html#parseFontString,string,int	proc parseFontString(data: string; faceIndex: int = 0): SfntFont		854
-nim	mapUnicode	harfnim/sfnt.html#mapUnicode,SfntFont,uint32	proc mapUnicode(f: SfntFont; cp: uint32): Option[GlyphId]		882
-nim	mapUnicodeVariant	harfnim/sfnt.html#mapUnicodeVariant,SfntFont,uint32,uint32	proc mapUnicodeVariant(f: SfntFont; base, selector: uint32): Option[GlyphId]		918
-nim	fontName	harfnim/sfnt.html#fontName,SfntFont,uint16,uint16,uint16,uint16	proc fontName(f: SfntFont; nameID: uint16; platformID = 3'u16; encodingID = 1'u16;\n         languageID = 0x0409'u16): Option[string]		939
-nim	hAdvance	harfnim/sfnt.html#hAdvance,SfntFont,uint32	proc hAdvance(f: SfntFont; gid: uint32): int32		959
-nim	hSideBearing	harfnim/sfnt.html#hSideBearing,SfntFont,uint32	proc hSideBearing(f: SfntFont; gid: uint32): int32		969
-nim	hAdvanceDelta	harfnim/sfnt.html#hAdvanceDelta,SfntFont,uint32,seq[float32]	proc hAdvanceDelta(f: SfntFont; gid: uint32; coords: seq[float32]): int32		983
-nim	vAdvanceDelta	harfnim/sfnt.html#vAdvanceDelta,SfntFont,uint32,seq[float32]	proc vAdvanceDelta(f: SfntFont; gid: uint32; coords: seq[float32]): int32		990
-nim	vAdvance	harfnim/sfnt.html#vAdvance,SfntFont,uint32	proc vAdvance(f: SfntFont; gid: uint32): int32		996
-nim	hheaAscender	harfnim/sfnt.html#hheaAscender,SfntFont	proc hheaAscender(f: SfntFont): int32		1017
-nim	hheaDescender	harfnim/sfnt.html#hheaDescender,SfntFont	proc hheaDescender(f: SfntFont): int32		1021
-nim	hheaLineGap	harfnim/sfnt.html#hheaLineGap,SfntFont	proc hheaLineGap(f: SfntFont): int32		1025
-nim	vheaAscender	harfnim/sfnt.html#vheaAscender,SfntFont	proc vheaAscender(f: SfntFont): int32		1038
-nim	vheaDescender	harfnim/sfnt.html#vheaDescender,SfntFont	proc vheaDescender(f: SfntFont): int32		1042
-nim	vheaLineGap	harfnim/sfnt.html#vheaLineGap,SfntFont	proc vheaLineGap(f: SfntFont): int32		1046
-nim	os2TypoMetrics	harfnim/sfnt.html#os2TypoMetrics,SfntFont	proc os2TypoMetrics(f: SfntFont): tuple[asc, desc: int32]		1050
-nim	mvarDelta	harfnim/sfnt.html#mvarDelta,SfntFont,uint32,seq[float32]	proc mvarDelta(f: SfntFont; tag: uint32; coords: seq[float32]): int32		1059
-nim	cachedGlyphOffsets	harfnim/sfnt.html#cachedGlyphOffsets,SfntFont	proc cachedGlyphOffsets(f: SfntFont): tuple[ok: bool, starts, ends: seq[int]]		1115
-nim	glyphDataRange	harfnim/sfnt.html#glyphDataRange,SfntFont,uint32	proc glyphDataRange(f: SfntFont; gid: uint32): tuple[ok: bool, off, len: int]		1129
-nim	glyphBoundsUnscaled	harfnim/sfnt.html#glyphBoundsUnscaled,SfntFont,uint32	proc glyphBoundsUnscaled(f: SfntFont; gid: uint32): Option[\n    tuple[xMin, yMin, xMax, yMax: int32]]		1135
-nim	numFaces	harfnim/sfnt.html#numFaces,openArray[uint8]	proc numFaces(data: openArray[uint8]): int		1157
-nim	hasGvar	harfnim/sfnt.html#hasGvar,SfntFont	proc hasGvar(f: SfntFont): bool		1178
-nim	rawGlyphContours	harfnim/sfnt.html#rawGlyphContours,SfntFont,uint32,seq[float32]	proc rawGlyphContours(f: SfntFont; gid: uint32; coords: seq[float32] = @[]): Option[\n    seq[TTContour]]		1182
-nim	drawGlyph	harfnim/sfnt.html#drawGlyph,SfntFont,uint32,proc(DrawOp),seq[float32]	proc drawGlyph(f: SfntFont; gid: uint32; cb: proc (op: DrawOp) {.closure.};\n          coords: seq[float32] = @[]): bool		1244
-nim	glyphOutline	harfnim/sfnt.html#glyphOutline,SfntFont,uint32,seq[float32]	proc glyphOutline(f: SfntFont; gid: uint32; coords: seq[float32] = @[]): Option[\n    GlyphOutline]		1261
-nim	glyphBoundsComputed	harfnim/sfnt.html#glyphBoundsComputed,SfntFont,uint32	proc glyphBoundsComputed(f: SfntFont; gid: uint32): Option[\n    tuple[xMin, yMin, xMax, yMax: int32]]		1273
+nim	FontError	harfnim/sfnt.html#FontError	object FontError		13
+nim	TableEntry	harfnim/sfnt.html#TableEntry	object TableEntry		15
+nim	NameEntry	harfnim/sfnt.html#NameEntry	object NameEntry		22
+nim	FvarAxis	harfnim/sfnt.html#FvarAxis	object FvarAxis		33
+nim	AvarSegment	harfnim/sfnt.html#AvarSegment	tuple AvarSegment		46
+nim	SfntFont	harfnim/sfnt.html#SfntFont	object SfntFont		95
+nim	isNil	harfnim/sfnt.html#isNil,SfntFont	proc isNil(f: SfntFont): bool		105
+nim	`==`	harfnim/sfnt.html#==,SfntFont,SfntFont	proc `==`(a, b: SfntFont): bool		109
+nim	bytes	harfnim/sfnt.html#bytes,SfntFont	proc bytes(f: SfntFont): lent seq[uint8]		113
+nim	tables	harfnim/sfnt.html#tables,SfntFont	proc tables(f: SfntFont): lent seq[TableEntry]		117
+nim	unitsPerEm	harfnim/sfnt.html#unitsPerEm,SfntFont	proc unitsPerEm(f: SfntFont): uint16		121
+nim	numGlyphs	harfnim/sfnt.html#numGlyphs,SfntFont	proc numGlyphs(f: SfntFont): uint16		125
+nim	numHMetrics	harfnim/sfnt.html#numHMetrics,SfntFont	proc numHMetrics(f: SfntFont): uint16		129
+nim	locaFormat	harfnim/sfnt.html#locaFormat,SfntFont	proc locaFormat(f: SfntFont): int16		133
+nim	hasVMetrics	harfnim/sfnt.html#hasVMetrics,SfntFont	proc hasVMetrics(f: SfntFont): bool		137
+nim	numVMetrics	harfnim/sfnt.html#numVMetrics,SfntFont	proc numVMetrics(f: SfntFont): uint16		141
+nim	isSymbol	harfnim/sfnt.html#isSymbol,SfntFont	proc isSymbol(f: SfntFont): bool		145
+nim	cmapOffset	harfnim/sfnt.html#cmapOffset,SfntFont	proc cmapOffset(f: SfntFont): int		149
+nim	cmap14Offset	harfnim/sfnt.html#cmap14Offset,SfntFont	proc cmap14Offset(f: SfntFont): int		153
+nim	names	harfnim/sfnt.html#names,SfntFont	proc names(f: SfntFont): lent seq[NameEntry]		157
+nim	fvarAxes	harfnim/sfnt.html#fvarAxes,SfntFont	proc fvarAxes(f: SfntFont): lent seq[FvarAxis]		161
+nim	avarMaps	harfnim/sfnt.html#avarMaps,SfntFont	proc avarMaps(f: SfntFont): lent seq[seq[AvarSegment]]		165
+nim	hvarStore	harfnim/sfnt.html#hvarStore,SfntFont	proc hvarStore(f: SfntFont): lent VarStore		169
+nim	hvarAdvMap	harfnim/sfnt.html#hvarAdvMap,SfntFont	proc hvarAdvMap(f: SfntFont): lent DeltaSetIndexMap		173
+nim	vvarStore	harfnim/sfnt.html#vvarStore,SfntFont	proc vvarStore(f: SfntFont): lent VarStore		177
+nim	vvarAdvMap	harfnim/sfnt.html#vvarAdvMap,SfntFont	proc vvarAdvMap(f: SfntFont): lent DeltaSetIndexMap		181
+nim	mvarStore	harfnim/sfnt.html#mvarStore,SfntFont	proc mvarStore(f: SfntFont): lent VarStore		185
+nim	mvarRecords	harfnim/sfnt.html#mvarRecords,SfntFont	proc mvarRecords(f: SfntFont): lent seq[MvarRecord]		189
+nim	gdefVarStore	harfnim/sfnt.html#gdefVarStore,SfntFont	proc gdefVarStore(f: SfntFont): lent VarStore		193
+nim	readU16	harfnim/sfnt.html#readU16,openArray[uint8],int	proc readU16(bytes: openArray[uint8]; off: int): uint16		229
+nim	readI16	harfnim/sfnt.html#readI16,openArray[uint8],int	proc readI16(bytes: openArray[uint8]; off: int): int16		241
+nim	readU32	harfnim/sfnt.html#readU32,openArray[uint8],int	proc readU32(bytes: openArray[uint8]; off: int): uint32		245
+nim	readU24	harfnim/sfnt.html#readU24,openArray[uint8],int	proc readU24(bytes: openArray[uint8]; off: int): uint32		251
+nim	readI24	harfnim/sfnt.html#readI24,openArray[uint8],int	proc readI24(bytes: openArray[uint8]; off: int): int32		258
+nim	readOffset24	harfnim/sfnt.html#readOffset24,openArray[uint8],int	proc readOffset24(bytes: openArray[uint8]; off: int): int		266
+nim	readOffset32	harfnim/sfnt.html#readOffset32,openArray[uint8],int	proc readOffset32(bytes: openArray[uint8]; off: int): int		270
+nim	hasTable	harfnim/sfnt.html#hasTable,SfntFont,uint32	proc hasTable(f: SfntFont; tag: uint32): bool		309
+nim	tableData	harfnim/sfnt.html#tableData,SfntFont,uint32	proc tableData(f: SfntFont; tag: uint32): tuple[ok: bool, offset, len: int]		313
+nim	decodeNameBytes	harfnim/sfnt.html#decodeNameBytes,NameEntry	proc decodeNameBytes(e: NameEntry): string		522
+nim	fixedToFloat	harfnim/sfnt.html#fixedToFloat,int32	proc fixedToFloat(v: int32): float32		536
+nim	f2dot14ToFloat	harfnim/sfnt.html#f2dot14ToFloat,int16	proc f2dot14ToFloat(v: int16): float32		540
+nim	parseFvarAxes	harfnim/sfnt.html#parseFvarAxes,seq[uint8],int,int	proc parseFvarAxes(bytes: seq[uint8]; tableOff, tableLen: int): seq[FvarAxis]		544
+nim	parseAvarMaps	harfnim/sfnt.html#parseAvarMaps,seq[uint8],int,int,int	proc parseAvarMaps(bytes: seq[uint8]; tableOff, tableLen, axisCount: int): seq[\n    seq[AvarSegment]]		575
+nim	normalizeAxisValue	harfnim/sfnt.html#normalizeAxisValue,FvarAxis,float32	proc normalizeAxisValue(axis: FvarAxis; userValue: float32): float32		604
+nim	applyAvarMap	harfnim/sfnt.html#applyAvarMap,seq[AvarSegment],float32	proc applyAvarMap(segments: seq[AvarSegment]; v: float32): float32		624
+nim	parseFont	harfnim/sfnt.html#parseFont,openArray[uint8],int	proc parseFont(data: openArray[uint8]; faceIndex: int = 0): SfntFont		922
+nim	parseFontString	harfnim/sfnt.html#parseFontString,string,int	proc parseFontString(data: string; faceIndex: int = 0): SfntFont		926
+nim	mapUnicode	harfnim/sfnt.html#mapUnicode,SfntFont,uint32	proc mapUnicode(f: SfntFont; cp: uint32): Option[GlyphId]		949
+nim	mapUnicodeVariant	harfnim/sfnt.html#mapUnicodeVariant,SfntFont,uint32,uint32	proc mapUnicodeVariant(f: SfntFont; base, selector: uint32): Option[GlyphId]		989
+nim	fontName	harfnim/sfnt.html#fontName,SfntFont,uint16,uint16,uint16,uint16	proc fontName(f: SfntFont; nameID: uint16; platformID = 3'u16; encodingID = 1'u16;\n         languageID = 0x0409'u16): Option[string]		1010
+nim	hAdvance	harfnim/sfnt.html#hAdvance,SfntFont,uint32	proc hAdvance(f: SfntFont; gid: uint32): int32		1030
+nim	hSideBearing	harfnim/sfnt.html#hSideBearing,SfntFont,uint32	proc hSideBearing(f: SfntFont; gid: uint32): int32		1040
+nim	hAdvanceDelta	harfnim/sfnt.html#hAdvanceDelta,SfntFont,uint32,seq[float32]	proc hAdvanceDelta(f: SfntFont; gid: uint32; coords: seq[float32]): int32		1054
+nim	vAdvanceDelta	harfnim/sfnt.html#vAdvanceDelta,SfntFont,uint32,seq[float32]	proc vAdvanceDelta(f: SfntFont; gid: uint32; coords: seq[float32]): int32		1061
+nim	vAdvance	harfnim/sfnt.html#vAdvance,SfntFont,uint32	proc vAdvance(f: SfntFont; gid: uint32): int32		1067
+nim	hheaAscender	harfnim/sfnt.html#hheaAscender,SfntFont	proc hheaAscender(f: SfntFont): int32		1088
+nim	hheaDescender	harfnim/sfnt.html#hheaDescender,SfntFont	proc hheaDescender(f: SfntFont): int32		1092
+nim	hheaLineGap	harfnim/sfnt.html#hheaLineGap,SfntFont	proc hheaLineGap(f: SfntFont): int32		1096
+nim	vheaAscender	harfnim/sfnt.html#vheaAscender,SfntFont	proc vheaAscender(f: SfntFont): int32		1109
+nim	vheaDescender	harfnim/sfnt.html#vheaDescender,SfntFont	proc vheaDescender(f: SfntFont): int32		1113
+nim	vheaLineGap	harfnim/sfnt.html#vheaLineGap,SfntFont	proc vheaLineGap(f: SfntFont): int32		1117
+nim	os2TypoMetrics	harfnim/sfnt.html#os2TypoMetrics,SfntFont	proc os2TypoMetrics(f: SfntFont): tuple[asc, desc: int32]		1121
+nim	mvarDelta	harfnim/sfnt.html#mvarDelta,SfntFont,uint32,seq[float32]	proc mvarDelta(f: SfntFont; tag: uint32; coords: seq[float32]): int32		1130
+nim	cachedGlyphOffsets	harfnim/sfnt.html#cachedGlyphOffsets,SfntFont	proc cachedGlyphOffsets(f: SfntFont): tuple[ok: bool, starts, ends: seq[int]]		1180
+nim	glyphDataRange	harfnim/sfnt.html#glyphDataRange,SfntFont,uint32	proc glyphDataRange(f: SfntFont; gid: uint32): tuple[ok: bool, off, len: int]		1194
+nim	glyphBoundsUnscaled	harfnim/sfnt.html#glyphBoundsUnscaled,SfntFont,uint32	proc glyphBoundsUnscaled(f: SfntFont; gid: uint32): Option[\n    tuple[xMin, yMin, xMax, yMax: int32]]		1200
+nim	numFaces	harfnim/sfnt.html#numFaces,openArray[uint8]	proc numFaces(data: openArray[uint8]): int		1222
+nim	hasGvar	harfnim/sfnt.html#hasGvar,SfntFont	proc hasGvar(f: SfntFont): bool		1243
+nim	rawGlyphContours	harfnim/sfnt.html#rawGlyphContours,SfntFont,uint32,seq[float32]	proc rawGlyphContours(f: SfntFont; gid: uint32; coords: seq[float32] = @[]): Option[\n    seq[TTContour]]		1247
+nim	drawGlyph	harfnim/sfnt.html#drawGlyph,SfntFont,uint32,proc(DrawOp),seq[float32]	proc drawGlyph(f: SfntFont; gid: uint32; cb: proc (op: DrawOp) {.closure.};\n          coords: seq[float32] = @[]): bool		1304
+nim	glyphOutline	harfnim/sfnt.html#glyphOutline,SfntFont,uint32,seq[float32]	proc glyphOutline(f: SfntFont; gid: uint32; coords: seq[float32] = @[]): Option[\n    GlyphOutline]		1321
+nim	glyphBoundsComputed	harfnim/sfnt.html#glyphBoundsComputed,SfntFont,uint32	proc glyphBoundsComputed(f: SfntFont; gid: uint32): Option[\n    tuple[xMin, yMin, xMax, yMax: int32]]		1333

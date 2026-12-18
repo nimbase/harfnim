@@ -1,60 +1,69 @@
 nimTitle	gpos	harfnim/ot/gpos.html	module harfnim/ot/gpos		0
-nim	GposSinglePos	harfnim/ot/gpos.html#GposSinglePos	const GposSinglePos		25
-nim	GposPairPos	harfnim/ot/gpos.html#GposPairPos	const GposPairPos		26
-nim	GposCursivePos	harfnim/ot/gpos.html#GposCursivePos	const GposCursivePos		27
-nim	GposMarkBasePos	harfnim/ot/gpos.html#GposMarkBasePos	const GposMarkBasePos		28
-nim	GposMarkLigPos	harfnim/ot/gpos.html#GposMarkLigPos	const GposMarkLigPos		29
-nim	GposMarkMarkPos	harfnim/ot/gpos.html#GposMarkMarkPos	const GposMarkMarkPos		30
-nim	GposContextPos	harfnim/ot/gpos.html#GposContextPos	const GposContextPos		31
-nim	GposChainedContextPos	harfnim/ot/gpos.html#GposChainedContextPos	const GposChainedContextPos		32
-nim	GposExtensionPos	harfnim/ot/gpos.html#GposExtensionPos	const GposExtensionPos		33
-nim	ValueXPlacement	harfnim/ot/gpos.html#ValueXPlacement	const ValueXPlacement		35
-nim	ValueYPlacement	harfnim/ot/gpos.html#ValueYPlacement	const ValueYPlacement		36
-nim	ValueXAdvance	harfnim/ot/gpos.html#ValueXAdvance	const ValueXAdvance		37
-nim	ValueYAdvance	harfnim/ot/gpos.html#ValueYAdvance	const ValueYAdvance		38
-nim	ValueXPlacementDevice	harfnim/ot/gpos.html#ValueXPlacementDevice	const ValueXPlacementDevice		39
-nim	ValueYPlacementDevice	harfnim/ot/gpos.html#ValueYPlacementDevice	const ValueYPlacementDevice		40
-nim	ValueXAdvanceDevice	harfnim/ot/gpos.html#ValueXAdvanceDevice	const ValueXAdvanceDevice		41
-nim	ValueYAdvanceDevice	harfnim/ot/gpos.html#ValueYAdvanceDevice	const ValueYAdvanceDevice		42
-nim	ValueRecord	harfnim/ot/gpos.html#ValueRecord	object ValueRecord		45
-nim	Anchor	harfnim/ot/gpos.html#Anchor	object Anchor		63
-nim	SinglePos	harfnim/ot/gpos.html#SinglePos	object SinglePos		72
-nim	PairValue	harfnim/ot/gpos.html#PairValue	tuple PairValue		81
-nim	PairSet	harfnim/ot/gpos.html#PairSet	object PairSet		84
-nim	PairPos	harfnim/ot/gpos.html#PairPos	object PairPos		91
-nim	pkSingle	harfnim/ot/gpos.html#pkSingle	GposLookupKind.pkSingle		114
-nim	pkPair	harfnim/ot/gpos.html#pkPair	GposLookupKind.pkPair		114
-nim	pkCursive	harfnim/ot/gpos.html#pkCursive	GposLookupKind.pkCursive		114
-nim	pkMarkBase	harfnim/ot/gpos.html#pkMarkBase	GposLookupKind.pkMarkBase		114
-nim	pkMarkLig	harfnim/ot/gpos.html#pkMarkLig	GposLookupKind.pkMarkLig		114
-nim	pkMarkMark	harfnim/ot/gpos.html#pkMarkMark	GposLookupKind.pkMarkMark		114
-nim	pkContext	harfnim/ot/gpos.html#pkContext	GposLookupKind.pkContext		114
-nim	pkChain	harfnim/ot/gpos.html#pkChain	GposLookupKind.pkChain		114
-nim	pkOther	harfnim/ot/gpos.html#pkOther	GposLookupKind.pkOther		114
-nim	GposLookupKind	harfnim/ot/gpos.html#GposLookupKind	enum GposLookupKind		114
-nim	PosLookupEntry	harfnim/ot/gpos.html#PosLookupEntry	tuple PosLookupEntry		135
-nim	PosInputFilter	harfnim/ot/gpos.html#PosInputFilter	type PosInputFilter		138
-nim	MarkSub	harfnim/ot/gpos.html#MarkSub	object MarkSub		141
-nim	LigSub	harfnim/ot/gpos.html#LigSub	object LigSub		159
-nim	CursiveSub	harfnim/ot/gpos.html#CursiveSub	object CursiveSub		181
-nim	PosLookup	harfnim/ot/gpos.html#PosLookup	object PosLookup		190
-nim	GposData	harfnim/ot/gpos.html#GposData	type GposData		217
-nim	entries	harfnim/ot/gpos.html#entries.i,PosLookup	iterator entries(lookup: PosLookup): PosLookupEntry		242
-nim	firstCoverages	harfnim/ot/gpos.html#firstCoverages.i,PosLookup	iterator firstCoverages(lookup: PosLookup): lent Coverage		260
-nim	cachedInputFilter	harfnim/ot/gpos.html#cachedInputFilter,GposData,int	proc cachedInputFilter(gpos: GposData; idx: int): lent InputFilter		287
-nim	valueRecordLen	harfnim/ot/gpos.html#valueRecordLen,uint16	proc valueRecordLen(format: uint16): int		294
-nim	parseValueRecord	harfnim/ot/gpos.html#parseValueRecord,openArray[uint8],int,uint16,int	proc parseValueRecord(bytes: openArray[uint8]; off: int; format: uint16;\n                 parentBase: int): ValueRecord		303
-nim	parseAnchor	harfnim/ot/gpos.html#parseAnchor,openArray[uint8],int	proc parseAnchor(bytes: openArray[uint8]; off: int): Anchor		358
-nim	parseSinglePos	harfnim/ot/gpos.html#parseSinglePos,openArray[uint8],int	proc parseSinglePos(bytes: openArray[uint8]; off: int): SinglePos		379
-nim	parsePairPos	harfnim/ot/gpos.html#parsePairPos,openArray[uint8],int	proc parsePairPos(bytes: openArray[uint8]; off: int): PairPos		479
-nim	parseMarkBase	harfnim/ot/gpos.html#parseMarkBase,openArray[uint8],int	proc parseMarkBase(bytes: openArray[uint8]; off: int): MarkSub		627
-nim	parseMarkMark	harfnim/ot/gpos.html#parseMarkMark,openArray[uint8],int	proc parseMarkMark(bytes: openArray[uint8]; off: int): MarkSub		719
-nim	parseMarkLig	harfnim/ot/gpos.html#parseMarkLig,openArray[uint8],int	proc parseMarkLig(bytes: openArray[uint8]; off: int): LigSub		814
-nim	parseCursive	harfnim/ot/gpos.html#parseCursive,openArray[uint8],int	proc parseCursive(bytes: openArray[uint8]; off: int): CursiveSub		938
-nim	emptyPosLookup	harfnim/ot/gpos.html#emptyPosLookup	proc emptyPosLookup(): PosLookup		1121
-nim	gposLookupCount	harfnim/ot/gpos.html#gposLookupCount,GposData	proc gposLookupCount(gpos: GposData): int		1128
-nim	gposLookup	harfnim/ot/gpos.html#gposLookup,GposData,int	proc gposLookup(gpos: GposData; idx: int): lent PosLookup		1179
-nim	gposInputFilter	harfnim/ot/gpos.html#gposInputFilter,GposData,int	proc gposInputFilter(gpos: GposData; idx: int): lent InputFilter		1194
-nim	getGposLookup	harfnim/ot/gpos.html#getGposLookup,GposData,int	proc getGposLookup(gpos: GposData; idx: int): PosLookup		1212
-nim	parseGposTable	harfnim/ot/gpos.html#parseGposTable,openArray[uint8],int	proc parseGposTable(bytes: openArray[uint8]; off: int): GposData		1216
-nim	parseGpos	harfnim/ot/gpos.html#parseGpos,SfntFont	proc parseGpos(f: SfntFont): Option[GposData]		1239
+nim	GposSinglePos	harfnim/ot/gpos.html#GposSinglePos	const GposSinglePos		26
+nim	GposPairPos	harfnim/ot/gpos.html#GposPairPos	const GposPairPos		27
+nim	GposCursivePos	harfnim/ot/gpos.html#GposCursivePos	const GposCursivePos		28
+nim	GposMarkBasePos	harfnim/ot/gpos.html#GposMarkBasePos	const GposMarkBasePos		29
+nim	GposMarkLigPos	harfnim/ot/gpos.html#GposMarkLigPos	const GposMarkLigPos		30
+nim	GposMarkMarkPos	harfnim/ot/gpos.html#GposMarkMarkPos	const GposMarkMarkPos		31
+nim	GposContextPos	harfnim/ot/gpos.html#GposContextPos	const GposContextPos		32
+nim	GposChainedContextPos	harfnim/ot/gpos.html#GposChainedContextPos	const GposChainedContextPos		33
+nim	GposExtensionPos	harfnim/ot/gpos.html#GposExtensionPos	const GposExtensionPos		34
+nim	ValueXPlacement	harfnim/ot/gpos.html#ValueXPlacement	const ValueXPlacement		36
+nim	ValueYPlacement	harfnim/ot/gpos.html#ValueYPlacement	const ValueYPlacement		37
+nim	ValueXAdvance	harfnim/ot/gpos.html#ValueXAdvance	const ValueXAdvance		38
+nim	ValueYAdvance	harfnim/ot/gpos.html#ValueYAdvance	const ValueYAdvance		39
+nim	ValueXPlacementDevice	harfnim/ot/gpos.html#ValueXPlacementDevice	const ValueXPlacementDevice		40
+nim	ValueYPlacementDevice	harfnim/ot/gpos.html#ValueYPlacementDevice	const ValueYPlacementDevice		41
+nim	ValueXAdvanceDevice	harfnim/ot/gpos.html#ValueXAdvanceDevice	const ValueXAdvanceDevice		42
+nim	ValueYAdvanceDevice	harfnim/ot/gpos.html#ValueYAdvanceDevice	const ValueYAdvanceDevice		43
+nim	ValueRecord	harfnim/ot/gpos.html#ValueRecord	object ValueRecord		46
+nim	Anchor	harfnim/ot/gpos.html#Anchor	object Anchor		64
+nim	SinglePos	harfnim/ot/gpos.html#SinglePos	object SinglePos		73
+nim	PairValue	harfnim/ot/gpos.html#PairValue	tuple PairValue		82
+nim	PairSet	harfnim/ot/gpos.html#PairSet	object PairSet		85
+nim	PairPos	harfnim/ot/gpos.html#PairPos	object PairPos		92
+nim	pkSingle	harfnim/ot/gpos.html#pkSingle	GposLookupKind.pkSingle		115
+nim	pkPair	harfnim/ot/gpos.html#pkPair	GposLookupKind.pkPair		115
+nim	pkCursive	harfnim/ot/gpos.html#pkCursive	GposLookupKind.pkCursive		115
+nim	pkMarkBase	harfnim/ot/gpos.html#pkMarkBase	GposLookupKind.pkMarkBase		115
+nim	pkMarkLig	harfnim/ot/gpos.html#pkMarkLig	GposLookupKind.pkMarkLig		115
+nim	pkMarkMark	harfnim/ot/gpos.html#pkMarkMark	GposLookupKind.pkMarkMark		115
+nim	pkContext	harfnim/ot/gpos.html#pkContext	GposLookupKind.pkContext		115
+nim	pkChain	harfnim/ot/gpos.html#pkChain	GposLookupKind.pkChain		115
+nim	pkOther	harfnim/ot/gpos.html#pkOther	GposLookupKind.pkOther		115
+nim	GposLookupKind	harfnim/ot/gpos.html#GposLookupKind	enum GposLookupKind		115
+nim	PosLookupEntry	harfnim/ot/gpos.html#PosLookupEntry	tuple PosLookupEntry		136
+nim	PosInputFilter	harfnim/ot/gpos.html#PosInputFilter	type PosInputFilter		139
+nim	MarkSub	harfnim/ot/gpos.html#MarkSub	object MarkSub		142
+nim	LigSub	harfnim/ot/gpos.html#LigSub	object LigSub		160
+nim	CursiveSub	harfnim/ot/gpos.html#CursiveSub	object CursiveSub		182
+nim	PosLookup	harfnim/ot/gpos.html#PosLookup	object PosLookup		191
+nim	GposData	harfnim/ot/gpos.html#GposData	object GposData		238
+nim	initGposData	harfnim/ot/gpos.html#initGposData,seq[tuple[uint32,ScriptTable]],seq[tuple[uint32,seq[uint16]]],seq[PosLookup]	proc initGposData(scripts: seq[tuple[tag: uint32, script: ScriptTable]] = @[];\n             features: seq[tuple[tag: uint32, lookups: seq[uint16]]] = @[];\n             lookups: seq[PosLookup] = @[]): GposData		249
+nim	isNil	harfnim/ot/gpos.html#isNil,GposData	proc isNil(g: GposData): bool		259
+nim	`==`	harfnim/ot/gpos.html#==,GposData,GposData	proc `==`(a, b: GposData): bool		263
+nim	scripts	harfnim/ot/gpos.html#scripts,GposData	proc scripts(g: GposData): lent seq[tuple[tag: uint32, script: ScriptTable]]		267
+nim	features	harfnim/ot/gpos.html#features,GposData	proc features(g: GposData): lent seq[tuple[tag: uint32, lookups: seq[uint16]]]		271
+nim	lookups	harfnim/ot/gpos.html#lookups,GposData	proc lookups(g: GposData): lent seq[PosLookup]		275
+nim	font	harfnim/ot/gpos.html#font,GposData	proc font(g: GposData): lent SfntFont		280
+nim	lookupBase	harfnim/ot/gpos.html#lookupBase,GposData	proc lookupBase(g: GposData): int		284
+nim	offsets	harfnim/ot/gpos.html#offsets,GposData	proc offsets(g: GposData): lent seq[int]		288
+nim	entries	harfnim/ot/gpos.html#entries.i,PosLookup	iterator entries(lookup: PosLookup): PosLookupEntry		292
+nim	firstCoverages	harfnim/ot/gpos.html#firstCoverages.i,PosLookup	iterator firstCoverages(lookup: PosLookup): lent Coverage		310
+nim	cachedInputFilter	harfnim/ot/gpos.html#cachedInputFilter,GposData,int	proc cachedInputFilter(gpos: GposData; idx: int): lent InputFilter		337
+nim	valueRecordLen	harfnim/ot/gpos.html#valueRecordLen,uint16	proc valueRecordLen(format: uint16): int		352
+nim	parseValueRecord	harfnim/ot/gpos.html#parseValueRecord,openArray[uint8],int,uint16,int	proc parseValueRecord(bytes: openArray[uint8]; off: int; format: uint16;\n                 parentBase: int): ValueRecord		361
+nim	parseAnchor	harfnim/ot/gpos.html#parseAnchor,openArray[uint8],int	proc parseAnchor(bytes: openArray[uint8]; off: int): Anchor		416
+nim	parseSinglePos	harfnim/ot/gpos.html#parseSinglePos,openArray[uint8],int	proc parseSinglePos(bytes: openArray[uint8]; off: int): SinglePos		437
+nim	parsePairPos	harfnim/ot/gpos.html#parsePairPos,openArray[uint8],int	proc parsePairPos(bytes: openArray[uint8]; off: int): PairPos		537
+nim	parseMarkBase	harfnim/ot/gpos.html#parseMarkBase,openArray[uint8],int	proc parseMarkBase(bytes: openArray[uint8]; off: int): MarkSub		685
+nim	parseMarkMark	harfnim/ot/gpos.html#parseMarkMark,openArray[uint8],int	proc parseMarkMark(bytes: openArray[uint8]; off: int): MarkSub		777
+nim	parseMarkLig	harfnim/ot/gpos.html#parseMarkLig,openArray[uint8],int	proc parseMarkLig(bytes: openArray[uint8]; off: int): LigSub		872
+nim	parseCursive	harfnim/ot/gpos.html#parseCursive,openArray[uint8],int	proc parseCursive(bytes: openArray[uint8]; off: int): CursiveSub		996
+nim	emptyPosLookup	harfnim/ot/gpos.html#emptyPosLookup	proc emptyPosLookup(): PosLookup		1179
+nim	gposLookupCount	harfnim/ot/gpos.html#gposLookupCount,GposData	proc gposLookupCount(gpos: GposData): int		1186
+nim	gposLookup	harfnim/ot/gpos.html#gposLookup,GposData,int	proc gposLookup(gpos: GposData; idx: int): lent PosLookup		1249
+nim	gposInputFilter	harfnim/ot/gpos.html#gposInputFilter,GposData,int	proc gposInputFilter(gpos: GposData; idx: int): lent InputFilter		1255
+nim	getGposLookup	harfnim/ot/gpos.html#getGposLookup,GposData,int	proc getGposLookup(gpos: GposData; idx: int): PosLookup		1274
+nim	parseGposTable	harfnim/ot/gpos.html#parseGposTable,openArray[uint8],int	proc parseGposTable(bytes: openArray[uint8]; off: int): GposData		1278
+nim	parseGpos	harfnim/ot/gpos.html#parseGpos,SfntFont	proc parseGpos(f: SfntFont): Option[GposData]		1300

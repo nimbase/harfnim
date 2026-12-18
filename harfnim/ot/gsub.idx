@@ -1,63 +1,72 @@
 nimTitle	gsub	harfnim/ot/gsub.html	module harfnim/ot/gsub		0
-nim	LookupRightToLeft	harfnim/ot/gsub.html#LookupRightToLeft	const LookupRightToLeft		10
-nim	LookupIgnoreBaseGlyphs	harfnim/ot/gsub.html#LookupIgnoreBaseGlyphs	const LookupIgnoreBaseGlyphs		11
-nim	LookupIgnoreLigatures	harfnim/ot/gsub.html#LookupIgnoreLigatures	const LookupIgnoreLigatures		12
-nim	LookupIgnoreMarks	harfnim/ot/gsub.html#LookupIgnoreMarks	const LookupIgnoreMarks		13
-nim	LookupUseMarkFilteringSet	harfnim/ot/gsub.html#LookupUseMarkFilteringSet	const LookupUseMarkFilteringSet		14
-nim	LookupMarkAttachmentTypeMask	harfnim/ot/gsub.html#LookupMarkAttachmentTypeMask	const LookupMarkAttachmentTypeMask		15
-nim	LookupIgnoreFlags	harfnim/ot/gsub.html#LookupIgnoreFlags	const LookupIgnoreFlags		16
-nim	GsubSingleSubst	harfnim/ot/gsub.html#GsubSingleSubst	const GsubSingleSubst		18
-nim	GsubMultipleSubst	harfnim/ot/gsub.html#GsubMultipleSubst	const GsubMultipleSubst		19
-nim	GsubAlternateSubst	harfnim/ot/gsub.html#GsubAlternateSubst	const GsubAlternateSubst		20
-nim	GsubLigatureSubst	harfnim/ot/gsub.html#GsubLigatureSubst	const GsubLigatureSubst		21
-nim	GsubContextSubst	harfnim/ot/gsub.html#GsubContextSubst	const GsubContextSubst		22
-nim	GsubChainedContextSubst	harfnim/ot/gsub.html#GsubChainedContextSubst	const GsubChainedContextSubst		23
-nim	GsubExtensionSubst	harfnim/ot/gsub.html#GsubExtensionSubst	const GsubExtensionSubst		24
-nim	GsubReverseChainSubst	harfnim/ot/gsub.html#GsubReverseChainSubst	const GsubReverseChainSubst		25
-nim	MaxNestingLevel	harfnim/ot/gsub.html#MaxNestingLevel	const MaxNestingLevel		27
-nim	MaxContextLength	harfnim/ot/gsub.html#MaxContextLength	const MaxContextLength		28
-nim	LangSys	harfnim/ot/gsub.html#LangSys	object LangSys		31
-nim	ScriptTable	harfnim/ot/gsub.html#ScriptTable	object ScriptTable		38
-nim	ssDelta	harfnim/ot/gsub.html#ssDelta	SingleSubstKind.ssDelta		45
-nim	ssArray	harfnim/ot/gsub.html#ssArray	SingleSubstKind.ssArray		45
-nim	SingleSubstKind	harfnim/ot/gsub.html#SingleSubstKind	enum SingleSubstKind		45
-nim	SingleSubst	harfnim/ot/gsub.html#SingleSubst	object SingleSubst		52
-nim	MultipleSubst	harfnim/ot/gsub.html#MultipleSubst	object MultipleSubst		67
-nim	AlternateSubst	harfnim/ot/gsub.html#AlternateSubst	object AlternateSubst		74
-nim	Ligature	harfnim/ot/gsub.html#Ligature	object Ligature		81
-nim	LigatureSubst	harfnim/ot/gsub.html#LigatureSubst	object LigatureSubst		88
-nim	lkSingle	harfnim/ot/gsub.html#lkSingle	GsubLookupKind.lkSingle		95
-nim	lkMultiple	harfnim/ot/gsub.html#lkMultiple	GsubLookupKind.lkMultiple		95
-nim	lkAlternate	harfnim/ot/gsub.html#lkAlternate	GsubLookupKind.lkAlternate		95
-nim	lkLigature	harfnim/ot/gsub.html#lkLigature	GsubLookupKind.lkLigature		95
-nim	lkContext	harfnim/ot/gsub.html#lkContext	GsubLookupKind.lkContext		95
-nim	lkChain	harfnim/ot/gsub.html#lkChain	GsubLookupKind.lkChain		95
-nim	lkReverse	harfnim/ot/gsub.html#lkReverse	GsubLookupKind.lkReverse		95
-nim	lkOther	harfnim/ot/gsub.html#lkOther	GsubLookupKind.lkOther		95
-nim	GsubLookupKind	harfnim/ot/gsub.html#GsubLookupKind	enum GsubLookupKind		95
-nim	LookupEntry	harfnim/ot/gsub.html#LookupEntry	tuple LookupEntry		114
-nim	LookupRecord	harfnim/ot/gsub.html#LookupRecord	tuple LookupRecord		117
-nim	ContextRule	harfnim/ot/gsub.html#ContextRule	object ContextRule		120
-nim	ChainRule	harfnim/ot/gsub.html#ChainRule	object ChainRule		127
-nim	ContextSubst	harfnim/ot/gsub.html#ContextSubst	object ContextSubst		138
-nim	ChainContextSubst	harfnim/ot/gsub.html#ChainContextSubst	object ChainContextSubst		153
-nim	ReverseChainSubst	harfnim/ot/gsub.html#ReverseChainSubst	object ReverseChainSubst		176
-nim	Lookup	harfnim/ot/gsub.html#Lookup	object Lookup		187
-nim	GsubData	harfnim/ot/gsub.html#GsubData	type GsubData		214
-nim	entries	harfnim/ot/gsub.html#entries.i,Lookup	iterator entries(lookup: Lookup): LookupEntry		243
-nim	firstCoverages	harfnim/ot/gsub.html#firstCoverages.i,Lookup	iterator firstCoverages(lookup: Lookup): lent Coverage		260
-nim	parseLangSys	harfnim/ot/gsub.html#parseLangSys,openArray[uint8],int	proc parseLangSys(bytes: openArray[uint8]; off: int): LangSys		283
-nim	parseScriptTable	harfnim/ot/gsub.html#parseScriptTable,openArray[uint8],int	proc parseScriptTable(bytes: openArray[uint8]; off: int): ScriptTable		295
-nim	parseScriptList	harfnim/ot/gsub.html#parseScriptList,openArray[uint8],int	proc parseScriptList(bytes: openArray[uint8]; off: int): seq[\n    tuple[tag: uint32, script: ScriptTable]]		314
-nim	parseFeatureList	harfnim/ot/gsub.html#parseFeatureList,openArray[uint8],int	proc parseFeatureList(bytes: openArray[uint8]; off: int): seq[\n    tuple[tag: uint32, lookups: seq[uint16]]]		328
-nim	parseSingleSubst	harfnim/ot/gsub.html#parseSingleSubst,openArray[uint8],int	proc parseSingleSubst(bytes: openArray[uint8]; off: int): SingleSubst		350
-nim	parseContextSubst	harfnim/ot/gsub.html#parseContextSubst,openArray[uint8],int	proc parseContextSubst(bytes: openArray[uint8]; off: int): ContextSubst		797
-nim	parseChainContextSubst	harfnim/ot/gsub.html#parseChainContextSubst,openArray[uint8],int	proc parseChainContextSubst(bytes: openArray[uint8]; off: int): ChainContextSubst		908
-nim	emptyLookup	harfnim/ot/gsub.html#emptyLookup	proc emptyLookup(): Lookup		1254
-nim	gsubLookupCount	harfnim/ot/gsub.html#gsubLookupCount,GsubData	proc gsubLookupCount(gsub: GsubData): int		1262
-nim	gsubLookup	harfnim/ot/gsub.html#gsubLookup,GsubData,int	proc gsubLookup(gsub: GsubData; idx: int): lent Lookup		1269
-nim	cachedInputFilter	harfnim/ot/gsub.html#cachedInputFilter,GsubData,int	proc cachedInputFilter(gsub: GsubData; idx: int): lent InputFilter		1288
-nim	getGsubLookup	harfnim/ot/gsub.html#getGsubLookup,GsubData,int	proc getGsubLookup(gsub: GsubData; idx: int): Lookup		1295
-nim	parseGsubTable	harfnim/ot/gsub.html#parseGsubTable,openArray[uint8],int	proc parseGsubTable(bytes: openArray[uint8]; off: int): GsubData		1299
-nim	parseGsub	harfnim/ot/gsub.html#parseGsub,SfntFont	proc parseGsub(f: SfntFont): Option[GsubData]		1324
-nim	singleSubstitute	harfnim/ot/gsub.html#singleSubstitute,SingleSubst,uint32,uint32	proc singleSubstitute(sub: SingleSubst; gid: uint32; index: uint32): Option[uint32]		1354
+nim	LookupRightToLeft	harfnim/ot/gsub.html#LookupRightToLeft	const LookupRightToLeft		11
+nim	LookupIgnoreBaseGlyphs	harfnim/ot/gsub.html#LookupIgnoreBaseGlyphs	const LookupIgnoreBaseGlyphs		12
+nim	LookupIgnoreLigatures	harfnim/ot/gsub.html#LookupIgnoreLigatures	const LookupIgnoreLigatures		13
+nim	LookupIgnoreMarks	harfnim/ot/gsub.html#LookupIgnoreMarks	const LookupIgnoreMarks		14
+nim	LookupUseMarkFilteringSet	harfnim/ot/gsub.html#LookupUseMarkFilteringSet	const LookupUseMarkFilteringSet		15
+nim	LookupMarkAttachmentTypeMask	harfnim/ot/gsub.html#LookupMarkAttachmentTypeMask	const LookupMarkAttachmentTypeMask		16
+nim	LookupIgnoreFlags	harfnim/ot/gsub.html#LookupIgnoreFlags	const LookupIgnoreFlags		17
+nim	GsubSingleSubst	harfnim/ot/gsub.html#GsubSingleSubst	const GsubSingleSubst		19
+nim	GsubMultipleSubst	harfnim/ot/gsub.html#GsubMultipleSubst	const GsubMultipleSubst		20
+nim	GsubAlternateSubst	harfnim/ot/gsub.html#GsubAlternateSubst	const GsubAlternateSubst		21
+nim	GsubLigatureSubst	harfnim/ot/gsub.html#GsubLigatureSubst	const GsubLigatureSubst		22
+nim	GsubContextSubst	harfnim/ot/gsub.html#GsubContextSubst	const GsubContextSubst		23
+nim	GsubChainedContextSubst	harfnim/ot/gsub.html#GsubChainedContextSubst	const GsubChainedContextSubst		24
+nim	GsubExtensionSubst	harfnim/ot/gsub.html#GsubExtensionSubst	const GsubExtensionSubst		25
+nim	GsubReverseChainSubst	harfnim/ot/gsub.html#GsubReverseChainSubst	const GsubReverseChainSubst		26
+nim	MaxNestingLevel	harfnim/ot/gsub.html#MaxNestingLevel	const MaxNestingLevel		28
+nim	MaxContextLength	harfnim/ot/gsub.html#MaxContextLength	const MaxContextLength		29
+nim	LangSys	harfnim/ot/gsub.html#LangSys	object LangSys		32
+nim	ScriptTable	harfnim/ot/gsub.html#ScriptTable	object ScriptTable		39
+nim	ssDelta	harfnim/ot/gsub.html#ssDelta	SingleSubstKind.ssDelta		46
+nim	ssArray	harfnim/ot/gsub.html#ssArray	SingleSubstKind.ssArray		46
+nim	SingleSubstKind	harfnim/ot/gsub.html#SingleSubstKind	enum SingleSubstKind		46
+nim	SingleSubst	harfnim/ot/gsub.html#SingleSubst	object SingleSubst		53
+nim	MultipleSubst	harfnim/ot/gsub.html#MultipleSubst	object MultipleSubst		68
+nim	AlternateSubst	harfnim/ot/gsub.html#AlternateSubst	object AlternateSubst		75
+nim	Ligature	harfnim/ot/gsub.html#Ligature	object Ligature		82
+nim	LigatureSubst	harfnim/ot/gsub.html#LigatureSubst	object LigatureSubst		89
+nim	lkSingle	harfnim/ot/gsub.html#lkSingle	GsubLookupKind.lkSingle		96
+nim	lkMultiple	harfnim/ot/gsub.html#lkMultiple	GsubLookupKind.lkMultiple		96
+nim	lkAlternate	harfnim/ot/gsub.html#lkAlternate	GsubLookupKind.lkAlternate		96
+nim	lkLigature	harfnim/ot/gsub.html#lkLigature	GsubLookupKind.lkLigature		96
+nim	lkContext	harfnim/ot/gsub.html#lkContext	GsubLookupKind.lkContext		96
+nim	lkChain	harfnim/ot/gsub.html#lkChain	GsubLookupKind.lkChain		96
+nim	lkReverse	harfnim/ot/gsub.html#lkReverse	GsubLookupKind.lkReverse		96
+nim	lkOther	harfnim/ot/gsub.html#lkOther	GsubLookupKind.lkOther		96
+nim	GsubLookupKind	harfnim/ot/gsub.html#GsubLookupKind	enum GsubLookupKind		96
+nim	LookupEntry	harfnim/ot/gsub.html#LookupEntry	tuple LookupEntry		115
+nim	LookupRecord	harfnim/ot/gsub.html#LookupRecord	tuple LookupRecord		118
+nim	ContextRule	harfnim/ot/gsub.html#ContextRule	object ContextRule		121
+nim	ChainRule	harfnim/ot/gsub.html#ChainRule	object ChainRule		128
+nim	ContextSubst	harfnim/ot/gsub.html#ContextSubst	object ContextSubst		139
+nim	ChainContextSubst	harfnim/ot/gsub.html#ChainContextSubst	object ChainContextSubst		154
+nim	ReverseChainSubst	harfnim/ot/gsub.html#ReverseChainSubst	object ReverseChainSubst		177
+nim	Lookup	harfnim/ot/gsub.html#Lookup	object Lookup		188
+nim	GsubData	harfnim/ot/gsub.html#GsubData	object GsubData		229
+nim	initGsubData	harfnim/ot/gsub.html#initGsubData,seq[tuple[uint32,ScriptTable]],seq[tuple[uint32,seq[uint16]]],seq[Lookup]	proc initGsubData(scripts: seq[tuple[tag: uint32, script: ScriptTable]] = @[];\n             features: seq[tuple[tag: uint32, lookups: seq[uint16]]] = @[];\n             lookups: seq[Lookup] = @[]): GsubData		243
+nim	isNil	harfnim/ot/gsub.html#isNil,GsubData	proc isNil(g: GsubData): bool		253
+nim	`==`	harfnim/ot/gsub.html#==,GsubData,GsubData	proc `==`(a, b: GsubData): bool		257
+nim	scripts	harfnim/ot/gsub.html#scripts,GsubData	proc scripts(g: GsubData): lent seq[tuple[tag: uint32, script: ScriptTable]]		261
+nim	features	harfnim/ot/gsub.html#features,GsubData	proc features(g: GsubData): lent seq[tuple[tag: uint32, lookups: seq[uint16]]]		265
+nim	lookups	harfnim/ot/gsub.html#lookups,GsubData	proc lookups(g: GsubData): lent seq[Lookup]		269
+nim	font	harfnim/ot/gsub.html#font,GsubData	proc font(g: GsubData): lent SfntFont		274
+nim	lookupBase	harfnim/ot/gsub.html#lookupBase,GsubData	proc lookupBase(g: GsubData): int		278
+nim	offsets	harfnim/ot/gsub.html#offsets,GsubData	proc offsets(g: GsubData): lent seq[int]		282
+nim	entries	harfnim/ot/gsub.html#entries.i,Lookup	iterator entries(lookup: Lookup): LookupEntry		286
+nim	firstCoverages	harfnim/ot/gsub.html#firstCoverages.i,Lookup	iterator firstCoverages(lookup: Lookup): lent Coverage		303
+nim	parseLangSys	harfnim/ot/gsub.html#parseLangSys,openArray[uint8],int	proc parseLangSys(bytes: openArray[uint8]; off: int): LangSys		326
+nim	parseScriptTable	harfnim/ot/gsub.html#parseScriptTable,openArray[uint8],int	proc parseScriptTable(bytes: openArray[uint8]; off: int): ScriptTable		338
+nim	parseScriptList	harfnim/ot/gsub.html#parseScriptList,openArray[uint8],int	proc parseScriptList(bytes: openArray[uint8]; off: int): seq[\n    tuple[tag: uint32, script: ScriptTable]]		357
+nim	parseFeatureList	harfnim/ot/gsub.html#parseFeatureList,openArray[uint8],int	proc parseFeatureList(bytes: openArray[uint8]; off: int): seq[\n    tuple[tag: uint32, lookups: seq[uint16]]]		371
+nim	parseSingleSubst	harfnim/ot/gsub.html#parseSingleSubst,openArray[uint8],int	proc parseSingleSubst(bytes: openArray[uint8]; off: int): SingleSubst		393
+nim	parseContextSubst	harfnim/ot/gsub.html#parseContextSubst,openArray[uint8],int	proc parseContextSubst(bytes: openArray[uint8]; off: int): ContextSubst		840
+nim	parseChainContextSubst	harfnim/ot/gsub.html#parseChainContextSubst,openArray[uint8],int	proc parseChainContextSubst(bytes: openArray[uint8]; off: int): ChainContextSubst		951
+nim	emptyLookup	harfnim/ot/gsub.html#emptyLookup	proc emptyLookup(): Lookup		1297
+nim	gsubLookupCount	harfnim/ot/gsub.html#gsubLookupCount,GsubData	proc gsubLookupCount(gsub: GsubData): int		1305
+nim	gsubLookup	harfnim/ot/gsub.html#gsubLookup,GsubData,int	proc gsubLookup(gsub: GsubData; idx: int): lent Lookup		1323
+nim	cachedInputFilter	harfnim/ot/gsub.html#cachedInputFilter,GsubData,int	proc cachedInputFilter(gsub: GsubData; idx: int): lent InputFilter		1333
+nim	getGsubLookup	harfnim/ot/gsub.html#getGsubLookup,GsubData,int	proc getGsubLookup(gsub: GsubData; idx: int): Lookup		1343
+nim	parseGsubTable	harfnim/ot/gsub.html#parseGsubTable,openArray[uint8],int	proc parseGsubTable(bytes: openArray[uint8]; off: int): GsubData		1347
+nim	parseGsub	harfnim/ot/gsub.html#parseGsub,SfntFont	proc parseGsub(f: SfntFont): Option[GsubData]		1371
+nim	singleSubstitute	harfnim/ot/gsub.html#singleSubstitute,SingleSubst,uint32,uint32	proc singleSubstitute(sub: SingleSubst; gid: uint32; index: uint32): Option[uint32]		1397

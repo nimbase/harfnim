@@ -1,8 +1,16 @@
 nimTitle	plan	harfnim/ot/plan.html	module harfnim/ot/plan		0
-nim	substitution	harfnim/ot/plan.html#substitution	LayoutKind.substitution		9
-nim	positioning	harfnim/ot/plan.html#positioning	LayoutKind.positioning		9
-nim	LayoutKind	harfnim/ot/plan.html#LayoutKind	enum LayoutKind		9
-nim	LayoutTags	harfnim/ot/plan.html#LayoutTags	type LayoutTags		11
-nim	CompiledLayout	harfnim/ot/plan.html#CompiledLayout	type CompiledLayout		12
-nim	matches	harfnim/ot/plan.html#matches,CompiledLayout,Option[GsubData],Option[GposData],LayoutTags,openArray[Feature]	proc matches(plan: CompiledLayout; gsub: Option[GsubData]; gpos: Option[GposData];\n        tags: LayoutTags; features: openArray[Feature]): bool		21
-nim	compileLayout	harfnim/ot/plan.html#compileLayout,Option[GsubData],Option[GposData],LayoutTags,openArray[Feature]	proc compileLayout(gsub: Option[GsubData]; gpos: Option[GposData]; tags: LayoutTags;\n              features: openArray[Feature]): CompiledLayout		26
+nim	substitution	harfnim/ot/plan.html#substitution	LayoutKind.substitution		10
+nim	positioning	harfnim/ot/plan.html#positioning	LayoutKind.positioning		10
+nim	LayoutKind	harfnim/ot/plan.html#LayoutKind	enum LayoutKind		10
+nim	LayoutTags	harfnim/ot/plan.html#LayoutTags	type LayoutTags		12
+nim	CompiledLayout	harfnim/ot/plan.html#CompiledLayout	object CompiledLayout		22
+nim	isNil	harfnim/ot/plan.html#isNil,CompiledLayout	proc isNil(plan: CompiledLayout): bool		31
+nim	tags	harfnim/ot/plan.html#tags,CompiledLayout	proc tags(plan: CompiledLayout): LayoutTags		35
+nim	features	harfnim/ot/plan.html#features,CompiledLayout	proc features(plan: CompiledLayout): lent seq[Feature]		39
+nim	gsub	harfnim/ot/plan.html#gsub,CompiledLayout	proc gsub(plan: CompiledLayout): lent Option[GsubData]		43
+nim	gpos	harfnim/ot/plan.html#gpos,CompiledLayout	proc gpos(plan: CompiledLayout): lent Option[GposData]		47
+nim	tables	harfnim/ot/plan.html#tables,CompiledLayout	proc tables(plan: CompiledLayout): lent array[LayoutKind, LayoutFeatures]		51
+nim	steps	harfnim/ot/plan.html#steps,CompiledLayout	proc steps(plan: CompiledLayout): lent array[LayoutKind, seq[FeatureStep]]		55
+nim	arabicPositioning	harfnim/ot/plan.html#arabicPositioning,CompiledLayout	proc arabicPositioning(plan: CompiledLayout): lent seq[FeatureStep]		59
+nim	matches	harfnim/ot/plan.html#matches,CompiledLayout,Option[GsubData],Option[GposData],LayoutTags,openArray[Feature]	proc matches(plan: CompiledLayout; gsub: Option[GsubData]; gpos: Option[GposData];\n        tags: LayoutTags; features: openArray[Feature]): bool		63
+nim	compileLayout	harfnim/ot/plan.html#compileLayout,Option[GsubData],Option[GposData],LayoutTags,openArray[Feature]	proc compileLayout(gsub: Option[GsubData]; gpos: Option[GposData]; tags: LayoutTags;\n              features: openArray[Feature]): CompiledLayout		68

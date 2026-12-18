@@ -42,12 +42,12 @@ nim	shapingFormFor	harfnim/ot/arabic.html#shapingFormFor,uint16,int	proc shaping
 nim	buildFallbackSingles	harfnim/ot/arabic.html#buildFallbackSingles,proc(uint32),int	proc buildFallbackSingles(nominal: proc (cp: uint32): Option[GlyphId]; featIdx: int): seq[\n    FallbackSingle]		303
 nim	buildFallbackLigs	harfnim/ot/arabic.html#buildFallbackLigs,proc(uint32),bool,bool	proc buildFallbackLigs(nominal: proc (cp: uint32): Option[GlyphId]; threePass: bool;\n                  withMarks: bool): seq[FallbackLig]		328
 nim	applyFallbackSingle	harfnim/ot/arabic.html#applyFallbackSingle,Buffer,seq[FallbackSingle],uint32	proc applyFallbackSingle(buf: var Buffer; mappings: seq[FallbackSingle]; mask: uint32)		382
-nim	applyFallbackLig	harfnim/ot/arabic.html#applyFallbackLig,Buffer,seq[FallbackLig],uint32,bool	proc applyFallbackLig(buf: var Buffer; ligs: seq[FallbackLig]; mask: uint32;\n                 ignoreMarks: bool)		404
-nim	isWin1256Font	harfnim/ot/arabic.html#isWin1256Font,proc(uint32)	proc isWin1256Font(nominal: proc (cp: uint32): Option[GlyphId]): bool		441
-nim	win1256Singles	harfnim/ot/arabic.html#win1256Singles,int	proc win1256Singles(featIdx: int): seq[FallbackSingle]		450
-nim	win1256LamAlefLigs	harfnim/ot/arabic.html#win1256LamAlefLigs	proc win1256LamAlefLigs(): seq[FallbackLig]		474
-nim	win1256ShaddaLigs	harfnim/ot/arabic.html#win1256ShaddaLigs	proc win1256ShaddaLigs(): seq[FallbackLig]		480
-nim	ModifierCombiningMarks	harfnim/ot/arabic.html#ModifierCombiningMarks	const ModifierCombiningMarks		486
-nim	reorderMarksArabic	harfnim/ot/arabic.html#reorderMarksArabic,Buffer,int,int	proc reorderMarksArabic(buf: var Buffer; start, stop: int)		490
-nim	recordStch	harfnim/ot/arabic.html#recordStch,Buffer,bool	proc recordStch(buf: var Buffer; hasStch: bool)		561
-nim	applyStch	harfnim/ot/arabic.html#applyStch,ShaperFont,Buffer	proc applyStch(sf: ShaperFont; buf: var Buffer)		699
+nim	applyFallbackLig	harfnim/ot/arabic.html#applyFallbackLig,Buffer,seq[FallbackLig],uint32,bool	proc applyFallbackLig(buf: var Buffer; ligs: seq[FallbackLig]; mask: uint32;\n                 ignoreMarks: bool)		403
+nim	isWin1256Font	harfnim/ot/arabic.html#isWin1256Font,proc(uint32)	proc isWin1256Font(nominal: proc (cp: uint32): Option[GlyphId]): bool		439
+nim	win1256Singles	harfnim/ot/arabic.html#win1256Singles,int	proc win1256Singles(featIdx: int): seq[FallbackSingle]		448
+nim	win1256LamAlefLigs	harfnim/ot/arabic.html#win1256LamAlefLigs	proc win1256LamAlefLigs(): seq[FallbackLig]		472
+nim	win1256ShaddaLigs	harfnim/ot/arabic.html#win1256ShaddaLigs	proc win1256ShaddaLigs(): seq[FallbackLig]		478
+nim	ModifierCombiningMarks	harfnim/ot/arabic.html#ModifierCombiningMarks	const ModifierCombiningMarks		484
+nim	reorderMarksArabic	harfnim/ot/arabic.html#reorderMarksArabic,Buffer,int,int	proc reorderMarksArabic(buf: var Buffer; start, stop: int)		488
+nim	recordStch	harfnim/ot/arabic.html#recordStch,Buffer,bool	proc recordStch(buf: var Buffer; hasStch: bool)		559
+nim	applyStch	harfnim/ot/arabic.html#applyStch,ShaperFont,Buffer	proc applyStch(sf: ShaperFont; buf: var Buffer)		697

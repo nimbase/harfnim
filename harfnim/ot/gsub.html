@@ -96,19 +96,7 @@
   ruleSets*: seq[seq[ContextRule]] ## Rule sets per coverage index or class.
   coverages*: seq[Coverage]  ## Per position coverages for format 3 and 6.
   records*: seq[LookupRecord] ## Nested lookups for format 3 and 6.">ContextSubst</a></li>
-<li><a class="reference" href="#GsubData" title="GsubData = ref object
-  scripts*: seq[tuple[tag: uint32, script: ScriptTable]] ## Script records.
-  features*: seq[tuple[tag: uint32, lookups: seq[uint16]]] ## Features with lookup indices.
-  lookups*: seq[Lookup] ## Lookup cache, filled on demand.
-                        ## On-demand lookup cache. `parseGsubTable` (raw bytes) parses
-                        ## eagerly; `parseGsub` (font) parses scripts and features eagerly
-                        ## but defers lookup bodies until first use. Direct `.lookups[]`
-                        ## indexing bypasses the cache: use `getGsubLookup` so placeholders
-                        ## get parsed before use.
-  font*: SfntFont            ## Font keeping table bytes alive.
-  lookupBase*: int           ## Lookup list base offset.
-  offsets*: seq[int]         ## Per lookup table offsets.
-  parsed*: seq[bool]         ## Per lookup parse state.">GsubData</a></li>
+<li><a class="reference" href="#GsubData" title="GsubData = object">GsubData</a></li>
 <li><a class="reference" href="#GsubLookupKind" title="GsubLookupKind = enum
   lkSingle,                 ## Single substitution.
   lkMultiple,               ## Multiple substitution.
@@ -197,12 +185,24 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
-      <ul class="simple nested-toc-section">cachedInputFilter
+      <ul class="simple nested-toc-section">==
+  <li><a class="reference" href="#%3D%3D%2CGsubData%2CGsubData" title="`==`(a, b: GsubData): bool">`==`(a, b: GsubData): bool</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">cachedInputFilter
   <li><a class="reference" href="#cachedInputFilter%2CGsubData%2Cint" title="cachedInputFilter(gsub: GsubData; idx: int): lent InputFilter">cachedInputFilter(gsub: GsubData; idx: int): lent InputFilter</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">emptyLookup
   <li><a class="reference" href="#emptyLookup" title="emptyLookup(): Lookup">emptyLookup(): Lookup</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">features
+  <li><a class="reference" href="#features%2CGsubData" title="features(g: GsubData): lent seq[tuple[tag: uint32, lookups: seq[uint16]]]">features(g: GsubData): lent seq[tuple[tag: uint32, lookups: seq[uint16]]]</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">font
+  <li><a class="reference" href="#font%2CGsubData" title="font(g: GsubData): lent SfntFont">font(g: GsubData): lent SfntFont</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">getGsubLookup
@@ -215,6 +215,30 @@
 </ul>
 <ul class="simple nested-toc-section">gsubLookupCount
   <li><a class="reference" href="#gsubLookupCount%2CGsubData" title="gsubLookupCount(gsub: GsubData): int">gsubLookupCount(gsub: GsubData): int</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">initGsubData
+  <li><a class="reference" href="#initGsubData%2Cseq%5Btuple%5Buint32%2CScriptTable%5D%5D%2Cseq%5Btuple%5Buint32%2Cseq%5Buint16%5D%5D%5D%2Cseq%5BLookup%5D" title="initGsubData(scripts: seq[tuple[tag: uint32, script: ScriptTable]] = @[];
+             features: seq[tuple[tag: uint32, lookups: seq[uint16]]] = @[];
+             lookups: seq[Lookup] = @[]): GsubData">initGsubData(scripts: seq[tuple[tag: uint32, script: ScriptTable]] = @[];
+             features: seq[tuple[tag: uint32, lookups: seq[uint16]]] = @[];
+             lookups: seq[Lookup] = @[]): GsubData</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">isNil
+  <li><a class="reference" href="#isNil%2CGsubData" title="isNil(g: GsubData): bool">isNil(g: GsubData): bool</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">lookupBase
+  <li><a class="reference" href="#lookupBase%2CGsubData" title="lookupBase(g: GsubData): int">lookupBase(g: GsubData): int</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">lookups
+  <li><a class="reference" href="#lookups%2CGsubData" title="lookups(g: GsubData): lent seq[Lookup]">lookups(g: GsubData): lent seq[Lookup]</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">offsets
+  <li><a class="reference" href="#offsets%2CGsubData" title="offsets(g: GsubData): lent seq[int]">offsets(g: GsubData): lent seq[int]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">parseChainContextSubst
@@ -257,6 +281,10 @@
   <li><a class="reference" href="#parseSingleSubst%2CopenArray%5Buint8%5D%2Cint" title="parseSingleSubst(bytes: openArray[uint8]; off: int): SingleSubst">parseSingleSubst(bytes: openArray[uint8]; off: int): SingleSubst</a></li>
 
 </ul>
+<ul class="simple nested-toc-section">scripts
+  <li><a class="reference" href="#scripts%2CGsubData" title="scripts(g: GsubData): lent seq[tuple[tag: uint32, script: ScriptTable]]">scripts(g: GsubData): lent seq[tuple[tag: uint32, script: ScriptTable]]</a></li>
+
+</ul>
 <ul class="simple nested-toc-section">singleSubstitute
   <li><a class="reference" href="#singleSubstitute%2CSingleSubst%2Cuint32%2Cuint32" title="singleSubstitute(sub: SingleSubst; gid: uint32; index: uint32): Option[uint32]">singleSubstitute(sub: SingleSubst; gid: uint32; index: uint32): Option[uint32]</a></li>
 
@@ -296,7 +324,7 @@
     <div class="section" id="6">
   <h1><a class="toc-backref" href="#6">Imports</a></h1>
   <dl class="item">
-    <a class="reference external" href="../buildmode.html">../buildmode</a>, <a class="reference external" href="../sfnt.html">../sfnt</a>, <a class="reference external" href="coverage.html">coverage</a>
+    <a class="reference external" href="../buildmode.html">../buildmode</a>, <a class="reference external" href="../oncecell.html">../oncecell</a>, <a class="reference external" href="../sfnt.html">../sfnt</a>, <a class="reference external" href="coverage.html">coverage</a>
   </dl>
 </div>
 <div class="section" id="7">
@@ -367,22 +395,10 @@
   </dd>
 </div>
 <div id="GsubData">
-  <dt><pre><a href="#GsubData"><span class="Identifier">GsubData</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span>
-  <span class="Identifier">scripts</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">tag</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">,</span> <span class="Identifier">script</span><span class="Other">:</span> <a href="#ScriptTable"><span class="Identifier">ScriptTable</span></a><span class="Other">]</span><span class="Other">]</span> <span class="Comment">## Script records.</span>
-  <span class="Identifier">features</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">tag</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">,</span> <span class="Identifier">lookups</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">uint16</span><span class="Other">]</span><span class="Other">]</span><span class="Other">]</span> <span class="Comment">## Features with lookup indices.</span>
-  <span class="Identifier">lookups</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#Lookup"><span class="Identifier">Lookup</span></a><span class="Other">]</span> <span class="Comment">## Lookup cache, filled on demand.</span>
-                        <span class="Comment">## On-demand lookup cache. `parseGsubTable` (raw bytes) parses</span>
-                        <span class="Comment">## eagerly; `parseGsub` (font) parses scripts and features eagerly</span>
-                        <span class="Comment">## but defers lookup bodies until first use. Direct `.lookups[]`</span>
-                        <span class="Comment">## indexing bypasses the cache: use `getGsubLookup` so placeholders</span>
-                        <span class="Comment">## get parsed before use.</span>
-  <span class="Identifier">font</span><span class="Operator">*</span><span class="Other">:</span> <a href="../sfnt.html#SfntFont"><span class="Identifier">SfntFont</span></a>            <span class="Comment">## Font keeping table bytes alive.</span>
-  <span class="Identifier">lookupBase</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>           <span class="Comment">## Lookup list base offset.</span>
-  <span class="Identifier">offsets</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">int</span><span class="Other">]</span>         <span class="Comment">## Per lookup table offsets.</span>
-  <span class="Identifier">parsed</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">bool</span><span class="Other">]</span>         <span class="Comment">## Per lookup parse state.</span></pre></dt>
+  <dt><pre><a href="#GsubData"><span class="Identifier">GsubData</span></a> <span class="Other">=</span> <span class="Keyword">object</span></pre></dt>
   <dd>
     
-    Parsed GSUB table. A ref so shaping passes a pointer instead of deep-copying megabytes of parsed lookups per call (Nim seq <tt class="docutils literal"><span class="pre"><span class="Operator">=</span></span></tt> copies). All shapes through one ShaperFont share the handle, and deferred lookup bodies fill the cache on first use.
+    Parsed GSUB table. Copies are O(1) and share the parsed data through an atomically counted <tt class="docutils literal"><span class="pre"><span class="Identifier">Box</span></span></tt>, so every shape through one ShaperFont, on any thread, uses the same lookups. A table parsed from a font defers lookup bodies until first use and publishes each one once; read them through <tt class="docutils literal"><span class="pre"><span class="Identifier">gsubLookup</span></span></tt>. A default <tt class="docutils literal"><span class="pre"><span class="Identifier">GsubData</span></span></tt> holds no table (<tt class="docutils literal"><span class="pre"><span class="Identifier">isNil</span></span></tt>).
     
   </dd>
 </div>
@@ -673,7 +689,18 @@
 <div class="section" id="12">
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
-    <div id="cachedInputFilter-procs-all">
+    <div id="==-procs-all">
+  <div id="==,GsubData,GsubData">
+  <dt><pre><span class="Keyword">proc</span> <a href="#%3D%3D%2CGsubData%2CGsubData"><span class="Identifier">`==`</span></a><span class="Other">(</span><span class="Identifier">a</span><span class="Other">,</span> <span class="Identifier">b</span><span class="Other">:</span> <a href="#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    True when both handles share one parsed table.
+    
+  </dd>
+</div>
+
+</div>
+<div id="cachedInputFilter-procs-all">
   <div id="cachedInputFilter,GsubData,int">
   <dt><pre><span class="Keyword">proc</span> <a href="#cachedInputFilter%2CGsubData%2Cint"><span class="Identifier">cachedInputFilter</span></a><span class="Other">(</span><span class="Identifier">gsub</span><span class="Other">:</span> <a href="#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">;</span> <span class="Identifier">idx</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">lent</span> <a href="coverage.html#InputFilter"><span class="Identifier">InputFilter</span></a> {.<span class="Identifier">inline</span><span class="Other">,</span>
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
@@ -691,6 +718,30 @@
   <dd>
     
     Placeholder for unreadable lookup slots; keeps feature references aligned.
+    
+  </dd>
+</div>
+
+</div>
+<div id="features-procs-all">
+  <div id="features,GsubData">
+  <dt><pre><span class="Keyword">proc</span> <a href="#features%2CGsubData"><span class="Identifier">features</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">lent</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">tag</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">,</span> <span class="Identifier">lookups</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">uint16</span><span class="Other">]</span><span class="Other">]</span><span class="Other">]</span> {.
+    <span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
+
+</div>
+<div id="font-procs-all">
+  <div id="font,GsubData">
+  <dt><pre><span class="Keyword">proc</span> <a href="#font%2CGsubData"><span class="Identifier">font</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">lent</span> <a href="../sfnt.html#SfntFont"><span class="Identifier">SfntFont</span></a> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+                                        <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
     
   </dd>
 </div>
@@ -726,7 +777,67 @@
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
-    Bounds for lookup indices. <tt class="docutils literal"><span class="pre"><span class="Identifier">lookups</span></span></tt> is pre-sized to the full LookupList in both eager and lazy tables.
+    Bounds for lookup indices: the full LookupList in both eager and lazy tables.
+    
+  </dd>
+</div>
+
+</div>
+<div id="initGsubData-procs-all">
+  <div id="initGsubData,seq[tuple[uint32,ScriptTable]],seq[tuple[uint32,seq[uint16]]],seq[Lookup]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#initGsubData%2Cseq%5Btuple%5Buint32%2CScriptTable%5D%5D%2Cseq%5Btuple%5Buint32%2Cseq%5Buint16%5D%5D%5D%2Cseq%5BLookup%5D"><span class="Identifier">initGsubData</span></a><span class="Other">(</span><span class="Identifier">scripts</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">tag</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">,</span> <span class="Identifier">script</span><span class="Other">:</span> <a href="#ScriptTable"><span class="Identifier">ScriptTable</span></a><span class="Other">]</span><span class="Other">]</span> <span class="Other">=</span> <span class="Operator">@</span><span class="Other">[</span><span class="Other">]</span><span class="Other">;</span>
+    <span class="Identifier">features</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">tag</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">,</span> <span class="Identifier">lookups</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">uint16</span><span class="Other">]</span><span class="Other">]</span><span class="Other">]</span> <span class="Other">=</span> <span class="Operator">@</span><span class="Other">[</span><span class="Other">]</span><span class="Other">;</span>
+                  <span class="Identifier">lookups</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#Lookup"><span class="Identifier">Lookup</span></a><span class="Other">]</span> <span class="Other">=</span> <span class="Operator">@</span><span class="Other">[</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <a href="#GsubData"><span class="Identifier">GsubData</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Builds a table from parsed parts. Every lookup is used as given.
+    
+  </dd>
+</div>
+
+</div>
+<div id="isNil-procs-all">
+  <div id="isNil,GsubData">
+  <dt><pre><span class="Keyword">proc</span> <a href="#isNil%2CGsubData"><span class="Identifier">isNil</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    True for a default <tt class="docutils literal"><span class="pre"><span class="Identifier">GsubData</span></span></tt> that holds no table.
+    
+  </dd>
+</div>
+
+</div>
+<div id="lookupBase-procs-all">
+  <div id="lookupBase,GsubData">
+  <dt><pre><span class="Keyword">proc</span> <a href="#lookupBase%2CGsubData"><span class="Identifier">lookupBase</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Lookup list base offset.
+    
+  </dd>
+</div>
+
+</div>
+<div id="lookups-procs-all">
+  <div id="lookups,GsubData">
+  <dt><pre><span class="Keyword">proc</span> <a href="#lookups%2CGsubData"><span class="Identifier">lookups</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">lent</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#Lookup"><span class="Identifier">Lookup</span></a><span class="Other">]</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
+
+</div>
+<div id="offsets-procs-all">
+  <div id="offsets,GsubData">
+  <dt><pre><span class="Keyword">proc</span> <a href="#offsets%2CGsubData"><span class="Identifier">offsets</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">lent</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">int</span><span class="Other">]</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
     
   </dd>
 </div>
@@ -842,6 +953,18 @@
 </div>
 
 </div>
+<div id="scripts-procs-all">
+  <div id="scripts,GsubData">
+  <dt><pre><span class="Keyword">proc</span> <a href="#scripts%2CGsubData"><span class="Identifier">scripts</span></a><span class="Other">(</span><span class="Identifier">g</span><span class="Other">:</span> <a href="#GsubData"><span class="Identifier">GsubData</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">lent</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">tag</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">,</span> <span class="Identifier">script</span><span class="Other">:</span> <a href="#ScriptTable"><span class="Identifier">ScriptTable</span></a><span class="Other">]</span><span class="Other">]</span> {.
+    <span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
+
+</div>
 <div id="singleSubstitute-procs-all">
   <div id="singleSubstitute,SingleSubst,uint32,uint32">
   <dt><pre><span class="Keyword">proc</span> <a href="#singleSubstitute%2CSingleSubst%2Cuint32%2Cuint32"><span class="Identifier">singleSubstitute</span></a><span class="Other">(</span><span class="Identifier">sub</span><span class="Other">:</span> <a href="#SingleSubst"><span class="Identifier">SingleSubst</span></a><span class="Other">;</span> <span class="Identifier">gid</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">;</span> <span class="Identifier">index</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span>
@@ -900,7 +1023,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-16 14:26:28 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-18 11:26:38 UTC</small>
       </div>
     </div>
   </div>

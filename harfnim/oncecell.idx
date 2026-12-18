@@ -1,0 +1,6 @@
+nimTitle	oncecell	harfnim/oncecell.html	module harfnim/oncecell		0
+nim	OnceCell	harfnim/oncecell.html#OnceCell	object OnceCell		20
+nim	peek	harfnim/oncecell.html#peek,OnceCell[T]	proc peek[T](c: var OnceCell[T]): ptr T		27
+nim	publish	harfnim/oncecell.html#publish,OnceCell[T],sinkT	proc publish[T](c: var OnceCell[T]; value: sink T): ptr T		31
+nim	getOrPublish	harfnim/oncecell.html#getOrPublish.t,OnceCell[T],untyped	template getOrPublish[T](c: var OnceCell[T]; compute: untyped): ptr T		46
+nim	sharedVar	harfnim/oncecell.html#sharedVar.t,Box[T]	template sharedVar[T](b: Box[T]): var T		54

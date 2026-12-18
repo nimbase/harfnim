@@ -1,8 +1,8 @@
 nimTitle	kern	harfnim/ot/kern.html	module harfnim/ot/kern		0
-nim	KernPair	harfnim/ot/kern.html#KernPair	tuple KernPair		17
-nim	KernSubtable	harfnim/ot/kern.html#KernSubtable	object KernSubtable		25
-nim	KernData	harfnim/ot/kern.html#KernData	object KernData		40
-nim	isEmpty	harfnim/ot/kern.html#isEmpty,KernSubtable	proc isEmpty(sub: KernSubtable): bool		96
-nim	kernValueAt	harfnim/ot/kern.html#kernValueAt,KernSubtable,uint32,uint32	proc kernValueAt(sub: KernSubtable; left, right: uint32): int32		104
-nim	parseKernTable	harfnim/ot/kern.html#parseKernTable,openArray[uint8],int	proc parseKernTable(bytes: openArray[uint8]; off: int): KernData		145
-nim	parseKern	harfnim/ot/kern.html#parseKern,SfntFont	proc parseKern(f: SfntFont): Option[KernData]		291
+nim	KernPair	harfnim/ot/kern.html#KernPair	tuple KernPair		18
+nim	KernSubtable	harfnim/ot/kern.html#KernSubtable	object KernSubtable		28
+nim	KernData	harfnim/ot/kern.html#KernData	object KernData		43
+nim	isEmpty	harfnim/ot/kern.html#isEmpty,KernSubtable	proc isEmpty(sub: KernSubtable): bool		99
+nim	kernValueAt	harfnim/ot/kern.html#kernValueAt,KernSubtable,uint32,uint32	proc kernValueAt(sub: KernSubtable; left, right: uint32): int32		107
+nim	parseKernTable	harfnim/ot/kern.html#parseKernTable,openArray[uint8],int	proc parseKernTable(bytes: openArray[uint8]; off: int): KernData		148
+nim	parseKern	harfnim/ot/kern.html#parseKern,SfntFont	proc parseKern(f: SfntFont): Option[KernData]		295

@@ -190,7 +190,7 @@
   <dt><pre><span class="Keyword">proc</span> <a href="#clearThreadHintCaches"><span class="Identifier">clearThreadHintCaches</span></a><span class="Other">(</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
-    Releases the hinting caches for the calling thread. Call this when a worker finishes its hinting work or before it exits.
+    Releases the calling thread's interpreter, autohint and decoded outline caches. Call this before a rendering worker exits.
     
   </dd>
 </div>
@@ -244,7 +244,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-16 14:26:28 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-18 11:26:38 UTC</small>
       </div>
     </div>
   </div>

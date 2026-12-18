@@ -104,7 +104,7 @@
     <div id="tocRoot"></div>
     
     <p class="module-desc"><p>Per-font autohint state, mirroring skrifa <tt class="docutils literal"><span class="pre"><span class="Identifier">LocatedState</span></span></tt>.</p>
-<p><tt class="docutils literal"><span class="pre"><span class="Identifier">ShaperFont</span></span></tt> is a shared ref; we keep one cached <tt class="docutils literal"><span class="pre"><span class="Identifier">UnscaledStyleMetrics</span></span></tt> per font pointer plus variation coordinates, recomputing when the location changes. Metrics are expensive (they scan std chars and blue strings) but invariant for a given location, so every glyph reuses them.</p>
+<p>Copies of a <tt class="docutils literal"><span class="pre"><span class="Identifier">ShaperFont</span></span></tt> share its <tt class="docutils literal"><span class="pre"><span class="Identifier">ttTag</span></span></tt>; each thread keeps one cached <tt class="docutils literal"><span class="pre"><span class="Identifier">UnscaledStyleMetrics</span></span></tt> per tag plus variation coordinates, recomputing when the location changes. Metrics are expensive (they scan std chars and blue strings) but invariant for a given location, so every glyph reuses them.</p>
 </p>
     <div class="section" id="6">
   <h1><a class="toc-backref" href="#6">Imports</a></h1>
@@ -176,7 +176,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-16 14:26:28 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-18 11:26:38 UTC</small>
       </div>
     </div>
   </div>
