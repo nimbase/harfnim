@@ -63,11 +63,12 @@ type
     # True while a contour is open.
 
   OutlineCache* = ref object
-    ## Lazily filled per-glyph outlines in font units, shared by copies
-    ## of the owning ShaperFont. Failures are cached as none so repeated
-    ## queries on malformed data do not re-decode. Bounded FIFO: the
-    ## oldest entry is evicted once `maxItems` is exceeded, so CJK-sized
-    ## fonts cannot grow the table without limit.
+    ## Lazily filled per-glyph outlines in font units. Copies of a shaper
+    ## at the same variation location share these on the same thread.
+    ## Failures are cached as none so repeated queries on malformed data
+    ## do not re-decode. Bounded FIFO: the oldest entry is evicted once
+    ## `maxItems` is exceeded, so CJK-sized fonts cannot grow the table
+    ## without limit.
     items*: Table[uint32, Option[GlyphOutline]]
     ## Cached outlines by glyph id.
     order*: seq[uint32]

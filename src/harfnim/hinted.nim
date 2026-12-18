@@ -20,10 +20,11 @@ import ./autohint/instance
 import ./tt/session
 
 proc clearThreadHintCaches*() =
-  ## Releases the hinting caches for the calling thread. Call this when a
-  ## worker finishes its hinting work or before it exits.
+  ## Releases the calling thread's interpreter, autohint and decoded outline
+  ## caches. Call this before a rendering worker exits.
   clearThreadTtCaches()
   clearThreadAutohintCache()
+  clearThreadOutlineCaches()
 
 type
   HintEngine* = enum
