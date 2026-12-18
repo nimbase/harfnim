@@ -857,7 +857,7 @@ proc shapeGposVar(fontBytes: seq[uint8], text: string,
     coords: seq[float32]): seq[tuple[gid: uint32, xAdv, xOff: int32]] =
   let f = parseFont(fontBytes)
   var sf = newShaperFont(f)
-  sf.varCoords = coords
+  sf.setNormalizedCoords(coords)
   let gposOpt = parseGpos(f)
   doAssert gposOpt.isSome
   var b = newBuffer()

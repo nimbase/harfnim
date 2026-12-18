@@ -398,8 +398,7 @@ proc applyFallbackSingle*(buf: var Buffer, mappings: seq[FallbackSingle],
     reverseSubsts: @[], order: @[(lkSingle, 0)])
   # Each synthetic lookup scans the whole buffer like a shaping pass.
   buf.idx = 0
-  discard applyLookup(buf, GsubData(scripts: @[], features: @[],
-    lookups: @[lookup]), lookup, mask)
+  discard applyLookup(buf, initGsubData(lookups = @[lookup]), lookup, mask)
 
 proc applyFallbackLig*(buf: var Buffer, ligs: seq[FallbackLig], mask: uint32,
     ignoreMarks: bool) =
@@ -434,8 +433,7 @@ proc applyFallbackLig*(buf: var Buffer, ligs: seq[FallbackLig], mask: uint32,
   # substitutions stay in place and need no output handling.
   buf.clearOutput()
   buf.idx = 0
-  discard applyLookup(buf, GsubData(scripts: @[], features: @[],
-    lookups: @[lookup]), lookup, mask)
+  discard applyLookup(buf, initGsubData(lookups = @[lookup]), lookup, mask)
   discard buf.sync()
 
 proc isWin1256Font*(nominal: proc(cp: uint32): Option[GlyphId]): bool =

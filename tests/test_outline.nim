@@ -791,12 +791,12 @@ test "outline cache stores hits and misses":
   var sf = newShaperFont(parseFont(buildTtf(2, loca, glyf)))
   let (ok1, ops1) = collectOps(sf, 1)
   check ok1
-  check sf.outlineCache.items.hasKey(1u32)
+  check sf.hasCachedOutline(newGlyphId(1u32))
   let (ok2, ops2) = collectOps(sf, 1)
   check ok2
   check ops1 == ops2
   check collectOps(sf, 0).ok == false
-  check sf.outlineCache.items.hasKey(0u32)
+  check sf.hasCachedOutline(newGlyphId(0u32))
   check collectOps(sf, 0).ok == false
 
 proc charset0(sids: seq[uint16]): seq[uint8] =

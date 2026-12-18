@@ -1,6 +1,7 @@
 import std/options
 
 import ../buildmode
+import ../oncecell
 import ../sfnt
 import ./coverage
 
@@ -211,34 +212,76 @@ type
     order*: seq[LookupEntry]
     ## Subtables in application order.
 
-  GsubData* = ref object
-    ## Parsed GSUB table. A ref so shaping passes a pointer instead of
-    ## deep-copying megabytes of parsed lookups per call (Nim seq `=`
-    ## copies). All shapes through one ShaperFont share the handle, and
-    ## deferred lookup bodies fill the cache on first use.
-    scripts*: seq[tuple[tag: uint32, script: ScriptTable]]
-    ## Script records.
-    features*: seq[tuple[tag: uint32, lookups: seq[uint16]]]
-    ## Features with lookup indices.
-    lookups*: seq[Lookup]
-    ## Lookup cache, filled on demand.
-    ## On-demand lookup cache. `parseGsubTable` (raw bytes) parses
-    ## eagerly; `parseGsub` (font) parses scripts and features eagerly
-    ## but defers lookup bodies until first use. Direct `.lookups[]`
-    ## indexing bypasses the cache: use `getGsubLookup` so placeholders
-    ## get parsed before use.
-    font*: SfntFont
-    ## Font keeping table bytes alive.
-    lookupBase*: int
-    ## Lookup list base offset.
-    offsets*: seq[int]
-    ## Per lookup table offsets.
-    parsed*: seq[bool]
-    ## Per lookup parse state.
-    inputFilters: seq[InputFilter]
-    ## Owned by the lazy font-backed cache. Standalone lookup values are editable.
+  ParsedLookup = object
+    # A lookup parsed on first use, with its first-glyph filter.
+    lookup: Lookup
+    filter: InputFilter
+
+  GsubTable = object
+    scripts: seq[tuple[tag: uint32, script: ScriptTable]]
+    features: seq[tuple[tag: uint32, lookups: seq[uint16]]]
+    lookups: seq[Lookup]
+    font: SfntFont
+    lookupBase: int
+    offsets: seq[int]
+    parsed: seq[OnceCell[ParsedLookup]]
+
+  GsubData* = object
+    ## Parsed GSUB table. Copies are O(1) and share the parsed data through
+    ## an atomically counted `Box`, so every shape through one ShaperFont,
+    ## on any thread, uses the same lookups. A table parsed from a font
+    ## defers lookup bodies until first use and publishes each one once;
+    ## read them through `gsubLookup`. A default `GsubData` holds no table
+    ## (`isNil`).
+    data: Box[GsubTable]
 
 const TagGsub = 0x47535542u32
+
+template table(g: GsubData): lent GsubTable =
+  g.data.unsafeGet()
+
+proc initGsubData*(
+    scripts: seq[tuple[tag: uint32, script: ScriptTable]] = @[],
+    features: seq[tuple[tag: uint32, lookups: seq[uint16]]] = @[],
+    lookups: seq[Lookup] = @[],
+): GsubData =
+  ## Builds a table from parsed parts. Every lookup is used as given.
+  GsubData(
+    data: box(GsubTable(scripts: scripts, features: features, lookups: lookups))
+  )
+
+proc isNil*(g: GsubData): bool {.inline.} =
+  ## True for a default `GsubData` that holds no table.
+  g.data.isEmpty
+
+proc `==`*(a, b: GsubData): bool {.inline.} =
+  ## True when both handles share one parsed table.
+  sameBox(a.data, b.data)
+
+proc scripts*(g: GsubData): lent seq[tuple[tag: uint32, script: ScriptTable]] {.inline.} =
+  ## Script records.
+  g.table.scripts
+
+proc features*(g: GsubData): lent seq[tuple[tag: uint32, lookups: seq[uint16]]] {.inline.} =
+  ## Features with lookup indices.
+  g.table.features
+
+proc lookups*(g: GsubData): lent seq[Lookup] {.inline.} =
+  ## Lookups of a table built by `parseGsubTable` or `initGsubData`. Empty
+  ## for a table parsed from a font: use `gsubLookup`.
+  g.table.lookups
+
+proc font*(g: GsubData): lent SfntFont {.inline.} =
+  ## Font whose bytes hold deferred lookup bodies.
+  g.table.font
+
+proc lookupBase*(g: GsubData): int {.inline.} =
+  ## Lookup list base offset.
+  g.table.lookupBase
+
+proc offsets*(g: GsubData): lent seq[int] {.inline.} =
+  ## Per lookup table offsets of a table parsed from a font.
+  g.table.offsets
 
 iterator entries*(lookup: Lookup): LookupEntry =
   ## Order entries whose subtable exists. Parsed lookups always match;
@@ -1260,26 +1303,28 @@ proc emptyLookup*(): Lookup =
     chainSubsts: @[], reverseSubsts: @[], order: @[])
 
 proc gsubLookupCount*(gsub: GsubData): int {.inline.} =
-  ## Bounds for lookup indices. `lookups` is pre-sized to the full
-  ## LookupList in both eager and lazy tables.
-  if gsub == nil:
+  ## Bounds for lookup indices: the full LookupList in both eager and
+  ## lazy tables.
+  if gsub.isNil:
     return 0
-  gsub.lookups.len
+  max(gsub.table.lookups.len, gsub.table.parsed.len)
+
+proc parsedLookup(gsub: GsubData, idx: int): ptr ParsedLookup =
+  # Parses a deferred lookup body once; racing threads keep the first.
+  gsub.data.sharedVar.parsed[idx].getOrPublish:
+    var lk =
+      try:
+        parseLookup(gsub.font.bytes, gsub.lookupBase, gsub.offsets[idx])
+      except FontError:
+        emptyLookup()
+    let filter = buildInputFilter(lk)
+    ParsedLookup(lookup: move(lk), filter: filter)
 
 proc gsubLookup*(gsub: GsubData, idx: int): lent Lookup =
-  ## Borrows a lookup from the fixed-size cache, parsing it on first use.
-  if gsub.offsets.len == 0 or gsub.parsed[idx]:
-    return gsub.lookups[idx]
-  var lk =
-    try:
-      parseLookup(gsub.font.bytes, gsub.lookupBase, gsub.offsets[idx])
-    except FontError:
-      emptyLookup()
-  if idx < gsub.inputFilters.len:
-    gsub.inputFilters[idx] = buildInputFilter(lk)
-  gsub.lookups[idx] = move(lk)
-  gsub.parsed[idx] = true
-  gsub.lookups[idx]
+  ## Borrows a lookup, parsing it on first use.
+  if gsub.table.parsed.len == 0:
+    return gsub.table.lookups[idx]
+  gsub.parsedLookup(idx).lookup
 
 when uncheckedShaping:
   # Wrapping signed overflow, not C undefined behavior, in position math.
@@ -1287,7 +1332,10 @@ when uncheckedShaping:
   {.push checks: off.}
 proc cachedInputFilter*(gsub: GsubData, idx: int): lent InputFilter {.inline.} =
   ## The filter of a lookup parsed through `gsubLookup`, else accept all.
-  if idx >= 0 and idx < gsub.inputFilters.len: return gsub.inputFilters[idx]
+  if idx >= 0 and idx < gsub.table.parsed.len:
+    let p = gsub.data.sharedVar.parsed[idx].peek()
+    if p != nil:
+      return p.filter
   unfilteredInput
 when uncheckedShaping:
   {.pop.}
@@ -1318,8 +1366,7 @@ proc parseGsubTable*(bytes: openArray[uint8], off: int): GsubData =
       # Skip unreadable lookups but keep the slot so feature
       # references stay aligned (mirrors harfrust lazy lookup caching).
       lookups.add(emptyLookup())
-  GsubData(scripts: scripts, features: features, lookups: lookups,
-    font: nil, lookupBase: 0, offsets: @[], parsed: @[])
+  initGsubData(scripts, features, lookups)
 
 proc parseGsub*(f: SfntFont): Option[GsubData] =
   ## Parses scripts and features eagerly (small, needed for feature
@@ -1339,15 +1386,11 @@ proc parseGsub*(f: SfntFont): Option[GsubData] =
     if lookupBase + 2 + lookupCount * 2 > bytes.len:
       raise newException(FontError, "short LookupList")
     var offsets = newSeq[int](lookupCount)
-    var lookups = newSeq[Lookup](lookupCount)
-    var parsed = newSeq[bool](lookupCount)
     for i in 0 ..< lookupCount:
       offsets[i] = int(readU16(bytes, lookupBase + 2 + i * 2))
-      lookups[i] = emptyLookup()
-      parsed[i] = false
-    some(GsubData(scripts: scripts, features: features, lookups: lookups,
-      font: f, lookupBase: lookupBase, offsets: offsets, parsed: parsed,
-      inputFilters: newSeq[InputFilter](lookupCount)))
+    some(GsubData(data: box(GsubTable(scripts: scripts, features: features,
+      font: f, lookupBase: lookupBase, offsets: offsets,
+      parsed: newSeq[OnceCell[ParsedLookup]](lookupCount)))))
   except FontError:
     none(GsubData)
 

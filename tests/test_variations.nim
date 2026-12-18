@@ -223,15 +223,18 @@ test "setVariations resets unspecified and ignores unknown":
   sf.setVariations([(wdthTag(), 200.0f32)])
   check sf.normalizedCoords() == @[0.0f32, 1.0f32]
 
-test "setVariations replaces the outline cache":
+test "setVariations moves only this copy to a new location":
   let fvar = buildFvar(@[("wght", 100.0f32, 400.0f32, 900.0f32)])
   var sf = newShaperFont(parseFont(buildFontVar(@[("fvar", fvar)])))
   var ops: seq[DrawOp] = @[]
   discard sf.drawGlyph(newGlyphId(0u32), proc(op: DrawOp) = ops.add(op))
-  check len(sf.outlineCache.items) == 1
+  check sf.hasCachedOutline(newGlyphId(0u32))
+  let regular = sf
   sf.setVariations([(wghtTag(), 900.0f32)])
   check sf.normalizedCoords() == @[1.0f32]
-  check len(sf.outlineCache.items) == 0
+  check regular.normalizedCoords() == @[0.0f32]
+  check not sf.hasCachedOutline(newGlyphId(0u32))
+  check regular.hasCachedOutline(newGlyphId(0u32))
 
 test "static font has no coordinates":
   let f = parseFont(buildFontVar(@[]))

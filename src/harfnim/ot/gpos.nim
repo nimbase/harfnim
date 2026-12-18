@@ -13,6 +13,7 @@
 import std/options
 
 import ../buildmode
+import ../oncecell
 import ../sfnt
 import ../varstore
 import ./coverage
@@ -214,30 +215,79 @@ type
     order*: seq[PosLookupEntry]
     ## Subtables in application order.
 
-  GposData* = ref object
-    ## Parsed GPOS table. A ref so shaping passes a pointer instead of
-    ## deep-copying parsed lookups per call (see GsubData). Deferred
-    ## lookup bodies fill the cache on first use via `getGposLookup`.
-    scripts*: seq[tuple[tag: uint32, script: ScriptTable]]
-    ## Script records.
-    features*: seq[tuple[tag: uint32, lookups: seq[uint16]]]
-    ## Features with lookup indices.
-    lookups*: seq[PosLookup]
-    ## Lookup cache, filled on demand.
-    font*: SfntFont
-    ## Font keeping table bytes alive.
-    lookupBase*: int
-    ## Lookup list base offset.
-    offsets*: seq[int]
-    ## Per lookup table offsets.
-    parsed*: seq[bool]
-    ## Per lookup parse state.
-    inputFilters: seq[PosInputFilter]
-    ## Owned by the lazy font-backed cache. Standalone lookup values are editable.
-    peeked: seq[bool]
-    ## Per lookup: the filter was read from the bytes before parsing.
+  ParsedPosLookup = object
+    # A lookup parsed on first use, with its first-glyph filter.
+    lookup: PosLookup
+    filter: PosInputFilter
+
+  PosLookupSlot = object
+    # Deferred state of one lookup in a table parsed from a font.
+    peeked: OnceCell[PosInputFilter]
+    ## Filter read from the bytes before the lookup is parsed.
+    parsed: OnceCell[ParsedPosLookup]
+
+  GposTable = object
+    scripts: seq[tuple[tag: uint32, script: ScriptTable]]
+    features: seq[tuple[tag: uint32, lookups: seq[uint16]]]
+    lookups: seq[PosLookup]
+    font: SfntFont
+    lookupBase: int
+    offsets: seq[int]
+    slots: seq[PosLookupSlot]
+
+  GposData* = object
+    ## Parsed GPOS table, shared by copies like `GsubData`. Deferred
+    ## lookup bodies are parsed and published once through `gposLookup`.
+    ## A default `GposData` holds no table (`isNil`).
+    data: Box[GposTable]
 
 const TagGpos = 0x47504F53u32
+
+template table(g: GposData): lent GposTable =
+  g.data.unsafeGet()
+
+proc initGposData*(
+    scripts: seq[tuple[tag: uint32, script: ScriptTable]] = @[],
+    features: seq[tuple[tag: uint32, lookups: seq[uint16]]] = @[],
+    lookups: seq[PosLookup] = @[],
+): GposData =
+  ## Builds a table from parsed parts. Every lookup is used as given.
+  GposData(
+    data: box(GposTable(scripts: scripts, features: features, lookups: lookups))
+  )
+
+proc isNil*(g: GposData): bool {.inline.} =
+  ## True for a default `GposData` that holds no table.
+  g.data.isEmpty
+
+proc `==`*(a, b: GposData): bool {.inline.} =
+  ## True when both handles share one parsed table.
+  sameBox(a.data, b.data)
+
+proc scripts*(g: GposData): lent seq[tuple[tag: uint32, script: ScriptTable]] {.inline.} =
+  ## Script records.
+  g.table.scripts
+
+proc features*(g: GposData): lent seq[tuple[tag: uint32, lookups: seq[uint16]]] {.inline.} =
+  ## Features with lookup indices.
+  g.table.features
+
+proc lookups*(g: GposData): lent seq[PosLookup] {.inline.} =
+  ## Lookups of a table built by `parseGposTable` or `initGposData`. Empty
+  ## for a table parsed from a font: use `gposLookup`.
+  g.table.lookups
+
+proc font*(g: GposData): lent SfntFont {.inline.} =
+  ## Font whose bytes hold deferred lookup bodies.
+  g.table.font
+
+proc lookupBase*(g: GposData): int {.inline.} =
+  ## Lookup list base offset.
+  g.table.lookupBase
+
+proc offsets*(g: GposData): lent seq[int] {.inline.} =
+  ## Per lookup table offsets of a table parsed from a font.
+  g.table.offsets
 
 iterator entries*(lookup: PosLookup): PosLookupEntry =
   ## Order entries whose subtable exists. Parsed lookups always match;
@@ -285,8 +335,16 @@ when uncheckedShaping:
   {.localPassC: "-fwrapv".}
   {.push checks: off.}
 proc cachedInputFilter*(gpos: GposData, idx: int): lent InputFilter {.inline.} =
-  ## The filter of a lookup parsed through `gposLookup`, else accept all.
-  if idx >= 0 and idx < gpos.inputFilters.len: return gpos.inputFilters[idx]
+  ## The filter of a lookup parsed through `gposLookup`, else the filter
+  ## peeked by `gposInputFilter`, else accept all.
+  if idx >= 0 and idx < gpos.table.slots.len:
+    template slot: untyped = gpos.data.sharedVar.slots[idx]
+    let p = slot.parsed.peek()
+    if p != nil:
+      return p.filter
+    let q = slot.peeked.peek()
+    if q != nil:
+      return q[]
   unfilteredInput
 when uncheckedShaping:
   {.pop.}
@@ -1126,10 +1184,11 @@ proc emptyPosLookup*(): PosLookup =
     order: @[])
 
 proc gposLookupCount*(gpos: GposData): int {.inline.} =
-  ## Bounds for lookup indices.
-  if gpos == nil:
+  ## Bounds for lookup indices: the full LookupList in both eager and
+  ## lazy tables.
+  if gpos.isNil:
     return 0
-  gpos.lookups.len
+  max(gpos.table.lookups.len, gpos.table.slots.len)
 
 type CoverageList = object
   # Coverages standing in for a lookup when building its filter.
@@ -1176,38 +1235,41 @@ proc peekMarkFilter(bytes: openArray[uint8], tableOff, off: int,
   except FontError:
     false
 
+proc parsedPosLookup(gpos: GposData, idx: int): ptr ParsedPosLookup =
+  # Parses a deferred lookup body once; racing threads keep the first.
+  gpos.data.sharedVar.slots[idx].parsed.getOrPublish:
+    var lk =
+      try:
+        parsePosLookup(gpos.font.bytes, gpos.lookupBase, gpos.offsets[idx])
+      except FontError:
+        emptyPosLookup()
+    let filter = buildInputFilter(lk)
+    ParsedPosLookup(lookup: move(lk), filter: filter)
+
 proc gposLookup*(gpos: GposData, idx: int): lent PosLookup =
-  ## Borrows a lookup from the fixed-size cache, parsing it on first use.
-  if gpos.offsets.len == 0 or gpos.parsed[idx]:
-    return gpos.lookups[idx]
-  var lk =
-    try:
-      parsePosLookup(gpos.font.bytes, gpos.lookupBase, gpos.offsets[idx])
-    except FontError:
-      emptyPosLookup()
-  if idx < gpos.inputFilters.len:
-    gpos.inputFilters[idx] = buildInputFilter(lk)
-  gpos.lookups[idx] = move(lk)
-  gpos.parsed[idx] = true
-  gpos.lookups[idx]
+  ## Borrows a lookup, parsing it on first use.
+  if gpos.table.slots.len == 0:
+    return gpos.table.lookups[idx]
+  gpos.parsedPosLookup(idx).lookup
 
 proc gposInputFilter*(gpos: GposData, idx: int): lent InputFilter =
   ## The first-glyph filter of a lookup, parsing as little as possible:
   ## mark attachment lookups read only their mark coverages, others parse
   ## through `gposLookup`. Accepts all for eagerly parsed tables. Fetch
   ## it again after `gposLookup`, which replaces a peeked filter.
-  if idx < 0 or idx >= gpos.inputFilters.len or idx >= gpos.parsed.len or
-      idx >= gpos.peeked.len or idx >= gpos.offsets.len:
+  if idx < 0 or idx >= gpos.table.slots.len or idx >= gpos.offsets.len:
     return unfilteredInput
-  if not gpos.parsed[idx] and not gpos.peeked[idx]:
-    gpos.peeked[idx] = true
-    var filter = InputFilter()
-    if gpos.font != nil and peekMarkFilter(gpos.font.bytes, gpos.lookupBase,
-        gpos.offsets[idx], filter):
-      gpos.inputFilters[idx] = move(filter)
-    else:
-      discard gposLookup(gpos, idx)
-  gpos.inputFilters[idx]
+  template slot: untyped = gpos.data.sharedVar.slots[idx]
+  let p = slot.parsed.peek()
+  if p != nil:
+    return p.filter
+  let q = slot.peeked.peek()
+  if q != nil:
+    return q[]
+  var filter = InputFilter()
+  if peekMarkFilter(gpos.font.bytes, gpos.lookupBase, gpos.offsets[idx], filter):
+    return slot.peeked.publish(filter)[]
+  gpos.parsedPosLookup(idx).filter
 
 proc getGposLookup*(gpos: GposData, idx: int): PosLookup {.inline.} =
   ## Returns an owned copy of the parsed lookup.
@@ -1233,8 +1295,7 @@ proc parseGposTable*(bytes: openArray[uint8], off: int): GposData =
       lookups.add(parsePosLookup(bytes, lookupBase, loff))
     except FontError:
       lookups.add(emptyPosLookup())
-  GposData(scripts: scripts, features: features, lookups: lookups,
-    font: nil, lookupBase: 0, offsets: @[], parsed: @[])
+  initGposData(scripts, features, lookups)
 
 proc parseGpos*(f: SfntFont): Option[GposData] =
   ## Parses scripts and features eagerly, defers lookup bodies until
@@ -1253,15 +1314,10 @@ proc parseGpos*(f: SfntFont): Option[GposData] =
     if lookupBase + 2 + lookupCount * 2 > bytes.len:
       raise newException(FontError, "short LookupList")
     var offsets = newSeq[int](lookupCount)
-    var lookups = newSeq[PosLookup](lookupCount)
-    var parsed = newSeq[bool](lookupCount)
     for i in 0 ..< lookupCount:
       offsets[i] = int(readU16(bytes, lookupBase + 2 + i * 2))
-      lookups[i] = emptyPosLookup()
-      parsed[i] = false
-    some(GposData(scripts: scripts, features: features, lookups: lookups,
-      font: f, lookupBase: lookupBase, offsets: offsets, parsed: parsed,
-      inputFilters: newSeq[PosInputFilter](lookupCount),
-      peeked: newSeq[bool](lookupCount)))
+    some(GposData(data: box(GposTable(scripts: scripts, features: features,
+      font: f, lookupBase: lookupBase, offsets: offsets,
+      slots: newSeq[PosLookupSlot](lookupCount)))))
   except FontError:
     none(GposData)

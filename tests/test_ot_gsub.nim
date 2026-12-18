@@ -1004,7 +1004,7 @@ test "font without gsub parses to none":
 
 test "lookup groups preserve required features and repeated language entries":
   for tag in [tagFromStr("liga").toU32(), tagFromStr("ss01").toU32()]:
-    let gsub = GsubData(features: @[(tag, @[2'u16, 1]), (tag, @[4'u16])])
+    let gsub = initGsubData(features = @[(tag, @[2'u16, 1]), (tag, @[4'u16])])
     let lang = LangSys(requiredFeature: 1, featureIndices: @[0'u16, 1])
     let resolved = collectFeatures(gsub, some(lang))
     check resolved.lookupGroup(tag).lookupIndices() == @[4'u16, 2, 1, 4]
