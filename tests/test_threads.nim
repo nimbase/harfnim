@@ -2,13 +2,13 @@
 ##
 ## Threads receive copies of a single ShaperFont before anything has been
 ## shaped or drawn with it, so they race to fill every lazy cache: loca,
-## cmap, GSUB and GPOS headers, lookup bodies and outlines. Each copy moves
+## cmap, GSUB and GPOS headers and lookup bodies. Each copy moves
 ## between variation locations and scales on its own. Every result must
 ## match what a separate font produces on one thread.
 ##
 ## All fonts are synthetic; no binary fixtures.
 
-import std/[atomics, options, typedthreads]
+import std/[atomics, monotimes, options, os, times, typedthreads]
 import unittest
 
 import pkg/thetos/atom
@@ -346,6 +346,7 @@ const
   scales = [1000i32, 2048i32]
   text = "ABCACBAB"
   glyphCount = 4
+  threadCount = 8
 
 type
   Snapshot = object
@@ -366,10 +367,12 @@ proc configure(font: var ShaperFont, weight: float32, scale: int32) =
   font.setVariations([(tagFromStr("wght").toU32(), weight)])
   font.setScale(scale)
 
-proc snapshot(font: ShaperFont): Snapshot =
+proc snapshot(font: ShaperFont, liga = true): Snapshot =
   var buf = newBuffer()
   buf.pushStr(text)
-  font.shape(buf, withDefaultFeatures([]))
+  font.shape(
+    buf, withDefaultFeatures([globalFeature(tagFromStr("liga"), uint32(liga))])
+  )
   for i in 0 ..< buf.len:
     result.glyphs.add buf.info[i].glyphId
     let p = buf.pos[i]
@@ -384,21 +387,30 @@ proc snapshot(font: ShaperFont): Snapshot =
     result.extents[gid] = font.glyphExtents(newGlyphId(uint32(gid)))
     result.advances[gid] = font.hAdvance(newGlyphId(uint32(gid)))
 
-var mismatches: Atomic[int]
+var ready, mismatches: Atomic[int]
 
 proc worker(job: Job) {.thread.} =
   # The cast covers only the draw callback types, which carry no gcsafe
   # effect.
   {.cast(gcsafe).}:
+    defer:
+      clearThreadHintCaches()
     var font = job.font
+    # Start with a cold font on every thread, including the last to start.
+    let deadline = getMonoTime() + initDuration(seconds = 60)
+    ready.atomicInc()
+    while ready.load() < threadCount and getMonoTime() < deadline:
+      # Yield without a millisecond delay that could hide a first-use race.
+      sleep(0)
+    doAssert ready.load() == threadCount
     for round in 0 ..< job.rounds:
       let k = job.first + round
       let w = k mod weights.len
       let s = (k div weights.len) mod scales.len
-      # A new setVariations call gives this copy a new cache location every
-      # round, so threads also race to insert and evict outlines.
+      # Exercise per-thread outline eviction and concurrent replacement
+      # of the shared feature schedule.
       font.configure(weights[w], scales[s])
-      if font.snapshot() != job.expected[w][s]:
+      if font.snapshot(liga = w != 1) != job.expected[w][s]:
         mismatches.atomicInc()
 
 test "copies of one font shape and draw the same on every thread":
@@ -409,10 +421,11 @@ test "copies of one font shape and draw the same on every thread":
     for w, weight in weights:
       for s, scale in scales:
         reference.configure(weight, scale)
-        expected[w][s] = reference.snapshot()
+        expected[w][s] = reference.snapshot(liga = w != 1)
   # The test font must exercise every shared path.
   let base = expected[0][0]
   check base.glyphs == @[1u32, 2, 2, 1, 2, 2, 1, 2]
+  check expected[1][0].glyphs[2] == 3 # liga disabled
   check base.positions[0].xAdv == 520i32 # kerned A
   check base.drawn[3] # composite outline through loca
   check expected[2][0].advances[1] == 650i32 # HVAR at wght max
@@ -420,7 +433,6 @@ test "copies of one font shape and draw the same on every thread":
   check expected[0][1].positions != base.positions # scale
 
   let shared = newShaperFont(parseFont(bytes))
-  const threadCount = 8
   var threads: array[threadCount, Thread[Job]]
   for i in 0 ..< threadCount:
     createThread(
@@ -431,13 +443,18 @@ test "copies of one font shape and draw the same on every thread":
   # Threads changed only their own copies.
   check shared.normalizedCoords() == @[0.0f32]
   check shared.snapshot() == expected[0][0]
+  check shared.hasCachedOutline(newGlyphId(1))
+  clearThreadHintCaches()
+  check not shared.hasCachedOutline(newGlyphId(1))
 
-test "copies share the font bytes":
-  let font = newShaperFont(parseFont(buildFont()))
+test "copies share the font bytes and variation coordinates":
+  var font = newShaperFont(parseFont(buildFont()))
+  font.setNormalizedCoords([0.75f32])
   let copy = font
   check copy.font == font.font
   check copy.font.bytes[0].unsafeAddr == font.font.bytes[0].unsafeAddr
   check copy.ttTag == font.ttTag
+  check copy.varCoords[0].unsafeAddr == font.varCoords[0].unsafeAddr
 
 test "a font can be published through a thetos Atom":
   # Atom rejects Nim refs at compile time under --mm:arc and --mm:orc, so
