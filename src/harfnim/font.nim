@@ -64,8 +64,8 @@ type
     ## hinting state are cached per thread. Scale and variation
     ## coordinates belong to each copy: `setScale` and `setVariations`
     ## change only the copy they are called on.
-    font*: SfntFont
-    ## Parsed font.
+    face: SfntFont
+    # Keep the face paired with the shared layout and outline cache identity.
     unitsPerEm*: uint16
     ## Design units per em.
     scale*: Scale
@@ -97,6 +97,10 @@ template shared(f: ShaperFont): var ShaperState =
 proc isNil*(f: ShaperFont): bool {.inline.} =
   ## True for a default `ShaperFont` made without `newShaperFont`.
   f.state.isEmpty
+
+proc font*(f: ShaperFont): lent SfntFont {.inline.} =
+  ## Parsed face associated with this shaper's shared caches.
+  f.face
 
 proc ttTag*(f: ShaperFont): int {.inline.} =
   ## Stable identity of the shaper for the per-thread outline,
@@ -133,7 +137,7 @@ proc newShaperFont*(font: SfntFont): ShaperFont =
   ## Creates a shaper handle over a parsed font. Shapers made by separate
   ## calls share the font bytes but not their caches.
   ShaperFont(
-    font: font,
+    face: font,
     unitsPerEm: font.unitsPerEm,
     scale: identityScale(int32(font.unitsPerEm)),
     state: box(

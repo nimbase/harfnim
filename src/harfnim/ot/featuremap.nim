@@ -31,9 +31,8 @@ type
     data: Box[FeatureGroups]
 
   LookupGroup* = object
-    ## The lookups of one feature. It borrows its `LayoutFeatures`, so use
-    ## it only while that value is alive.
-    source {.cursor.}: LayoutFeatures
+    ## The lookups of one feature. The group retains the resolved features.
+    source: LayoutFeatures
     index: int
 
   FeatureStep* = object

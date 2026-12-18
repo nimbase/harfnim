@@ -25,7 +25,8 @@ Key procs: `parseFont`, `tableData`, `mapUnicode`, `mapUnicodeVariant`,
 
 `ShaperFont` is the shaping handle (HarfBuzz `hb_font_t` equivalent):
 
-* `font`: parsed `SfntFont`.
+* `font`: read-only access to the parsed `SfntFont`. Create a new shaper with
+  `newShaperFont` to use a different face.
 * `scale`: integer scale from `src/harfnim/scale.nim`.
 * `varCoords`: normalized variation coordinates.
 * GDEF glyph classes and shared caches for GSUB, GPOS, kern, morx and feat.

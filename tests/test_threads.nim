@@ -448,6 +448,11 @@ test "copies of one font shape and draw the same on every thread":
   check not shared.hasCachedOutline(newGlyphId(1))
 
 test "copies share the font bytes and variation coordinates":
+  static:
+    doAssert not compiles(block:
+      var shaper: ShaperFont
+      shaper.font = default(SfntFont)
+    )
   var font = newShaperFont(parseFont(buildFont()))
   font.setNormalizedCoords([0.75f32])
   let copy = font
