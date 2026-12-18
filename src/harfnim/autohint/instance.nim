@@ -1,8 +1,8 @@
 ## Per-font autohint state, mirroring skrifa `LocatedState`.
 ##
-## `ShaperFont` is a shared ref; we keep one cached `UnscaledStyleMetrics`
-## per font pointer plus variation coordinates, recomputing when the
-## location changes. Metrics are expensive (they scan std chars and blue
+## Copies of a `ShaperFont` share its `ttTag`; each thread keeps one cached
+## `UnscaledStyleMetrics` per tag plus variation coordinates, recomputing
+## when the location changes. Metrics are expensive (they scan std chars and blue
 ## strings) but invariant for a given location, so every glyph reuses them.
 
 import std/tables

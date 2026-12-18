@@ -1,8 +1,8 @@
 import std/atomics
-import std/hashes
 import std/options
+import std/tables
 
-import pkg/thetos/[atom, trievec, triemap]
+import pkg/thetos/atom
 
 import ./buildmode
 import ./oncecell
@@ -46,15 +46,7 @@ type
     compiled: Atom[CompiledLayout]
     # Most recent feature schedule. Explicit plans retain their own.
 
-  OutlineKey = tuple[location: int, gid: uint32]
-
-  OutlineCacheState = object
-    # Outlines in font units by variation location and glyph. A bounded
-    # FIFO: `order` is a ring of keys and `next` the slot to replace once
-    # it is full, so CJK-sized fonts cannot grow the table without limit.
-    items: TrieMap[OutlineKey, Box[Option[GlyphOutline]]]
-    order: TrieVec[OutlineKey]
-    next: int
+  OutlineCacheKey = tuple[tag, location: int]
 
   ShaperState = object
     # Shared by every copy of a ShaperFont, on any thread. Only the
@@ -62,15 +54,15 @@ type
     glyphClasses: Option[ClassDef]
     ttTag: int
     layout: LayoutTables
-    outlines: Atom[OutlineCacheState]
 
   ShaperFont* = object
     ## Shaper handle over a parsed font (HarfBuzz `hb_font_t` equivalent).
-    ## Copies are O(1): they share the font bytes, parsed layout tables
-    ## and outline cache through atomically counted thetos containers, so
-    ## a copy can be sent to another thread and used there. Scale and
-    ## variation coordinates belong to each copy: `setScale` and
-    ## `setVariations` change only the copy they are called on.
+    ## Copies are O(1): they share the font bytes and parsed layout
+    ## tables through atomically counted thetos containers, so a copy can
+    ## be sent to another thread and used there. Decoded outlines and
+    ## hinting state are cached per thread. Scale and variation
+    ## coordinates belong to each copy: `setScale` and `setVariations`
+    ## change only the copy they are called on.
     font*: SfntFont
     ## Parsed font.
     unitsPerEm*: uint16
@@ -80,16 +72,20 @@ type
     state: Box[ShaperState]
     varCoords: seq[float32]
     location: int
-    # Identifies `varCoords` in the shared outline cache: 0 for the
-    # default location, a fresh number for each `setVariations` call.
+    # Identifies `varCoords` in the outline caches: 0 for the default
+    # location, a fresh number for each `setVariations` call.
     # TODO: FontFuncs overrides (custom nominal/metrics callbacks)
 
-const maxCachedOutlines = 256
+const
+  maxCachedOutlines = 256
+    # Glyphs per font and location, so CJK-sized fonts cannot grow a
+    # cache without limit.
+  maxOutlineCaches = 32 # Font and location pairs per thread.
 
 var shaperTagCounter: Atomic[int]
   # Shared by every thread so fonts made on different threads never
-  # share a tag, which keys the hinting caches. Variation locations
-  # draw from the same counter.
+  # share a tag, which keys the outline and hinting caches. Variation
+  # locations draw from the same counter.
 
 proc nextShaperTag(): int {.inline.} =
   shaperTagCounter.fetchAdd(1) + 1
@@ -102,8 +98,8 @@ proc isNil*(f: ShaperFont): bool {.inline.} =
   f.state.isEmpty
 
 proc ttTag*(f: ShaperFont): int {.inline.} =
-  ## Stable identity of the shaper for the interpreter and autohint
-  ## caches, shared by its copies. (Raw pointer keys are unsafe: freed
+  ## Stable identity of the shaper for the per-thread outline,
+  ## interpreter and autohint caches, shared by its copies. (Raw pointer keys are unsafe: freed
   ## shapers' addresses get reused, aliasing unrelated fonts.)
   f.state.unsafeGet().ttTag
 
@@ -285,57 +281,59 @@ proc vMetrics*(f: ShaperFont): tuple[ascender, descender, lineGap: int32] =
   let gap = f.font.vheaLineGap() + f.font.mvarDelta(tagFromStr("vlgp").toU32(), c)
   (f.scale.scaleY(asc), f.scale.scaleY(desc), f.scale.scaleY(gap))
 
-proc cachedOutline(f: ShaperFont, gid: GlyphId): Box[Option[GlyphOutline]] =
-  # The cached entry, or an empty box on a miss.
-  let snapshot = f.shared.outlines.load()
-  snapshot.items.getOrDefault((f.location, gid.value))
+var outlineCaches {.threadvar.}: OrderedTable[OutlineCacheKey, OutlineCache]
+  # Decoded outlines stay with the thread that decoded them, like the
+  # hinting caches: reads need no atomics, so threads drawing with copies
+  # of one font never contend. Keyed by shaper and variation location.
+
+proc clearThreadOutlineCaches*() =
+  ## Releases the calling thread's cached outlines.
+  reset(outlineCaches)
+
+proc outlineCache(f: ShaperFont, create: bool): OutlineCache =
+  let key: OutlineCacheKey = (f.ttTag, f.location)
+  result = outlineCaches.getOrDefault(key)
+  if result.isNil and create:
+    if outlineCaches.len >= maxOutlineCaches:
+      for oldest in outlineCaches.keys:
+        outlineCaches.del(oldest)
+        break
+    result = newOutlineCache(maxCachedOutlines)
+    outlineCaches[key] = result
 
 proc hasCachedOutline*(f: ShaperFont, gid: GlyphId): bool =
-  ## True when the shared cache holds the outline of `gid`, or the failure
-  ## to decode it, at this copy's variation location.
-  not f.cachedOutline(gid).isEmpty
+  ## True when this thread caches the outline of `gid`, or the failure to
+  ## decode it, at this copy's variation location.
+  let cache = f.outlineCache(create = false)
+  not cache.isNil and cache.items.hasKey(gid.value)
 
-proc storeOutline(f: ShaperFont, gid: GlyphId, entry: Box[Option[GlyphOutline]]) =
-  # Inserts unless another thread stored the glyph first, evicting the
-  # oldest entry when full.
-  let key: OutlineKey = (f.location, gid.value)
-  f.shared.outlines.update(
-    proc(s: OutlineCacheState): OutlineCacheState =
-      result = s
-      if key in result.items:
-        return
-      if result.order.len < maxCachedOutlines:
-        result.order.add(key)
-      else:
-        result.items.del(result.order[result.next])
-        result.order[result.next] = key
-        result.next = (result.next + 1) mod maxCachedOutlines
-      result.items[key] = entry
-  )
-
-proc decodeOutline(f: ShaperFont, gid: GlyphId): Box[Option[GlyphOutline]] =
+proc decodeOutline(
+    f: ShaperFont, gid: GlyphId, cache: OutlineCache
+): Option[GlyphOutline] =
   # Decodes once and caches the result, including failures.
   var b = OutlineBuilder()
   let ok = b.collectInto(
     proc(c: proc(op: DrawOp) {.closure.}): bool =
       f.font.drawGlyph(gid.value, c, f.varCoords)
   )
-  result = box(
+  result =
     if ok:
       some(b.finish())
     else:
       none(GlyphOutline)
-  )
-  f.storeOutline(gid, result)
+  cacheStore(cache, gid.value, result)
 
 proc drawGlyph*(f: ShaperFont, gid: GlyphId, cb: proc(op: DrawOp) {.closure.}): bool =
   ## Cached outline emission. Hits replay the stored outline; misses
-  ## decode once and store the result (including failures). The cache is
-  ## shared by every copy of the font at the same variation location.
-  var entry = f.cachedOutline(gid)
-  if entry.isEmpty:
-    entry = f.decodeOutline(gid)
-  let o {.cursor.} = entry.unsafeGet()
+  ## decode once and store the result (including failures). Each thread
+  ## keeps its own cache per font and variation location.
+  let cache = f.outlineCache(create = true)
+  cache.items.withValue(gid.value, cached):
+    if cached[].isNone:
+      return false
+    replayOutline(cached[].get, cb)
+    return true
+  let o = f.decodeOutline(gid, cache)
   if o.isNone:
     return false
   replayOutline(o.get, cb)
@@ -343,10 +341,11 @@ proc drawGlyph*(f: ShaperFont, gid: GlyphId, cb: proc(op: DrawOp) {.closure.}): 
 
 proc glyphOutline*(f: ShaperFont, gid: GlyphId): Option[GlyphOutline] =
   ## Cached value outline.
-  var entry = f.cachedOutline(gid)
-  if entry.isEmpty:
-    entry = f.decodeOutline(gid)
-  entry.unsafeGet()
+  let cache = f.outlineCache(create = true)
+  let (hit, v) = cacheLookup(cache, gid.value)
+  if hit:
+    return v
+  f.decodeOutline(gid, cache)
 
 proc glyphBoundsComputedCached*(
     f: ShaperFont, gid: GlyphId
