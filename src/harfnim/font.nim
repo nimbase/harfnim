@@ -52,6 +52,7 @@ type
     # Shared by every copy of a ShaperFont, on any thread. Only the
     # OnceCell and Atom fields change, and only through their atomics.
     glyphClasses: Option[ClassDef]
+    defaultCoords: seq[float32]
     ttTag: int
     layout: LayoutTables
 
@@ -70,7 +71,7 @@ type
     scale*: Scale
     ## Active scale.
     state: Box[ShaperState]
-    varCoords: seq[float32]
+    coords: Box[seq[float32]]
     location: int
     # Identifies `varCoords` in the outline caches: 0 for the default
     # location, a fresh number for each `setVariations` call.
@@ -105,7 +106,9 @@ proc ttTag*(f: ShaperFont): int {.inline.} =
 
 proc varCoords*(f: ShaperFont): lent seq[float32] {.inline.} =
   ## Normalized variation coordinates of this copy.
-  f.varCoords
+  if f.coords.isEmpty:
+    return f.state.unsafeGet().defaultCoords
+  f.coords.unsafeGet()
 
 when uncheckedShaping:
   {.pop.}
@@ -133,9 +136,13 @@ proc newShaperFont*(font: SfntFont): ShaperFont =
     font: font,
     unitsPerEm: font.unitsPerEm,
     scale: identityScale(int32(font.unitsPerEm)),
-    state:
-      box(ShaperState(glyphClasses: readGlyphClasses(font), ttTag: nextShaperTag())),
-    varCoords: newSeq[float32](font.fvarAxes.len),
+    state: box(
+      ShaperState(
+        glyphClasses: readGlyphClasses(font),
+        defaultCoords: newSeq[float32](font.fvarAxes.len),
+        ttTag: nextShaperTag(),
+      )
+    ),
   )
 
 proc glyphClasses*(f: ShaperFont): lent Option[ClassDef] {.inline.} =
@@ -207,11 +214,14 @@ proc setScaleSeparate*(f: var ShaperFont, xScale, yScale: int32) {.inline.} =
   ## Sets separate horizontal and vertical scales.
   f.scale = newScale(xScale, yScale, int32(f.unitsPerEm))
 
+proc setLocation(f: var ShaperFont, coords: sink seq[float32]) =
+  f.coords = box(move coords)
+  f.location = nextShaperTag()
+
 proc setNormalizedCoords*(f: var ShaperFont, coords: openArray[float32]) =
   ## Sets the variation location of this copy from normalized
   ## coordinates, one per `fvar` axis. Other copies keep theirs.
-  f.varCoords = @coords
-  f.location = nextShaperTag()
+  f.setLocation(@coords)
 
 proc setVariations*(
     f: var ShaperFont, vars: openArray[tuple[tag: uint32, value: float32]]
@@ -220,7 +230,7 @@ proc setVariations*(
   ## Unknown tags are ignored; unspecified axes reset to default. Other
   ## copies keep their location, and cached outlines stay apart per
   ## location.
-  f.setNormalizedCoords(normalizeCoords(f.font.fvarAxes, f.font.avarMaps, vars))
+  f.setLocation(normalizeCoords(f.font.fvarAxes, f.font.avarMaps, vars))
 
 proc normalizedCoords*(f: ShaperFont): seq[float32] {.inline.} =
   ## Returns the normalized variation coordinates.
