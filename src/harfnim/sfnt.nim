@@ -950,9 +950,12 @@ proc mapUnicode*(f: SfntFont, cp: uint32): Option[GlyphId] =
   ## Maps a codepoint, with symbol font fallback.
   if f.cmapOffset < 0:
     return none(GlyphId)
-  let face {.cursor.} = f.face
-  if cp == high(uint32) or face.cmapFast.offset != face.cmapOffset or
-      face.cmapFast.limit <= face.cmapOffset or face.cmapFast.limit > face.bytes.len:
+  template face(): untyped =
+    f.face
+
+  if cp == high(uint32) or face().cmapFast.offset != face().cmapOffset or
+      face().cmapFast.limit <= face().cmapOffset or
+      face().cmapFast.limit > face().bytes.len:
     return mapUnicodeUncached(f, cp)
   let slot = int(cp and 255u32)
   let cache = addr f.data.sharedVar.cmapCache[slot]

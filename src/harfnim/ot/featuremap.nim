@@ -128,12 +128,11 @@ const ArabicPositioning = [dfAbvm, dfBlwm, dfMark, dfMkmk, dfCurs, dfDist]
 func featureSteps*(features: LayoutFeatures, requests: openArray[Feature],
     arabicPositioning = false): seq[FeatureStep] =
   if features.isNil: return
-  let features {.cursor.} = features.groupsOf
   var nextBit = 8'u32
   if arabicPositioning:
     for feature in ArabicPositioning:
       let (mask, value) = allocMaskBit(nextBit, 1)
-      let group = features.known[feature]
+      let group = features.groupsOf.known[feature]
       if group != 0:
         result.add FeatureStep(group: group, mask: mask, value: value,
           first: GlobalStart, past: GlobalEnd)
