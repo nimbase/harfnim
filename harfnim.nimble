@@ -1,6 +1,6 @@
 # Package
 
-version       = "0.3.7"
+version       = "0.4.0"
 author        = "George Lemon"
 description   = "Pure Nim port of the HarfBuzz text shaping engine"
 license       = "MIT"
@@ -9,7 +9,8 @@ srcDir        = "src"
 
 # Dependencies
 
-requires "nim >= 2.2.0"
+requires "nim >= 2.2.12"
+requires "https://github.com/elcritch/thetos >= 0.17.0"
 
 task examples, "Regenerate the SVG shaping guides in examples/out":
   for n in ["01_anatomy", "02_kerning", "03_ligature", "04_marks",

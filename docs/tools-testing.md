@@ -66,6 +66,26 @@ Recent numbers on this machine: about 24 to 25M coverage lookups per
 second, about 14 to 15k ASCII shapes per second, header only GSUB parse
 44us for 200 lookups versus 494us to touch all of them.
 
+## Shared font benchmark
+
+```sh
+nim c -d:release --mm:arc --path:src --out:/tmp/bench-font tools/bench_font.nim
+/tmp/bench-font /path/to/Font.ttf --threads:4
+```
+
+The benchmark times parsing, character mapping, outlines, extents and
+paragraph shaping. With `--threads:N`, it compares workers parsing
+their own font from memory with workers receiving copies of one font
+already used on the main thread. The first shape includes worker-side
+font setup and lazy layout parsing. It excludes disk I/O, thread
+creation and work done on the main thread. Warm shaping and cached
+outline reads are measured separately. Each result is the median across
+workers and seven rounds.
+
+To check concurrent shaping and drawing against single-threaded results,
+run `nim c -r tests/test_threads.nim`. The test uses ARC and a synthetic
+variable font with GSUB and GPOS lookups.
+
 ## Cached article benchmark
 
 `tools/bench_article.nim` compares HarfNim with the HarfBuzz shared library
@@ -111,7 +131,7 @@ glyph-by-glyph comparisons.
 
 ## Tests
 
-`clue test` runs all suites (18 suites, all green). Release builds drop
+`clue test` runs all suites. Release builds drop
 the checks and `assert`s in shaping code, so run the suites in debug as
 well as `-d:release` (and under AddressSanitizer when changing index
 logic):
@@ -121,7 +141,7 @@ logic):
 * `test_ot_arabic`, `test_ot_syllabic`, `test_shape`.
 * `test_shaper_hebrew`, `test_shaper_hangul`, `test_shaper_thai`,
   `test_shaper_indic`.
-* `test_outline`, `test_variations`, `test_subset`, `test1`.
+* `test_outline`, `test_variations`, `test_threads`, `test_subset`, `test1`.
 
 Conventions: synthetic fonts built in code (`putU16`, `buildCmap`,
 `baseTables`, `buildFontRaw`, `shapeGids` are duplicated per test file

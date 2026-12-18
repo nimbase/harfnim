@@ -1004,10 +1004,20 @@ test "font without gsub parses to none":
 
 test "lookup groups preserve required features and repeated language entries":
   for tag in [tagFromStr("liga").toU32(), tagFromStr("ss01").toU32()]:
-    let gsub = GsubData(features: @[(tag, @[2'u16, 1]), (tag, @[4'u16])])
+    let gsub = initGsubData(features = @[(tag, @[2'u16, 1]), (tag, @[4'u16])])
     let lang = LangSys(requiredFeature: 1, featureIndices: @[0'u16, 1])
     let resolved = collectFeatures(gsub, some(lang))
     check resolved.lookupGroup(tag).lookupIndices() == @[4'u16, 2, 1, 4]
+
+test "lookup groups retain features created in a helper":
+  let tag = tagFromStr("liga").toU32()
+  proc resolveGroup(tag: uint32): LookupGroup =
+    let gsub = initGsubData(features = @[(tag, @[2'u16, 1])])
+    let lang = LangSys(requiredFeature: 0xFFFF'u16, featureIndices: @[0'u16])
+    collectFeatures(gsub, some(lang)).lookupGroup(tag)
+
+  let group = resolveGroup(tag)
+  check group.lookupIndices() == @[2'u16, 1]
 
 test "compiled plans honor edits, custom ranges, and the receiving font":
   proc face(replacement: uint16): ShaperFont =

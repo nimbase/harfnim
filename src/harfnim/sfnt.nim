@@ -1,6 +1,7 @@
-import std/options
+import std/[atomics, options]
 
 import ./buildmode
+import ./oncecell
 import ./buffer
 import ./draw
 import ./glyf
@@ -51,80 +52,147 @@ type
     format: uint16
     count: int
     first: uint32
-    limit: int
-    # Bytes the validated reads may touch; rechecked against the live
-    # buffer on every lookup since `SfntFont.bytes` is a public field.
+    limit: int # Bytes the validated reads may touch.
 
-  SfntFont* = ref object
-    ## Parsed font handle. A ref so copies share the (large) table bytes
-    ## instead of deep-copying megabytes per call (Nim seq `=` is a deep
-    ## copy); the parsed data is immutable, so sharing is safe. The
-    ## lazily filled `locaCache` rides along through copies.
-    bytes*: seq[uint8]
-    ## Raw font bytes shared by copies.
-    tables*: seq[TableEntry]
-    ## Table directory entries.
-    unitsPerEm*: uint16
-    ## Design units per em.
-    numGlyphs*: uint16
-    ## Glyph count.
-    numHMetrics*: uint16
-    ## Horizontal metric count.
-    locaFormat*: int16
-    ## Short or long loca offsets.
-    hasVMetrics*: bool
-    ## True when vertical metrics exist.
-    numVMetrics*: uint16
-    ## Vertical metric count.
-    isSymbol*: bool
-    ## True for symbol encoded fonts.
-    cmapOffset*: int
-    ## Selected cmap subtable offset.
-    cmap14Offset*: int
-    ## Format 14 subtable offset or -1.
-    names*: seq[NameEntry]
-    ## Name records.
-    fvarAxes*: seq[FvarAxis]
-    ## Variation axes.
-    avarMaps*: seq[seq[AvarSegment]]
-    ## Per-axis avar maps.
-    hvarStore*: VarStore
-    ## Horizontal advance variation store.
-    hvarAdvMap*: DeltaSetIndexMap
-    ## Horizontal advance index map.
-    vvarStore*: VarStore
-    ## Vertical advance variation store.
-    vvarAdvMap*: DeltaSetIndexMap
-    ## Vertical advance index map.
-    mvarStore*: VarStore
-    ## Metrics variation store.
-    mvarRecords*: seq[MvarRecord]
-    ## Metrics value records (tag plus delta-set indexes).
-    gdefVarStore*: VarStore
-    ## GDEF item variation store.
-    locaCache*: LocaCache
+  LocaTable = object # `loca` offsets, parsed on first use.
+    ok: bool
+    starts: seq[int]
+    ends: seq[int]
+
+  FaceData = object
+    # Parsed once and never changed, except the atomic caches at the end.
+    bytes: seq[uint8]
+    tables: seq[TableEntry]
+    unitsPerEm: uint16
+    numGlyphs: uint16
+    numHMetrics: uint16
+    locaFormat: int16
+    hasVMetrics: bool
+    numVMetrics: uint16
+    isSymbol: bool
+    cmapOffset: int
+    cmap14Offset: int
+    names: seq[NameEntry]
+    fvarAxes: seq[FvarAxis]
+    avarMaps: seq[seq[AvarSegment]]
+    hvarStore: VarStore
+    hvarAdvMap: DeltaSetIndexMap
+    vvarStore: VarStore
+    vvarAdvMap: DeltaSetIndexMap
+    mvarStore: VarStore
+    mvarRecords: seq[MvarRecord]
+    gdefVarStore: VarStore
     cmapFast: CmapFast
-    cmapSymbol: bool
-    cmapCache: array[256, uint64]
-    ## Direct-mapped `mapUnicode` results: (codepoint + 1) shl 32 or gid;
-    ## zero marks an empty slot.
     hmtxOffset, hmtxLen: int
-    ## Lazily parsed loca offsets.
     gvarHeader: Option[GvarTable]
-    ## Location-independent metadata. The face owns the variation bytes.
+    # Location-independent gvar metadata. The face owns the variation bytes.
+    cmapCache: array[256, Atomic[uint64]]
+    # Direct-mapped `mapUnicode` results: (codepoint + 1) shl 32 or gid;
+    # zero marks an empty slot. One word holds a whole entry, so threads
+    # read and write entries with relaxed atomics and never see a torn one.
+    loca: OnceCell[LocaTable]
 
-  LocaCache* = ref object
-    ## Lazily parsed `loca` offsets. Created once per parsed font and
-    ## shared through SfntFont copies (same pattern as the shaper's
-    ## outline cache); the table bytes are immutable so no invalidation
-    ## is needed.
-    done*: bool
-    ## True once parsing was attempted.
-    ok*: bool
-    ## True when parsing succeeded.
-    starts*: seq[int]
-    ## Glyph start offsets.
-    ends*: seq[int] ## Glyph end offsets.
+  SfntFont* = object
+    ## Parsed font handle. Copies are O(1) and share the font bytes and
+    ## parsed tables through an atomically counted `Box`, so a copy can be
+    ## sent to another thread and used there. The parsed data never changes;
+    ## the lazily filled caches inside it publish with atomics.
+    data: Box[FaceData]
+
+template face(f: SfntFont): lent FaceData =
+  f.data.unsafeGet()
+
+proc isNil*(f: SfntFont): bool {.inline.} =
+  ## True for a default `SfntFont` that holds no parsed font.
+  f.data.isEmpty
+
+proc `==`*(a, b: SfntFont): bool {.inline.} =
+  ## True when both handles share one parsed font.
+  sameBox(a.data, b.data)
+
+proc bytes*(f: SfntFont): lent seq[uint8] {.inline.} =
+  ## Raw font bytes, shared by every copy of the handle.
+  f.face.bytes
+
+proc tables*(f: SfntFont): lent seq[TableEntry] {.inline.} =
+  ## Table directory entries.
+  f.face.tables
+
+proc unitsPerEm*(f: SfntFont): uint16 {.inline.} =
+  ## Design units per em.
+  f.face.unitsPerEm
+
+proc numGlyphs*(f: SfntFont): uint16 {.inline.} =
+  ## Glyph count.
+  f.face.numGlyphs
+
+proc numHMetrics*(f: SfntFont): uint16 {.inline.} =
+  ## Horizontal metric count.
+  f.face.numHMetrics
+
+proc locaFormat*(f: SfntFont): int16 {.inline.} =
+  ## Short or long loca offsets.
+  f.face.locaFormat
+
+proc hasVMetrics*(f: SfntFont): bool {.inline.} =
+  ## True when vertical metrics exist.
+  f.face.hasVMetrics
+
+proc numVMetrics*(f: SfntFont): uint16 {.inline.} =
+  ## Vertical metric count.
+  f.face.numVMetrics
+
+proc isSymbol*(f: SfntFont): bool {.inline.} =
+  ## True for symbol encoded fonts.
+  f.face.isSymbol
+
+proc cmapOffset*(f: SfntFont): int {.inline.} =
+  ## Selected cmap subtable offset, or -1.
+  f.face.cmapOffset
+
+proc cmap14Offset*(f: SfntFont): int {.inline.} =
+  ## Format 14 subtable offset, or -1.
+  f.face.cmap14Offset
+
+proc names*(f: SfntFont): lent seq[NameEntry] {.inline.} =
+  ## Name records.
+  f.face.names
+
+proc fvarAxes*(f: SfntFont): lent seq[FvarAxis] {.inline.} =
+  ## Variation axes.
+  f.face.fvarAxes
+
+proc avarMaps*(f: SfntFont): lent seq[seq[AvarSegment]] {.inline.} =
+  ## Per-axis avar maps.
+  f.face.avarMaps
+
+proc hvarStore*(f: SfntFont): lent VarStore {.inline.} =
+  ## Horizontal advance variation store.
+  f.face.hvarStore
+
+proc hvarAdvMap*(f: SfntFont): lent DeltaSetIndexMap {.inline.} =
+  ## Horizontal advance index map.
+  f.face.hvarAdvMap
+
+proc vvarStore*(f: SfntFont): lent VarStore {.inline.} =
+  ## Vertical advance variation store.
+  f.face.vvarStore
+
+proc vvarAdvMap*(f: SfntFont): lent DeltaSetIndexMap {.inline.} =
+  ## Vertical advance index map.
+  f.face.vvarAdvMap
+
+proc mvarStore*(f: SfntFont): lent VarStore {.inline.} =
+  ## Metrics variation store.
+  f.face.mvarStore
+
+proc mvarRecords*(f: SfntFont): lent seq[MvarRecord] {.inline.} =
+  ## Metrics value records (tag plus delta-set indexes).
+  f.face.mvarRecords
+
+proc gdefVarStore*(f: SfntFont): lent VarStore {.inline.} =
+  ## GDEF item variation store.
+  f.face.gdefVarStore
 
 proc tagOf(a, b, c, d: char): uint32 {.inline.} =
   # Builds a tag from four characters.
@@ -222,24 +290,29 @@ proc u32be(bytes: seq[uint8], off: int): uint32 {.used.} =
   # Legacy big endian uint32 reader.
   readU32(bytes, off)
 
-proc findTable(f: SfntFont, tag: uint32): int =
+proc findTable(tables: openArray[TableEntry], tag: uint32): int =
   # Finds a table index, -1 when absent.
-  for i, t in f.tables:
+  for i, t in tables:
     if t.tag == tag:
       return i
   -1
 
-proc hasTable*(f: SfntFont, tag: uint32): bool {.inline.} =
-  ## True when the font holds the table.
-  f.findTable(tag) >= 0
-
-proc tableData*(f: SfntFont, tag: uint32): tuple[ok: bool, offset, len: int] =
-  ## Returns table offset and length, reporting absence.
-  let i = f.findTable(tag)
+proc tableData(
+    tables: openArray[TableEntry], tag: uint32
+): tuple[ok: bool, offset, len: int] =
+  let i = tables.findTable(tag)
   if i < 0:
     (false, 0, 0)
   else:
-    (true, f.tables[i].offset, f.tables[i].length)
+    (true, tables[i].offset, tables[i].length)
+
+proc hasTable*(f: SfntFont, tag: uint32): bool {.inline.} =
+  ## True when the font holds the table.
+  f.tables.findTable(tag) >= 0
+
+proc tableData*(f: SfntFont, tag: uint32): tuple[ok: bool, offset, len: int] =
+  ## Returns table offset and length, reporting absence.
+  f.tables.tableData(tag)
 
 proc parseCmapSelection(
     bytes: seq[uint8], cmapOff, cmapLen: int
@@ -734,77 +807,75 @@ proc parseFontData(bytes: sink seq[uint8], faceIndex: int): SfntFont =
     if uint64(off) + uint64(len) > uint64(bytes.len):
       raise newException(FontError, "table out of bounds")
     tables.add(TableEntry(tag: tag, offset: int(off), length: int(len)))
-  new(result)
-  result.tables = tables
-  result.locaCache = LocaCache()
-  result.cmapOffset = -1
-  let head = result.tableData(TagHead)
+  var d: FaceData
+  d.tables = tables
+  d.cmapOffset = -1
+  let head = d.tables.tableData(TagHead)
   if not head.ok or head.len < 54:
     raise newException(FontError, "missing or short head table")
-  result.unitsPerEm = u16be(bytes, head.offset + 18)
-  result.locaFormat = i16be(bytes, head.offset + 50)
-  let maxp = result.tableData(TagMaxp)
+  d.unitsPerEm = u16be(bytes, head.offset + 18)
+  d.locaFormat = i16be(bytes, head.offset + 50)
+  let maxp = d.tables.tableData(TagMaxp)
   if not maxp.ok or maxp.len < 6:
     raise newException(FontError, "missing or short maxp table")
-  result.numGlyphs = u16be(bytes, maxp.offset + 4)
-  let hhea = result.tableData(TagHhea)
+  d.numGlyphs = u16be(bytes, maxp.offset + 4)
+  let hhea = d.tables.tableData(TagHhea)
   if not hhea.ok or hhea.len < 36:
     raise newException(FontError, "missing or short hhea table")
-  result.numHMetrics = u16be(bytes, hhea.offset + 34)
-  let hmtx = result.tableData(TagHmtx)
+  d.numHMetrics = u16be(bytes, hhea.offset + 34)
+  let hmtx = d.tables.tableData(TagHmtx)
   if hmtx.ok:
-    result.hmtxOffset = hmtx.offset
-    result.hmtxLen = hmtx.len
-  let vhea = result.tableData(TagVhea)
+    d.hmtxOffset = hmtx.offset
+    d.hmtxLen = hmtx.len
+  let vhea = d.tables.tableData(TagVhea)
   if vhea.ok and vhea.len >= 36:
-    result.hasVMetrics = true
-    result.numVMetrics = u16be(bytes, vhea.offset + 34)
-  let cmap = result.tableData(TagCmap)
+    d.hasVMetrics = true
+    d.numVMetrics = u16be(bytes, vhea.offset + 34)
+  let cmap = d.tables.tableData(TagCmap)
   if cmap.ok and cmap.len >= 4:
     let (sub, sym) = parseCmapSelection(bytes, cmap.offset, cmap.len)
-    result.cmapOffset = sub
-    result.isSymbol = sym
-    result.cmapSymbol = sym
-    result.cmapFast = prepareCmapFast(bytes, sub, cmap.offset + cmap.len)
-    result.cmap14Offset = findCmap14Offset(bytes, cmap.offset, cmap.len)
+    d.cmapOffset = sub
+    d.isSymbol = sym
+    d.cmapFast = prepareCmapFast(bytes, sub, cmap.offset + cmap.len)
+    d.cmap14Offset = findCmap14Offset(bytes, cmap.offset, cmap.len)
   else:
-    result.cmap14Offset = -1
-  let name = result.tableData(TagName)
+    d.cmap14Offset = -1
+  let name = d.tables.tableData(TagName)
   if name.ok:
-    result.names = parseNameRecords(bytes, name.offset, name.len)
+    d.names = parseNameRecords(bytes, name.offset, name.len)
   else:
-    result.names = @[]
-  let fvar = result.tableData(TagFvar)
+    d.names = @[]
+  let fvar = d.tables.tableData(TagFvar)
   if fvar.ok:
-    result.fvarAxes = parseFvarAxes(bytes, fvar.offset, fvar.len)
+    d.fvarAxes = parseFvarAxes(bytes, fvar.offset, fvar.len)
   else:
-    result.fvarAxes = @[]
-  let avar = result.tableData(TagAvar)
-  if avar.ok and result.fvarAxes.len > 0:
-    result.avarMaps = parseAvarMaps(bytes, avar.offset, avar.len, result.fvarAxes.len)
+    d.fvarAxes = @[]
+  let avar = d.tables.tableData(TagAvar)
+  if avar.ok and d.fvarAxes.len > 0:
+    d.avarMaps = parseAvarMaps(bytes, avar.offset, avar.len, d.fvarAxes.len)
   else:
-    result.avarMaps = newSeq[seq[AvarSegment]](result.fvarAxes.len)
-  let hvar = result.tableData(TagHvar)
+    d.avarMaps = newSeq[seq[AvarSegment]](d.fvarAxes.len)
+  let hvar = d.tables.tableData(TagHvar)
   if hvar.ok and hvar.len >= 20 and readU16(bytes, hvar.offset) == 1u16:
     let storeOff = int(readU32(bytes, hvar.offset + 4))
     let advOff = int(readU32(bytes, hvar.offset + 8))
     if storeOff != 0:
-      result.hvarStore =
+      d.hvarStore =
         parseItemVariationStore(bytes, hvar.offset + storeOff, hvar.len - storeOff)
-    if advOff != 0 and result.hvarStore.ok:
-      result.hvarAdvMap =
+    if advOff != 0 and d.hvarStore.ok:
+      d.hvarAdvMap =
         parseDeltaSetIndexMap(bytes, hvar.offset + advOff, hvar.len - advOff)
-  let vvar = result.tableData(TagVvar)
+  let vvar = d.tables.tableData(TagVvar)
   if vvar.ok and vvar.len >= 20 and readU16(bytes, vvar.offset) == 1u16:
     let storeOff = int(readU32(bytes, vvar.offset + 4))
     let advOff = int(readU32(bytes, vvar.offset + 8))
     if storeOff != 0:
-      result.vvarStore =
+      d.vvarStore =
         parseItemVariationStore(bytes, vvar.offset + storeOff, vvar.len - storeOff)
-    if advOff != 0 and result.vvarStore.ok:
-      result.vvarAdvMap =
+    if advOff != 0 and d.vvarStore.ok:
+      d.vvarAdvMap =
         parseDeltaSetIndexMap(bytes, vvar.offset + advOff, vvar.len - advOff)
-  let mvar = result.tableData(TagMvar)
+  let mvar = d.tables.tableData(TagMvar)
   if mvar.ok and mvar.len >= 14 and readU16(bytes, mvar.offset) == 1u16:
     let recSize = int(readU16(bytes, mvar.offset + 6))
     let recCount = int(readU16(bytes, mvar.offset + 8))
@@ -815,7 +886,7 @@ proc parseFontData(bytes: sink seq[uint8], faceIndex: int): SfntFont =
         recBase + recCount * recSize <= bytes.len:
       for i in 0 ..< recCount:
         let r = recBase + i * recSize
-        result.mvarRecords.add(
+        d.mvarRecords.add(
           (
             tag: readU32(bytes, r),
             outer: readU16(bytes, r + 4),
@@ -823,23 +894,24 @@ proc parseFontData(bytes: sink seq[uint8], faceIndex: int): SfntFont =
           )
         )
     if storeOff != 0:
-      result.mvarStore =
+      d.mvarStore =
         parseItemVariationStore(bytes, mvar.offset + storeOff, mvar.len - storeOff)
   # GDEF 1.3+: the ItemVariationStore that GPOS VariationIndex
   # tables reference. Earlier versions and malformed tables leave an
   # empty store (contained); shaping then behaves statically.
-  let gdef = result.tableData(TagGdef)
+  let gdef = d.tables.tableData(TagGdef)
   if gdef.ok and gdef.len >= 18 and readU16(bytes, gdef.offset) == 1u16 and
       readU16(bytes, gdef.offset + 2) >= 3u16:
     let varStoreOff = int(readU32(bytes, gdef.offset + 14))
     if varStoreOff != 0:
-      result.gdefVarStore = parseItemVariationStore(
+      d.gdefVarStore = parseItemVariationStore(
         bytes, gdef.offset + varStoreOff, gdef.len - varStoreOff
       )
-  let gvar = result.tableData(TagGvar)
+  let gvar = d.tables.tableData(TagGvar)
   if gvar.ok:
-    result.gvarHeader = some(parseGvarHeader(bytes, gvar.offset, gvar.len))
-  result.bytes = move(bytes)
+    d.gvarHeader = some(parseGvarHeader(bytes, gvar.offset, gvar.len))
+  d.bytes = move(bytes)
+  result = SfntFont(data: box(move d))
 
 proc copyBytes(data: openArray[uint8]): seq[uint8] =
   # One bulk copy of the caller's bytes; the font owns its copy.
@@ -856,16 +928,11 @@ proc parseFontString*(data: string, faceIndex: int = 0): SfntFont =
   parseFontData(copyBytes(data.toOpenArrayByte(0, data.high)), faceIndex)
 
 proc cmapMapUncached(f: SfntFont, cp: uint32): Option[uint32] =
-  # A caller-selected offset still goes through the same bounds validation.
   let off = f.cmapOffset
   if off < 0:
     return none(uint32)
-  let cmap =
-    if f.cmapFast.offset == off and f.cmapFast.limit != 0:
-      f.cmapFast
-    else:
-      prepareCmapFast(f.bytes, off, f.bytes.len)
-  if cmap.limit <= off or cmap.limit > f.bytes.len:
+  let cmap = f.face.cmapFast
+  if cmap.offset != off or cmap.limit <= off or cmap.limit > f.bytes.len:
     return none(uint32)
   let gid = cmapFastLookup(f.bytes, cmap, cp)
   if gid == 0u32:
@@ -883,12 +950,16 @@ proc mapUnicode*(f: SfntFont, cp: uint32): Option[GlyphId] =
   ## Maps a codepoint, with symbol font fallback.
   if f.cmapOffset < 0:
     return none(GlyphId)
-  if cp == high(uint32) or f.cmapFast.offset != f.cmapOffset or
-      f.cmapFast.limit <= f.cmapOffset or f.cmapFast.limit > f.bytes.len or
-      f.cmapSymbol != f.isSymbol:
+  template face(): untyped =
+    f.face
+
+  if cp == high(uint32) or face().cmapFast.offset != face().cmapOffset or
+      face().cmapFast.limit <= face().cmapOffset or
+      face().cmapFast.limit > face().bytes.len:
     return mapUnicodeUncached(f, cp)
   let slot = int(cp and 255u32)
-  let entry = f.cmapCache[slot]
+  let cache = addr f.data.sharedVar.cmapCache[slot]
+  let entry = cache[].load(moRelaxed)
   if (entry shr 32) == uint64(cp) + 1:
     let gid = uint32(entry and 0xFFFFFFFFu64)
     return
@@ -898,7 +969,7 @@ proc mapUnicode*(f: SfntFont, cp: uint32): Option[GlyphId] =
         some(newGlyphId(gid))
   result = mapUnicodeUncached(f, cp)
   let gid = if result.isSome: result.get.value else: 0u32
-  f.cmapCache[slot] = ((uint64(cp) + 1) shl 32) or uint64(gid)
+  cache[].store(((uint64(cp) + 1) shl 32) or uint64(gid), moRelaxed)
 
 when uncheckedShaping:
   {.pop.}
@@ -959,8 +1030,8 @@ proc fontName*(
 proc hAdvance*(f: SfntFont, gid: uint32): int32 {.inline.} =
   ## Returns the horizontal advance in font units. Glyphs past the long
   ## metrics reuse the last advance; missing metrics yield zero.
-  let off = f.hmtxOffset
-  let n = min(int(f.numHMetrics), f.hmtxLen div 4)
+  let off = f.face.hmtxOffset
+  let n = min(int(f.numHMetrics), f.face.hmtxLen div 4)
   if n <= 0 or off < 0 or off > f.bytes.len or n * 4 > f.bytes.len - off:
     return 0i32
   let base = off + int(min(gid, uint32(n - 1))) * 4
@@ -968,8 +1039,8 @@ proc hAdvance*(f: SfntFont, gid: uint32): int32 {.inline.} =
 
 proc hSideBearing*(f: SfntFont, gid: uint32): int32 {.inline.} =
   ## Returns the horizontal side bearing in font units.
-  let off = f.hmtxOffset
-  let len = f.hmtxLen
+  let off = f.face.hmtxOffset
+  let len = f.face.hmtxLen
   let n = min(int(f.numHMetrics), len div 4)
   if n <= 0 or off < 0 or off > f.bytes.len or len > f.bytes.len - off:
     return 0i32
@@ -1100,24 +1171,18 @@ proc glyphOffsets(f: SfntFont): tuple[ok: bool, starts, ends: seq[int]] =
       ends[i] = glyf.offset + e
   (true, starts, ends)
 
-proc glyphOffsetCache(f: SfntFont): LocaCache =
-  # Manually constructed faces can have no cache; keep their offsets local.
-  result = f.locaCache
-  if result == nil:
-    result = LocaCache()
-  if not result.done:
+proc locaTable(f: SfntFont): ptr LocaTable =
+  # Parsed on first use and shared by every copy of the font.
+  f.data.sharedVar.loca.getOrPublish:
     let (ok, starts, ends) = glyphOffsets(f)
-    result.ok = ok
-    result.starts = starts
-    result.ends = ends
-    result.done = true
+    LocaTable(ok: ok, starts: starts, ends: ends)
 
 proc cachedGlyphOffsets*(f: SfntFont): tuple[ok: bool, starts, ends: seq[int]] =
   ## Returns an owned copy of the glyph offset table.
-  let cache = f.glyphOffsetCache()
+  let cache = f.locaTable()
   (cache.ok, cache.starts, cache.ends)
 
-proc glyphDataRange(cache: LocaCache, gid: uint32): tuple[ok: bool, off, len: int] =
+proc glyphDataRange(cache: LocaTable, gid: uint32): tuple[ok: bool, off, len: int] =
   if not cache.ok or gid >= uint32(cache.starts.len):
     return (false, 0, 0)
   let s = cache.starts[int(gid)]
@@ -1130,7 +1195,7 @@ proc glyphDataRange*(f: SfntFont, gid: uint32): tuple[ok: bool, off, len: int] =
   ## Byte range of the `glyf` data for `gid`, or ok=false when the font
   ## has no glyf table or the id is out of range. Empty glyphs report
   ## len 0.
-  f.glyphOffsetCache().glyphDataRange(gid)
+  f.locaTable()[].glyphDataRange(gid)
 
 proc glyphBoundsUnscaled*(
     f: SfntFont, gid: uint32
@@ -1188,23 +1253,18 @@ proc rawGlyphContours*(
   ## interpreter must build zones from here, not from the DrawOp
   ## round-tripped `glyphOutline` (which resolves implied midpoints
   ## and would shift every index past the first curve).
-  let cache = f.glyphOffsetCache()
-  let (ok, off, len) = cache.glyphDataRange(gid)
+  let cache = f.locaTable()
+  let (ok, off, len) = cache[].glyphDataRange(gid)
   if not ok or len < 10:
     return none(seq[TTContour])
   proc at(id: uint32): tuple[ok: bool, off: int, len: int] {.closure.} =
-    cache.glyphDataRange(id)
+    cache[].glyphDataRange(id)
 
   if coords.len > 0:
-    if f.gvarHeader.isSome:
+    if f.face.gvarHeader.isSome:
       return decodeGlyphOutlines(
-        f.bytes, off, len, at, 0, gid, f.gvarHeader.get, f.bytes, coords
+        f.bytes, off, len, at, 0, gid, f.face.gvarHeader.get, f.bytes, coords
       )
-    # A caller can create an SfntFont directly without parseFont.
-    let gvar = f.tableData(TagGvar)
-    if gvar.ok:
-      let header = parseGvarHeader(f.bytes, gvar.offset, gvar.len)
-      return decodeGlyphOutlines(f.bytes, off, len, at, 0, gid, header, f.bytes, coords)
   decodeGlyphOutlines(f.bytes, off, len, at, 0, gid)
 
 proc drawGlyf(

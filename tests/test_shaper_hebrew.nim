@@ -249,16 +249,15 @@ test "shaper routing matches harfrust categorize":
   check categorizeShaper(none(Script), true) == skDefault
 
 test "gsub script resolution prefers exact over DFLT":
-  let gd = GsubData(scripts: @[
+  let gd = initGsubData(scripts = @[
     (tag: tagFromStr("DFLT").toU32(), script: ScriptTable()),
     (tag: tagFromStr("hebr").toU32(), script: ScriptTable()),
-  ], features: @[], lookups: @[])
+  ])
   check gsubScriptTagFor(gd, tagFromStr("hebr")) ==
     some(tagFromStr("hebr"))
   check gsubScriptTagFor(gd, tagFromStr("latn")) ==
     some(tagFromStr("DFLT"))
-  check gsubScriptTagFor(GsubData(scripts: @[], features: @[],
-    lookups: @[]), tagFromStr("hebr")).isNone
+  check gsubScriptTagFor(initGsubData(), tagFromStr("hebr")).isNone
 
 test "hebrew composes yod + hiriq without GPOS mark":
   let cmap = buildCmap(@[(0x05D9u16, 1u16), (0x05B4u16, 2u16),

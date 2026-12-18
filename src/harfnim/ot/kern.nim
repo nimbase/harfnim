@@ -8,6 +8,7 @@
 import std/[algorithm, options]
 
 import ../buildmode
+import ../oncecell
 import ../sfnt
 from ../aat/morx import MorxClassTable, parseAatLookup, classValueAt
 
@@ -17,10 +18,12 @@ type
   KernPair* = tuple[left, right: uint16, value: int32]
     ## One kerning pair with its adjustment.
 
-  KernClasses = ref object
+  KernClassMatrix = object
     rowWidth: int
     left, right: MorxClassTable
     values: seq[int16]
+
+  KernClasses = Box[KernClassMatrix]
 
   KernSubtable* = object
     ## Pair or class kerning subtable.
@@ -95,7 +98,7 @@ proc kernSubtable(horizontal, cross: bool,
 
 proc isEmpty*(sub: KernSubtable): bool {.inline.} =
   ## True when there are neither pairs nor a class matrix to walk.
-  sub.pairs.len == 0 and sub.classes == nil
+  sub.pairs.len == 0 and sub.classes.isEmpty
 
 when uncheckedShaping:
   # Wrapping signed overflow, not C undefined behavior, in position math.
@@ -105,8 +108,8 @@ proc kernValueAt*(sub: KernSubtable, left, right: uint32): int32 =
   ## Looks up a pair in a class matrix or sorted pair array, zero on miss.
   if left > 0xFFFFu32 or right > 0xFFFFu32:
     return 0i32
-  if sub.classes != nil:
-    let c = sub.classes
+  if not sub.classes.isEmpty:
+    template c: untyped = sub.classes.unsafeGet()
     # AAT lookups hold byte offsets. Unmapped glyphs use class zero.
     let row = int(c.left.classValueAt(left, 0x10000u32).get(0u16))
     let col = int(c.right.classValueAt(right, 0x10000u32).get(0u16))
@@ -247,11 +250,12 @@ proc parseKerxClasses(bytes: openArray[uint8]): KernClasses =
   let cols = parseAatLookup(bytes.toOpenArray(int(right), limit(right) - 1))
   if rows.isNone or cols.isNone:
     return
-  result = KernClasses(rowWidth: int(width), left: rows.get, right: cols.get)
+  var m = KernClassMatrix(rowWidth: int(width), left: rows.get, right: cols.get)
   # Ignore any trailing padding or incomplete row.
-  result.values.setLen((size div int(width)) * int(width) div 2)
-  for i in 0 ..< result.values.len:
-    result.values[i] = readI16(bytes, int(matrix) + i * 2)
+  m.values.setLen((size div int(width)) * int(width) div 2)
+  for i in 0 ..< m.values.len:
+    m.values[i] = readI16(bytes, int(matrix) + i * 2)
+  result = box(move(m))
 
 proc parseKerxTable(bytes: openArray[uint8]): KernData =
   # Versions 3 and 4 retain the version 2 pair and class layouts.
@@ -283,7 +287,7 @@ proc parseKerxTable(bytes: openArray[uint8]): KernData =
         result.subtables.add(kernSubtable(horizontal, false, pairs))
     of 2:
       let classes = parseKerxClasses(bytes.toOpenArray(start, pos - 1))
-      if classes != nil:
+      if not classes.isEmpty:
         result.subtables.add(KernSubtable(horizontal: horizontal, classes: classes))
     else:
       discard

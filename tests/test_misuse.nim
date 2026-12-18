@@ -20,22 +20,22 @@ let coverOne = parseCoverage([0u8, 1, 0, 1, 0, 1], 0)
 test "hand-built lookup naming a missing subtable is skipped":
   var buf = glyphBuffer([1u32, 2, 3])
   let lookup = Lookup(order: @[(lkSingle, 5), (lkLigature, -1)])
-  check not buf.applyLookup(GsubData(), lookup, 1u32)
+  check not buf.applyLookup(initGsubData(), lookup, 1u32)
   check buf.successful
 
 test "hand-built pos lookup naming a missing subtable is skipped":
   var buf = glyphBuffer([1u32, 2, 3])
   let single = PosLookup(order: @[(pkPair, 3)])
-  check not buf.applyPosLookup(GposData(), single, 1u32, defaultScale())
+  check not buf.applyPosLookup(initGposData(), single, 1u32, defaultScale())
   let many = PosLookup(order: @[(pkPair, 3), (pkPair, 7)])
-  check not buf.applyPosLookup(GposData(), many, 1u32, defaultScale())
+  check not buf.applyPosLookup(initGposData(), many, 1u32, defaultScale())
 
 test "a valid hand-built lookup still applies":
   var buf = glyphBuffer([1u32, 2])
   let lookup = Lookup(order: @[(lkSingle, 0)], singleSubsts: @[
     SingleSubst(coverage: coverOne, kind: ssDelta, delta: 9)])
   buf.clearOutput()
-  check buf.applyLookup(GsubData(), lookup, 1u32)
+  check buf.applyLookup(initGsubData(), lookup, 1u32)
   discard buf.sync()
   check buf.info[0].glyphId == 10u32
 
@@ -50,9 +50,9 @@ test "counters past the storage fail the pass":
     of 2: buf.idx = -7
     of 3: buf.outLen = -2
     else: buf.contextLen[0] = 99
-    check not buf.applyLookup(GsubData(), lookup, 1u32)
+    check not buf.applyLookup(initGsubData(), lookup, 1u32)
     check not buf.successful
-    check not buf.applyPosLookup(GposData(), PosLookup(), 1u32, defaultScale())
+    check not buf.applyPosLookup(initGposData(), PosLookup(), 1u32, defaultScale())
 
 test "buffer procs reject out-of-range arguments":
   var buf = glyphBuffer([1u32, 2, 3])

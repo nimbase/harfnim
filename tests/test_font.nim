@@ -309,17 +309,6 @@ test "cmap trimmed arrays use their declared bounds":
   let truncated = parseFont(buildFont(buildCmap(@[(3u16, 10u16, map10)])))
   check truncated.mapUnicode(0x1F600u32).isNone
 
-test "cmap cache respects the selected offset and live buffer span":
-  let cmap = buildCmap(@[(3u16, 1u16, buildCmapFormat4())])
-  let f = parseFont(buildFont(cmap))
-  let off = f.cmapOffset
-  check f.mapUnicode(0x41u32) == some(newGlyphId(1))
-  f.cmapOffset = -1
-  check f.mapUnicode(0x41u32).isNone
-  f.cmapOffset = off
-  f.bytes.setLen(off + 8)
-  check f.mapUnicode(0x41u32).isNone
-
 test "cmap prefers full unicode subtable":
   var f12 = buildCmapFormat12()
   let cmap = buildCmap(@[(3u16, 1u16, buildCmapFormat4()), (3u16, 10u16, f12)])
@@ -347,7 +336,8 @@ test "Unicode platform full repertoire format 13 takes priority over BMP":
 
 test "hmtx advances":
   let cmap = buildCmap(@[(3u16, 1u16, buildCmapFormat4())])
-  let f = parseFont(buildFont(cmap))
+  var bytes = buildFont(cmap)
+  let f = parseFont(bytes)
   check f.hAdvance(0u32) == 500i32
   check f.hAdvance(1u32) == 600i32
   check f.hAdvance(2u32) == 600i32
@@ -355,8 +345,13 @@ test "hmtx advances":
   check f.hSideBearing(2u32) == 20i32
   check f.hAdvance(high(uint32)) == 600i32
   check f.hSideBearing(high(uint32)) == 0i32
-  f.numHMetrics = 1u16
-  check f.hAdvance(2u32) == 500i32
+  # One long metric: every later glyph reuses its advance.
+  let hhea = f.tableData(0x68686561u32)
+  bytes[hhea.offset + 34] = 0u8
+  bytes[hhea.offset + 35] = 1u8
+  let short = parseFont(bytes)
+  check short.numHMetrics == 1u16
+  check short.hAdvance(2u32) == 500i32
 
 test "ttc face selection":
   let f1 = buildFont(buildCmap(@[(3u16, 1u16, buildCmapFormat4())]))

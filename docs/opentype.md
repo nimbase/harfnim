@@ -10,9 +10,10 @@
   base, mark to ligature, mark to mark, contextual and chained,
   extension flattening, wide formats, `getGposLookup`,
   `gposLookupCount`, `emptyPosLookup`.
-* Both tables are `ref` objects so shaping passes pointers instead of
-  deep copying parsed lookups. Lookup bodies parse on first use and the
-  cache fills through value copies.
+* Each handle shares a thetos `Box` containing the parsed table. For a
+  lazy table, `gsubLookup` or `gposLookup` borrows a lookup body from a
+  write-once cell shared by all threads. The `get` variants return owned
+  copies. Build tables in code with `initGsubData` and `initGposData`.
 
 ## Coverage and classes
 

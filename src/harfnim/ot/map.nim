@@ -216,7 +216,7 @@ proc applyGposFeatures*(buf: var Buffer, gpos: GposData, scriptTag,
   ## Applies requested GPOS features with fresh masks.
   if features.len == 0: return
   let resolved = gpos.layoutFeatures(scriptTag, langTag)
-  if resolved != nil and not buf.havePositions:
+  if not resolved.isNil and not buf.havePositions:
     buf.clearPositions()
   buf.applyGposFeatures(gpos, resolved, resolved.featureSteps(features), scale,
     store, coords)
