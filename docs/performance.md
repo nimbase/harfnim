@@ -4,13 +4,21 @@ These are the rules that keep shaping fast, plus the current numbers.
 
 ## Sharing instead of copying
 
-* `SfntFont` and `ShaperFont` are `ref` objects sharing table bytes,
-  layout caches, and outline caches. Nim `seq` assignment copies, so
-  large tables must not live in value objects on hot paths.
-* `GsubData` and `GposData` are `ref` objects for the same reason.
-  Passing them copies a pointer, not megabytes of lookups.
-* Layout tables parse once per shaper (`cachedGsub`, `cachedGpos`,
-  `cachedKern`) and ride along through copies.
+* `SfntFont`, `ShaperFont`, `GsubData` and `GposData` are value handles.
+  Copying them increments atomic reference counts on thetos `Box`
+  containers. Large byte arrays and parsed tables stay in those boxes.
+* A shaper and its copies share the results of `cachedGsub`, `cachedGpos`
+  and `cachedKern`. A `OnceCell` (`src/harfnim/oncecell.nim`) publishes
+  each lazy result once. Readers pay one acquire load. If two threads
+  parse concurrently, both use the first published result.
+* Keep Nim refs and closures out of shared font state. The ARC build of
+  `tests/test_threads.nim` checks this by storing a `ShaperFont` in a
+  thetos `Atom`.
+* Each thread keeps up to 32 outline caches with up to 256 glyphs per
+  shaper and variation location. Local reads avoid contention on a
+  shared reference count during drawing. The
+  [font benchmark](tools-testing.md#shared-font-benchmark) measures
+  first use separately from cached reads.
 
 ## Lazy lookup parsing
 
@@ -19,8 +27,9 @@ These are the rules that keep shaping fast, plus the current numbers.
 * `getGsubLookup` and `getGposLookup` parse and cache on first use;
   `FontError` yields an empty placeholder so indices stay aligned.
 * `parseGsubTable` and `parseGposTable` (raw bytes path) stay eager.
-* Direct `.lookups[]` indexing bypasses the cache; shaping code uses
-  the getters. Bounds use `gsubLookupCount` and `gposLookupCount`.
+* The `.lookups` sequence is empty for lazy tables. For a borrowed
+  lookup use `gsubLookup` or `gposLookup`. Bounds use `gsubLookupCount`
+  and `gposLookupCount`.
 
 Measured effect (`tools/bench_shape.nim`, 200 lookup synthetic GSUB):
 header only parse 44us, first lookup 22us, all lookups 494us. Shaping
@@ -140,8 +149,9 @@ coverage lookups per second and 14 to 15k ASCII shapes per second.
 
 ## When adding code
 
-* Pass large tables as `ref` (already the case) or `lent`; do not add
-  `seq` fields to hot value objects.
+* Keep large tables inside a thetos `Box` and borrow them with `lent`.
+  Adding `seq` fields directly to frequently copied handles would
+  introduce deep copies.
 * New matchers take `openArray`; new probes avoid `@[]` in loops.
 * New features resolve LangSys once, then reuse it.
 * New lookup access goes through the lazy getters.
